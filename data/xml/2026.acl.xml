@@ -20735,10 +20735,12 @@
       <author id="jinsung-yoon" orcid="0000-0002-5481-5171" openreview="~Jinsung_Yoon1"><first>Jinsung</first><last>Yoon</last><affiliation>Google</affiliation></author>
       <pages>26804-26829</pages>
       <abstract>Comprehending long visual documents, where information is distributed across extensive pages of text and visual elements, is a critical but challenging task for modern Vision-Language Models (VLMs). Existing approaches falter on a fundamental challenge: evidence localization. They struggle to retrieve relevant pages and overlook fine-grained details within visual elements, leading to limited performance and model hallucination. To address this, we propose DocLens, a tool-augmented multi-agent framework that effectively “zooms in” on evidence like a lens. It first navigates from the full document to specific visual elements on relevant pages, then employs a sampling-adjudication mechanism to generate a single, reliable answer. Paired with Gemini-2.5-Pro, DocLens achieves state-of-the-art performance on MMLongBench-Doc and FinRAGBench-V, surpassing even human experts. The framework’s superiority is particularly evident on vision-centric and unanswerable queries, demonstrating the power of its enhanced localization capabilities.</abstract>
-      <pdf hash="b7baa2da"/>
+      <pdf hash="cafea44b"/>
       <attachment hash="8a10b42f" type="checklist">2026.acl-long.1234.checklist.pdf</attachment>
       <bibkey>zhu-etal-2026-doclens</bibkey>
       <doi>10.18653/v1/2026.acl-long.1234</doi>
+      <revision id="1" hash="b7baa2da"/>
+      <revision id="2" hash="cafea44b" date="2026-12-03">Added an Acknowledgments section and a first-page footnote noting that the work was done while the first author was a student researcher at Google Cloud AI Research.</revision>
     </paper>
     <paper id="1235">
       <!-- https://aclanthology.org/2026.acl-long.1235/ -->
@@ -23730,10 +23732,12 @@
       <author id="zijie-xing" orcid="0009-0009-9390-9478" openreview="~Zijie_Xing1"><first>Zijie</first><last>Xing</last></author>
       <pages>30550-30571</pages>
       <abstract>Civil judicial cases are highly complicated, posing significant challenges for Large Language Models (LLMs) for Legal Judgment Prediction (LJP). While judges manage this complexity through the dispute focus—a mechanism distilling cases into core issues—existing research largely overlooks this tool in favor of generic reasoning frameworks that lack authentic judicial logic. To bridge this gap, we first introduce <tex-math>\textbf{FocalLaw}</tex-math>, the first dataset aligning full-process Chinese civil judicial data through the dispute focus, comprising 1,000 high-quality cases across six causes of action. Building on this dataset, we examine LLMs’ capability to utilize the dispute focus and uncover a counter-intuitive phenomenon: LLMs fail to leverage the dispute focus even with CoT and SFT, which we identify as the “Clerk Trap”.To solve the problem, we propose <tex-math>\textbf{FocalJudge}</tex-math>, a novel framework that leverages the dispute focus to guide LLMs through a structured, judge-like cognitive workflow. Experimental results demonstrate the effectiveness of FocalJudge and offer valuable insights into the interpretability and reliability of LLMs in the legal domain.</abstract>
-      <pdf hash="8001aa7f"/>
+      <pdf hash="a94054b6"/>
       <attachment hash="0e47530e" type="checklist">2026.acl-long.1410.checklist.pdf</attachment>
       <bibkey>hu-etal-2026-judge</bibkey>
       <doi>10.18653/v1/2026.acl-long.1410</doi>
+      <revision id="1" hash="8001aa7f"/>
+      <revision id="2" hash="a94054b6" date="2026-12-03">Added a footnote on page 1 linking to the code and dataset repository.</revision>
     </paper>
     <paper id="1411">
       <!-- https://aclanthology.org/2026.acl-long.1411/ -->
@@ -24721,10 +24725,12 @@
       <author id="jose-camacho-collados" orcid="0000-0003-1618-7239" openreview="~Jose_Camacho-Collados1"><first>Jose</first><last>Camacho-Collados</last><affiliation>Cardiff University</affiliation></author>
       <pages>31851-31884</pages>
       <abstract>Users often rely on Large Language Models (LLMs) for processing multiple documents or performing analysis over a number of instances. For example, analysing the overall sentiment of a number of movie reviews requires an LLM to process the sentiment of each review individually in order to provide a final aggregated answer. While LLM performance on such individual tasks is generally high, there has been little research on how LLMs perform when dealing with multi-instance inputs. In this paper, we perform acomprehensive evaluation of the multi-instance processing (MIP) ability of LLMs for tasks in which they excel individually. The results show that all LLMs follow a pattern of slight performance degradation for small numbers of instances (<tex-math>\approx</tex-math>20–100), followed by a performance collapse on larger instance counts. Crucially, our analysis shows that while context length is associated with this degradation, the number of instances has a stronger effect on the final results. This finding suggests that when optimising LLM performance for MIP, attention should be paid to both context length and, in particular, instance count.</abstract>
-      <pdf hash="8d5d4a8a"/>
+      <pdf hash="67ac1ed6"/>
       <attachment hash="c3a7fcd8" type="checklist">2026.acl-long.1470.checklist.pdf</attachment>
       <bibkey>chen-etal-2026-understanding-llm</bibkey>
       <doi>10.18653/v1/2026.acl-long.1470</doi>
+      <revision id="1" hash="8d5d4a8a"/>
+      <revision id="2" hash="67ac1ed6" date="2026-12-03">Updated the GitHub repository URL, corrected the NER dataset attribution in Appendix A.4 from WikiANN to UNER, and added a citation in Appendix A.7. Results and conclusions are unchanged.</revision>
     </paper>
     <paper id="1471">
       <!-- https://aclanthology.org/2026.acl-long.1471/ -->
@@ -32133,10 +32139,12 @@
       <author id="degen-huang" orcid="0000-0002-8860-7805" openreview="~Degen_Huang1"><first>Degen</first><last>Huang</last><affiliation>Fuyao University of Science and Technology</affiliation></author>
       <pages>41227-41237</pages>
       <abstract>Current paradigms for empowering Large Language Models (LLMs) with multilingual capabilities rely heavily on massive instruction tuning. We challenge this view, proposing that the barrier is topological alignment, not data quantity. We introduce Hybrid Cross-Alignment (HCA), fusing a frozen NLLB encoder with a Qwen decoder via a closed-loop dual-adapter architecture. HCA utilizes a Source-Side Adapter to precondition encoder features and a Query-Residual Adapter to preserve generative stability, bridged by an adaptive gated cross-modal interface. Our core discovery is Universal Alignment Generalization.” We demonstrate that training HCA on a single language pair (German-English) unlocks state-of-the-art zero-shot transfer to dozens of unseen languages. Crucially, our Oracle” experiments reveal that this single-pair training recovers over 96.7% of the performance achievable by training on all available pairs. This proves that a universal, language-agnostic projection protocol exists. With a total inference footprint of 5.25B parameters, our model significantly outperforms larger baselines, surpassing TowerPlus-9B (+9.0 COMET on low-resource languages) and Aya-101 (13B). Furthermore, performance scales linearly with encoder size; upgrading from 600M to 1.3B yields immediate gains (+3.4 points on Gujarati) with minimal retraining cost.</abstract>
-      <pdf hash="9b72461c"/>
+      <pdf hash="5a3fdde8"/>
       <attachment hash="c97c2d9e" type="checklist">2026.acl-long.1912.checklist.pdf</attachment>
       <bibkey>zong-etal-2026-one</bibkey>
       <doi>10.18653/v1/2026.acl-long.1912</doi>
+      <revision id="1" hash="9b72461c"/>
+      <revision id="2" hash="5a3fdde8" date="2026-12-03">Corrected a grant number in the Acknowledgment section.</revision>
     </paper>
     <paper id="1913">
       <!-- https://aclanthology.org/2026.acl-long.1913/ -->
@@ -34211,10 +34219,12 @@
       <author id="xiyang-hu" orcid="0000-0001-7269-3828" openreview="~Xiyang_Hu1"><first>Xiyang</first><last>Hu</last><affiliation>Arizona State University</affiliation></author>
       <pages>44059-44077</pages>
       <abstract>Large Language Models (LLMs) are increasingly deployed as agents that invoke external tools through structured function calls. While recent work reports strong tool-calling performance under standard English-centric evaluations, the robustness of tool calling under multilingual user interactions remains underexplored. In this work, we introduce MLCL, a diagnostic benchmark, and conduct a systematic evaluation of multilingual tool calling across Chinese, Hindi, and the low-resource language Igbo. Through fine-grained error analysis, we show that many failures occur despite correct intent understanding and tool selection. We identify parameter value language mismatch as a dominant failure mode, where models generate semantically appropriate parameter values in the user’s language, violating language-invariant execution conventions. We further evaluate several inference-time system strategies and find that while these strategies substantially reduce language-induced execution errors, none of them can fully recover English-level performance.</abstract>
-      <pdf hash="d1a7e8ac"/>
+      <pdf hash="890c2089"/>
       <attachment hash="5953c100" type="checklist">2026.acl-long.2039.checklist.pdf</attachment>
       <bibkey>luo-etal-2026-lost</bibkey>
       <doi>10.18653/v1/2026.acl-long.2039</doi>
+      <revision id="1" hash="d1a7e8ac"/>
+      <revision id="2" hash="890c2089" date="2026-12-03">Updated the code and dataset URL in Appendix A.1 to the public repository. Results and conclusions are unchanged.</revision>
     </paper>
     <paper id="2040">
       <!-- https://aclanthology.org/2026.acl-long.2040/ -->

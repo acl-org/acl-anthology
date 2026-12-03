@@ -5749,10 +5749,12 @@
       <author id="se-young-yun" orcid="0000-0001-6675-5113" openreview="~Se-Young_Yun1"><first>Se-Young</first><last>Yun</last><affiliation>KAIST</affiliation></author>
       <pages>544-564</pages>
       <abstract>This paper introduces a new paradigm for generative error correction (GER) framework in audio-visual speech recognition (AVSR) that reasons over modality-specific evidences directly in the language space. Our framework, <b>DualHyp</b>, empowers a large language model (LLM) to compose independent <tex-math>N</tex-math>-best hypotheses from separate automatic speech recognition (ASR) and visual speech recognition (VSR) models. To maximize the effectiveness of DualHyp, we further introduce <b>RelPrompt</b>, a noise-aware guidance mechanism that provides modality-grounded prompts to the LLM. RelPrompt offers the temporal reliability of each modality stream, guiding the model to dynamically switch its focus between ASR and VSR hypotheses for an accurate correction. Under various corruption scenarios, our framework attains up to 57.7% error rate gain on the LRS2 benchmark over standard ASR baseline, contrary to single-stream GER approaches that achieve only 10% gain. To facilitate research within our DualHyp framework, we release the code and the dataset comprising ASR and VSR hypotheses at <url>https://github.com/sungnyun/dualhyp</url>.</abstract>
-      <pdf hash="5cacd5da"/>
+      <pdf hash="1a6a3773"/>
       <attachment hash="1ce032e4" type="checklist">2026.findings-acl.26.checklist.pdf</attachment>
       <bibkey>kim-etal-2026-two</bibkey>
       <doi>10.18653/v1/2026.findings-acl.26</doi>
+      <revision id="1" hash="5cacd5da"/>
+      <revision id="2" hash="1a6a3773" date="2026-12-03">Added an affiliation for the first author and a funding acknowledgment.</revision>
     </paper>
     <paper id="27">
       <!-- https://aclanthology.org/2026.findings-acl.27/ -->
@@ -31874,10 +31876,12 @@
       <author id="se-young-yun" orcid="0000-0001-6675-5113" openreview="~Se-Young_Yun1"><first>Se-Young</first><last>Yun</last><affiliation>KAIST</affiliation></author>
       <pages>32532-32573</pages>
       <abstract>Speculative decoding (SD) accelerates large language model (LLM) inference by using a smaller model to draft future tokens, which are then verified by the target LLM. This preserves generation quality by accepting only aligned tokens. However, individual drafters, often trained for specific tasks or domains, exhibit limited effectiveness across diverse applications. To address this, we introduce MetaSD, a unified framework that integrates multiple drafters into the SD process. MetaSD dynamically allocates computational resources to heterogeneous drafters by leveraging alignment feedback and framing drafter selection as a multi-armed bandit problem. Extensive experiments show MetaSD consistently outperforms single-drafter approaches.</abstract>
-      <pdf hash="2f3aa5dc"/>
+      <pdf hash="07bdff17"/>
       <attachment hash="f1c9a360" type="checklist">2026.findings-acl.1629.checklist.pdf</attachment>
       <bibkey>kim-etal-2026-multi</bibkey>
       <doi>10.18653/v1/2026.findings-acl.1629</doi>
+      <revision id="1" hash="2f3aa5dc"/>
+      <revision id="2" hash="07bdff17" date="2026-12-03">Added a funding acknowledgment to the Acknowledgments section.</revision>
     </paper>
     <paper id="1630">
       <!-- https://aclanthology.org/2026.findings-acl.1630/ -->
@@ -46959,11 +46963,12 @@ Experiments show that silver supervision substantially improves the performance 
       <author id="lu-liu-4507" orcid="0000-0003-1013-4507"><first>Lu</first><last>Liu</last><affiliation>University of Exeter</affiliation></author>
       <pages>9284-9314</pages>
       <abstract>This paper examines whether Code-LLMs encode latent sentiment representations and how these influence generation behavior. Using probing methods, we show that sentiment information is linearly separable in hidden states. Through activation steering, we demonstrate that manipulating sentiment-aligned directions systematically affects both output tone and downstream task performance. Notably, negative sentiment consistently reduces correctness, while positive effects are weaker and less consistent. Ablation and error analyses indicate these changes are not due to random perturbations but reflect meaningful behavioral shifts, including reduced confidence. These findings suggest that affective latent directions act as unintended control signals in Code-LLMs, with measurable impact on downstream task performance quality. Our study highlights the need to better understand and control such latent factors when deploying Code-LLMs.</abstract>
-      <pdf hash="6e4577f9"/>
+      <pdf hash="8f80ccf4"/>
       <bibkey>ji-etal-2026-unveiling</bibkey>
       <doi>10.18653/2026.findings-emnlp.443</doi>
       <revision id="1" hash="9dfdfeb6"/>
       <revision id="2" hash="6e4577f9" date="2026-11-10">Standardized dataset-name formatting and corrected typographical errors.</revision>
+      <revision id="3" hash="8f80ccf4" date="2026-12-03">Corrected a spelling error in an author's email address.</revision>
     </paper>
     <paper id="444">
       <!-- https://aclanthology.org/2026.findings-emnlp.444/ -->
@@ -59399,9 +59404,11 @@ Experiments show that silver supervision substantially improves the performance 
       <author id="fuzhen-zhuang" orcid="0000-0001-9170-7009"><first>Fuzhen</first><last>Zhuang</last><affiliation>School of Artificial Intelligence, Beihang University and Institute of Computing Technology, Chinese Academy of Sciences</affiliation></author>
       <pages>26795-26812</pages>
       <abstract>Named entity recognition (NER) extracts entity spans and assigns them to predefined types. Large language models (LLMs) are increasingly used for NER, but most LLM-based methods still rely on a mainly semantic view, judging whether a candidate span is compatible with an entity type. Although effective, this view can miss entities with weak type semantics, over-accept semantically salient modifiers, and leave little chance to recover spans omitted by early candidate extraction. We argue that entity spans are also traceable in sentence form: local structure and prepositions provide cues about a span’s position and function. We propose SSDA-NER, a Semantic-Structural Dual-path Arbitration framework that combines semantic understanding with structural analysis. Specifically, the Semantic path checks candidate type compatibility, while the Structure path withholds explicit semantic guidance during its first stage and identifies possible mentions through structural analysis. The Arbitration Agent then compares their rationales and confidence scores to adjudicate disagreements. Experiments on nine datasets with three backbone LLMs show that the two views are complementary: the Structure path substantially supplements entities missed by the Semantic path on some datasets, and arbitration outperforms existing multi-agent methods in most evaluated settings. Source code is available at <url>https://github.com/MrHoux/SSDA-NER</url>.</abstract>
-      <pdf hash="35c696be"/>
+      <pdf hash="58b6ca52"/>
       <bibkey>hou-etal-2026-structure</bibkey>
       <doi>10.18653/2026.findings-emnlp.1267</doi>
+      <revision id="1" hash="35c696be"/>
+      <revision id="2" hash="58b6ca52" date="2026-12-03">Removed the Acknowledgments section.</revision>
     </paper>
     <paper id="1268">
       <!-- https://aclanthology.org/2026.findings-emnlp.1268/ -->
@@ -70127,9 +70134,11 @@ Experiments show that silver supervision substantially improves the performance 
       <author id="youngjae-yu" orcid="0000-0002-5867-0782"><first>Youngjae</first><last>Yu</last><affiliation>Seoul National University, Seoul National University and Yonsei University</affiliation></author>
       <pages>42608-42634</pages>
       <abstract>When a vision-language model (VLM) is shown an irrelevant image containing a digit (the anchor image) alongside a numeric question, the model’s numeric answer shifts toward that digit. This matters because multi-image inputs (retrieval-augmented QA, multi-screenshot analysis, VLM-as-judge) routinely contain irrelevant numeric content. We call this phenomenon cross-modal numerical anchoring: across six VLMs and five numeric VQA datasets, the per-model mean SDF (signed direction-follow rate) ranges from 3% to 24%, with the effect growing stronger as the model’s confidence in the base answer decreases. Masking only the digit pixels of the anchor image, leaving the rest of the image intact, recovers the non-anchored answer, isolating the digit pixels as the causal channel, with the effect concentrated at low confidence. We propose a mitigation that uses this anchored-masked contrast as a calibration signal: at a single per-model integration site, we estimate a low-rank subspace spanning the anchoring directions and remove it via a projection at inference time. On LLaVA-OneVision-7B, the projection reduces anchoring (<tex-math>\Delta\mathrm{SDF}_a=-1.64</tex-math> pp, rel% <tex-math>-30.0\%</tex-math>) without degrading accuracy on non-anchored inputs or average performance on six capability benchmarks (within <tex-math>\pm1</tex-math> pp).</abstract>
-      <pdf hash="f697b305"/>
+      <pdf hash="eb4d978b"/>
       <bibkey>park-etal-2026-anchored</bibkey>
       <doi>10.18653/2026.findings-emnlp.1999</doi>
+      <revision id="1" hash="f697b305"/>
+      <revision id="2" hash="eb4d978b" date="2026-12-03">Corrected six entries in Table 3 and the corresponding in-text value in Section 5.4 to apply the exclusion criterion defined in Section 3.3. Main results and conclusions are unchanged.</revision>
     </paper>
     <paper id="2000">
       <!-- https://aclanthology.org/2026.findings-emnlp.2000/ -->
@@ -73250,9 +73259,11 @@ Experiments show that silver supervision substantially improves the performance 
       <author id="eunho-yang" orcid="0000-0003-2188-0169"><first>Eunho</first><last>Yang</last><affiliation>Korea Advanced Institute of Science &amp; Technology and AITRICS</affiliation></author>
       <pages>47341-47373</pages>
       <abstract>Electronic medical record (EMR) databases are widely used for clinical machine learning, but their preprocessing remains difficult to reproduce because cohort definitions, patient-level features, and clinical item-code mappings must be adapted to each database schema. We formulate EMR preprocessing as the task of translating study requests into database-specific cohort/feature extraction SQL and local clinical item-code mappings. Existing preprocessing and harmonization frameworks remain difficult to adapt because they rely on dataset-specific rules or predefined input formats. We introduce EMR-AGENT, an LLM-agent framework that reduces reliance on manual rule writing by automating database-specific cohort selection, feature extraction, and clinical code mapping from study requests. EMR-AGENT retrieves schema and documentation context, interacts with live databases through SQL, observes execution results, and refines extraction decisions from error feedback. To enable rigorous evaluation, we develop a benchmarking codebase for three intensive care unit (ICU) databases (MIMIC-III, eICU, and SICdb), covering reference databases and a newer SICdb version released after the backbone’s knowledge cutoff. Across these benchmarks, EMR-AGENT reduces schema-debugging and item-code search effort, enabling reproducible evaluation of preprocessing quality under expert review, while reducing reliance on hand-written database-specific pipelines.</abstract>
-      <pdf hash="2e8e51b7"/>
+      <pdf hash="0f729d58"/>
       <bibkey>lee-etal-2026-emr</bibkey>
       <doi>10.18653/2026.findings-emnlp.2210</doi>
+      <revision id="1" hash="2e8e51b7"/>
+      <revision id="2" hash="0f729d58" date="2026-12-03">Added a funding acknowledgment to the Acknowledgments section.</revision>
     </paper>
     <paper id="2211">
       <!-- https://aclanthology.org/2026.findings-emnlp.2211/ -->
@@ -73276,9 +73287,11 @@ Experiments show that silver supervision substantially improves the performance 
       <author id="joon-hyuk-chang" orcid="0000-0003-2610-2323"><first>Joon-Hyuk</first><last>Chang</last><affiliation>Hanyang University</affiliation></author>
       <pages>47393-47412</pages>
       <abstract>Text only partially determines prosodic realization, leaving residual variation that may align with speaker-level metadata such as regional accent or first-language (L1) background. However, because these labels are assigned to speakers, their predictive gains may overlap with broader speaker-associated structure rather than uniquely reflect category-level prosodic effects. We frame this as an attribution problem and propose a speaker-controlled audit using matched text-residual prosody predictors that differ only in access to metadata labels and speaker identity. The audit measures label utility beyond text, speaker utility beyond text, and the additional empirical utility of the label when speaker conditioning is already available. Across VCTK regional-accent labels and L2-ARCTIC L1 labels, metadata yields modest gains over text, while speaker conditioning yields larger gains and leaves little additional label utility under speaker control. Random speaker-group and label-perturbation controls further characterize the specificity and use of the supplied metadata. Importantly, speaker-held-out evaluation shows that metadata transfer to unseen speakers is limited and target-dependent, indicating that observed-speaker metadata gains do not by themselves establish speaker-independent category-level effects. These results position speaker-controlled auditing as a prerequisite attribution check before assigning category-level interpretations to metadata-conditioned predictive gains.</abstract>
-      <pdf hash="f58e1579"/>
+      <pdf hash="432a1273"/>
       <bibkey>kim-etal-2026-auditing</bibkey>
       <doi>10.18653/2026.findings-emnlp.2212</doi>
+      <revision id="1" hash="f58e1579"/>
+      <revision id="2" hash="432a1273" date="2026-12-03">Added the corresponding-author designation for the last author on page 1.</revision>
     </paper>
     <paper id="2213">
       <!-- https://aclanthology.org/2026.findings-emnlp.2213/ -->
@@ -75820,9 +75833,11 @@ Experiments show that silver supervision substantially improves the performance 
       <author id="xiao-luo" orcid="0000-0002-7987-3714"><first>Xiao</first><last>Luo</last><affiliation>University of Wisconsin - Madison</affiliation></author>
       <pages>51207-51218</pages>
       <abstract>Retrieval-augmented generation (RAG) enables LLMs to access external knowledge for answering knowledge-intensive questions. For complex multi-hop questions, multi-turn retrieval-augmented reasoning extends RAG into an iterative process that repeatedly searches for and integrates evidence across documents. However, existing reinforcement-learning (RL) approaches for agentic RAG are typically optimized with final-answer rewards, which provide sparse supervision and overlook whether the model actually retrieves the required evidence chain. We present GTA-RAG, a graph-trajectory-augmented RL framework for multi-turn retrieval-augmented reasoning. From an entity–document graph, we sample connected document paths, synthesize multi-hop QA trajectories, and validate them with the deployed retriever to obtain executable trajectory-level supervision. We then optimize the retrieval policy with Group Relative Policy Optimization (GRPO) and a trajectory-guided reward that encourages both accurate answers and acquisition of target evidence documents, followed by answer-reward training on natural QA instances. Experiments on three multi-hop and two simple QA benchmarks show that GTA-RAG consistently outperforms RL-based RAG baselines with both Qwen2.5-3B and Qwen2.5-7B backbones, while substantially improving evidence-chain coverage. Our code is available at <url>https://github.com/cjcj46262/GTA-RAG</url></abstract>
-      <pdf hash="f38f6518"/>
+      <pdf hash="78743822"/>
       <bibkey>chen-etal-2026-gta</bibkey>
       <doi>10.18653/2026.findings-emnlp.2383</doi>
+      <revision id="1" hash="f38f6518"/>
+      <revision id="2" hash="78743822" date="2026-12-03">Added an affiliation on page 1 and a funding acknowledgment in the Acknowledgments section.</revision>
     </paper>
     <paper id="2384">
       <!-- https://aclanthology.org/2026.findings-emnlp.2384/ -->
