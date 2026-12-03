@@ -4,6 +4,7 @@
 
 ### Added
 
+- Support for Python 3.15.
 - `MarkupText.as_html()` now takes a `render_paragraphs` argument; if True, the text is wrapped in `<p>` tags, with `<par/>` starting a new paragraph.
 
 ### Changed
