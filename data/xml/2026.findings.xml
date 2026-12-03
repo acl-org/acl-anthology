@@ -70134,9 +70134,11 @@ Experiments show that silver supervision substantially improves the performance 
       <author id="youngjae-yu" orcid="0000-0002-5867-0782"><first>Youngjae</first><last>Yu</last><affiliation>Seoul National University, Seoul National University and Yonsei University</affiliation></author>
       <pages>42608-42634</pages>
       <abstract>When a vision-language model (VLM) is shown an irrelevant image containing a digit (the anchor image) alongside a numeric question, the model’s numeric answer shifts toward that digit. This matters because multi-image inputs (retrieval-augmented QA, multi-screenshot analysis, VLM-as-judge) routinely contain irrelevant numeric content. We call this phenomenon cross-modal numerical anchoring: across six VLMs and five numeric VQA datasets, the per-model mean SDF (signed direction-follow rate) ranges from 3% to 24%, with the effect growing stronger as the model’s confidence in the base answer decreases. Masking only the digit pixels of the anchor image, leaving the rest of the image intact, recovers the non-anchored answer, isolating the digit pixels as the causal channel, with the effect concentrated at low confidence. We propose a mitigation that uses this anchored-masked contrast as a calibration signal: at a single per-model integration site, we estimate a low-rank subspace spanning the anchoring directions and remove it via a projection at inference time. On LLaVA-OneVision-7B, the projection reduces anchoring (<tex-math>\Delta\mathrm{SDF}_a=-1.64</tex-math> pp, rel% <tex-math>-30.0\%</tex-math>) without degrading accuracy on non-anchored inputs or average performance on six capability benchmarks (within <tex-math>\pm1</tex-math> pp).</abstract>
-      <pdf hash="f697b305"/>
+      <pdf hash="eb4d978b"/>
       <bibkey>park-etal-2026-anchored</bibkey>
       <doi>10.18653/2026.findings-emnlp.1999</doi>
+      <revision id="1" hash="f697b305"/>
+      <revision id="2" hash="eb4d978b" date="2026-12-03">Corrected six entries in Table 3 and the corresponding in-text value in Section 5.4 to apply the exclusion criterion defined in Section 3.3. Main results and conclusions are unchanged.</revision>
     </paper>
     <paper id="2000">
       <!-- https://aclanthology.org/2026.findings-emnlp.2000/ -->
