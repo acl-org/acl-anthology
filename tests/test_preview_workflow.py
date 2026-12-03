@@ -25,6 +25,21 @@ def test_only_scheduled_preview_builds_can_cancel_running_previews(workflow):
     }
 
 
+def test_preview_list_changes_uses_uv_and_full_history(workflow):
+    steps = workflow["jobs"]["preview"]["steps"]
+    checkout = next(
+        step for step in steps if step.get("uses", "").startswith("actions/checkout@")
+    )
+    assert checkout["with"]["fetch-depth"] == 0
+
+    list_changes = next(step for step in steps if step.get("id") == "list_changes")
+    assert (
+        "uv run --frozen python ./bin/get_changes_from_git_diff.py" in list_changes["run"]
+    )
+    assert "--base" in list_changes["run"]
+    assert "changes<<EOF_CHANGES" in list_changes["run"]
+
+
 @pytest.mark.parametrize("already_notified", [False, True])
 def test_preview_notification_uses_current_checklist(workflow, already_notified):
     node = shutil.which("node")
