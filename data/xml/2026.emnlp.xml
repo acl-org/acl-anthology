@@ -21957,9 +21957,11 @@
       <author id="liujuan-cao" orcid="0000-0002-7645-9606"><first>Liujuan</first><last>Cao</last></author>
       <pages>32762-32781</pages>
       <abstract>Low-bit quantization is crucial for deploying Large Language Models (LLMs) on resource-constrained hardware. However, existing Post-Training Quantization (PTQ) methods adopt a monolithic view of outliers, overlooking their global spatial patterns within LLM architectures and weights that are quantization-sensitive but not numerically large. To overcome these challenges, we introduce MOAQ, a novel finetuning-free weight-only PTQ framework based on a new perspective for outlier analysis. MOAQ holistically addresses the outlier problem by three core components: (1) Spatial Calibration (SC) uses a clustering-optimized Hadamard matrix to reorganize disordered outliers into both discrete and clustered patterns. (2) Local Awareness and Suppression (LAS) adopts a dual strategy guided by our outlier metric. It assigns higher bit-widths to clustered outliers via Clustered Outlier Bit Search (COBS), enabling flexible fractional-bit quantization, while further refining quantization parameters for local discrete outliers through Local Outlierness-Aware Calibration (LOAC). (3) Global Feedback and Denoising (GFD) introduces a dynamic correction mechanism informed by our outlier metric to mitigate the progressive cross-layer enrichment of outliers. Extensive experiments show that MOAQ achieves state-of-the-art performance, outperforming both finetuning-free and many finetuning-based methods with substantially lower computational cost.</abstract>
-      <pdf hash="20afecf8"/>
+      <pdf hash="da3e13e9"/>
       <bibkey>tan-etal-2026-moaq</bibkey>
       <doi>10.18653/2026.emnlp-main.1434</doi>
+      <revision id="1" hash="20afecf8"/>
+      <revision id="2" hash="da3e13e9" date="2026-12-03">Refined Eqs. (7) and (10) and exposition in Sections 3.3.2 and 3.4, fixed a figure cross-reference, and corrected several baseline entries in Table 1. The method results and main conclusions are unchanged.</revision>
     </paper>
     <paper id="1435">
       <!-- https://aclanthology.org/2026.emnlp-main.1435/ -->
