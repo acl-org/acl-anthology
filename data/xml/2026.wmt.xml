@@ -1935,10 +1935,10 @@
       <title>Tiny Titans at <fixed-case>WMT</fixed-case>26: Task-Calibrated Quantization and Activation-Aware Low-Rank Compression of Gemma 3 12<fixed-case>B</fixed-case></title>
       <author><first>Vania</first><last>Raya-Rios</last><affiliation>Institute for Applied Mathematics and Systems Research (IIMAS), UNAM</affiliation></author>
       <author><first>Aleksandr</first><last>Klimchuk</last><affiliation>Higher School of Economics</affiliation></author>
-      <author><first>Nicolas</first><last>Cuadrado Avila</last><affiliation>MBZUAI</affiliation></author>
+      <author><first>Nicolas M.</first><last>Cuadrado</last><affiliation>MBZUAI</affiliation></author>
       <author><first>Ivo</first><last>Gollini Navarrete</last><affiliation>Mohamed Bin Zayed University of Artificial Intelligence</affiliation></author>
       <author><first>Samuel</first><last>Horvath</last><affiliation>MBZUAI</affiliation></author>
-      <author><first>Martin</first><last>Takác</last><affiliation>MBZUAI</affiliation></author>
+      <author><first>Martin</first><last>Takac</last><affiliation>MBZUAI</affiliation></author>
       <pages>2030-2037</pages>
       <abstract>We present the TinyTitans submissions for the WMT26 Model Compression shared task, which focuses on Czech-to-German translation. Starting with the instruction-tuned Gemma 3 12B model, we compare two approaches: 4-bit GPTQ, which uses task-specific calibration examples, and a more aggressive low-rank factorization method that replaces attention and feed-forward projections with truncated Singular Value Decomposition (SVD) factors. On a 300-sentence development set, the calibrated GPTQ retains 99.7% of the dense model’s COMET score while reducing GPU memory usage from 26.6 GiB to 17.6 GiB. The recovered SVD model reduces the number of parameters by 46.6% and reaches 0.7804 COMET in a separate evaluation using 1,997 sentence pairs. In an external evaluation using 457 WMT25 paragraphs, the GPTQ, SVD, and SVD-plus-quantization submissions received COMET scores of 0.5751, 0.4263, and 0.3354, respectively. These findings suggest that while post-training quantization effectively reduces memory usage, combining low-rank truncation with low-bit quantization may increase approximation errors without clear efficiency gains.</abstract>
       <pdf hash="f641e7cf"/>
