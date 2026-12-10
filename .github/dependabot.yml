@@ -1,4 +1,5 @@
 version: 2
+
 updates:
   - package-ecosystem: "uv"
     directory: "/"
@@ -16,14 +17,18 @@ updates:
           - "*"
     open-pull-requests-limit: 5
 
-  - package-ecosystem: "github-actions"
-    directory: "/"
+  - package-ecosystem: github-actions
+    directory: /
     schedule:
-      interval: "monthly"
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Etc/UTC
     groups:
-      github-actions-updates:
+      github-actions:
         patterns:
           - "*"
+    open-pull-requests-limit: 5
 
   - package-ecosystem: "pre-commit"
     directory: "/"

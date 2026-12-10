@@ -15,10 +15,11 @@ jobs:
     runs-on:
       labels: ubuntu-latest-m
     steps:
-    - uses: actions/checkout@v7
+    - name: Check out proposed changes
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-    - id: prerequisites
-      uses: ./.github/actions/install-build-prerequisites
+    - name: Set up site build
+      uses: ./.github/actions/setup-site-build
 
     - name: Run Python library integration tests
       run: uv run --locked pytest -m "integration"

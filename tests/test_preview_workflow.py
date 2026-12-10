@@ -1,5 +1,6 @@
-"""Tests for preview workflow concurrency."""
+"""Tests for the split preview build and deployment workflows."""
 
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -8,81 +9,76 @@ import pytest
 import yaml
 
 
-@pytest.fixture
-def workflow():
-    path = Path(__file__).resolve().parent.parent / ".github/workflows/preview.yml"
-    return yaml.safe_load(path.read_text())
+def load_workflow(name):
+    path = Path(__file__).resolve().parents[1] / ".github/workflows" / name
+    return yaml.load(path.read_text(), Loader=yaml.BaseLoader)
 
 
-def test_only_scheduled_preview_builds_can_cancel_running_previews(workflow):
-    assert "concurrency" not in workflow
-    assert "concurrency" not in workflow["jobs"]["decide"]
-    preview = workflow["jobs"]["preview"]
-    assert "needs.decide.outputs.should_build == 'true'" in preview["if"]
-    assert preview["concurrency"] == {
-        "group": "preview-${{ github.event.pull_request.number }}",
-        "cancel-in-progress": True,
+def test_pr_edits_do_not_cancel_preview_builds():
+    build = load_workflow("preview.yml")
+    assert set(build["on"]) == {"push"}
+    assert build["concurrency"] == {
+        "group": "preview-build-${{ github.ref }}",
+        "cancel-in-progress": "true",
     }
 
 
-def test_preview_list_changes_uses_uv_and_full_history(workflow):
-    steps = workflow["jobs"]["preview"]["steps"]
-    checkout = next(
-        step for step in steps if step.get("uses", "").startswith("actions/checkout@")
-    )
-    assert checkout["with"]["fetch-depth"] == 0
-
-    list_changes = next(step for step in steps if step.get("id") == "list_changes")
-    assert (
-        "uv run --frozen python ./bin/get_changes_from_git_diff.py" in list_changes["run"]
-    )
-    assert "--base" in list_changes["run"]
-    assert "changes<<EOF_CHANGES" in list_changes["run"]
+def test_preview_deployment_requires_a_successful_push_build():
+    build = load_workflow("preview.yml")
+    deployment = load_workflow("deploy-preview.yml")
+    assert deployment["on"] == {
+        "workflow_run": {"workflows": [build["name"]], "types": ["completed"]}
+    }
+    authorize = deployment["jobs"]["authorize"]
+    assert "github.event.workflow_run.conclusion == 'success'" in authorize["if"]
+    assert "github.event.workflow_run.event == 'push'" in authorize["if"]
+    assert "validate" in deployment["jobs"]["deploy"]["needs"]
+    assert "deploy" in deployment["jobs"]["notify"]["needs"]
 
 
 @pytest.mark.parametrize("already_notified", [False, True])
-def test_preview_notification_uses_current_checklist(workflow, already_notified):
+def test_preview_notification_uses_current_checklist(already_notified):
     node = shutil.which("node")
     if node is None:
         pytest.skip("Node.js is required for the preview notification tests")
-    step = next(
+    deployment = load_workflow("deploy-preview.yml")
+    script = next(
         step
-        for step in workflow["jobs"]["preview"]["steps"]
-        if step.get("name") == "Notify ingestion reviewers of preview"
-    )
-    script = step["with"]["script"].replace(
-        "${{ steps.extract_branch.outputs.branch }}", "preview-branch"
-    )
+        for step in deployment["jobs"]["notify"]["steps"]
+        if step.get("name") == "Announce preview"
+    )["with"]["script"]
     setup = """
 import assert from 'node:assert/strict';
 const heading = 'Navigate to the preview site and check the following:';
 const linkedHeading = 'Navigate to [the preview](https://preview.aclanthology.org/preview-branch) site and check the following:';
 const checklist = '   - [x] Preserve this completed check';
 const marker = '<!-- ingestion-preview-pr-7 -->';
+const previewMarker = '<!-- add-pr-comment:preview -->';
 const pr = {
   number: 7,
   title: 'Ingest SampleConf',
-  body: `Closes #12.\\n\\n${heading}\\n${checklist}\\n\\nNew maintainer notes.`,
+  body: `Closes #12.\\n\\n${alreadyNotified ? linkedHeading : heading}\\n${checklist}\\n\\nNew maintainer notes.`,
 };
-const context = {
-  repo: { owner: 'sample', repo: 'anthology' },
-  payload: { pull_request: { number: 7, title: 'Old title', body: 'Old body' } },
-};
+const context = { repo: { owner: 'sample', repo: 'anthology' } };
 const updates = [];
 const comments = [];
+const commentUpdates = [];
 const listComments = () => {};
 const github = {
   rest: {
     pulls: {
-      get: async args => {
-        assert.deepEqual(args, { owner: 'sample', repo: 'anthology', pull_number: 7 });
-        return { data: pr };
+      list: async args => {
+        assert.deepEqual(args, {
+          owner: 'sample', repo: 'anthology', head: 'sample:ingest/sample', state: 'open',
+        });
+        return { data: [pr] };
       },
       update: async args => { updates.push(args); },
     },
     issues: {
       listComments,
       createComment: async args => { comments.push(args); },
+      updateComment: async args => { commentUpdates.push(args); },
     },
   },
   graphql: async (query, args) => {
@@ -93,6 +89,9 @@ const github = {
   },
   paginate: async (method, args) => {
     assert.equal(method, listComments);
+    if (args.issue_number === pr.number) {
+      return alreadyNotified ? [{ id: 21, body: previewMarker }] : [];
+    }
     assert.equal(args.issue_number, 12);
     return alreadyNotified ? [{ body: marker }] : [];
   },
@@ -102,13 +101,21 @@ async function notify() {
     assertions = """
 }
 await notify();
-assert.equal(updates.length, 1);
-assert.equal(updates[0].body, pr.body.replace(heading, linkedHeading));
-assert.equal(comments.length, alreadyNotified ? 0 : 1);
-if (!alreadyNotified) {
-  assert.equal(comments[0].issue_number, 12);
-  assert.ok(comments[0].body.includes(`${linkedHeading}\\n${checklist}`));
-  assert.ok(comments[0].body.includes(marker));
+if (alreadyNotified) {
+  assert.equal(updates.length, 0);
+  assert.equal(comments.length, 0);
+  assert.equal(commentUpdates.length, 1);
+  assert.equal(commentUpdates[0].comment_id, 21);
+} else {
+  assert.equal(updates.length, 1);
+  assert.equal(updates[0].body, pr.body.replace(heading, linkedHeading));
+  assert.equal(comments.length, 2);
+  assert.equal(comments[0].issue_number, pr.number);
+  assert.ok(comments[0].body.includes(previewMarker));
+  assert.equal(comments[1].issue_number, 12);
+  assert.ok(comments[1].body.includes(`${linkedHeading}\\n${checklist}`));
+  assert.ok(comments[1].body.includes(marker));
+  assert.equal(commentUpdates.length, 0);
 }
 """
     source = (
@@ -117,4 +124,14 @@ if (!alreadyNotified) {
         + script
         + assertions
     )
-    subprocess.run([node, "--input-type=module"], input=source, text=True, check=True)
+    subprocess.run(
+        [node, "--input-type=module"],
+        input=source,
+        text=True,
+        check=True,
+        env={
+            **os.environ,
+            "BRANCH_NAME": "ingest/sample",
+            "PREVIEW_SLUG": "preview-branch",
+        },
+    )
