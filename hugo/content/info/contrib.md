@@ -9,6 +9,7 @@ This page contains general information about submitting proceedings of a confere
 It is intended for publication chairs of main conferences and standalone events, who have the responsibility of delivering the proceedings for all main conference and workshop volumes to the Anthology director.
 **Chairs of workshops** attached to a larger conference should also read this page, but should work through their main conference publication chair instead of directly with the Anthology.
 It is also common for people to submit older proceedings or journals.
+For information about coverage by Scopus and Web of Science, see [our FAQ on scientific indexing]({{< relref "/faq/indexing.md" >}}).
 
 Please note that this document does not describe how to manage the submissions and review process, or even how to assemble proceedings from accepted papers.
 For complete information about the conference management process, especially for ACL conference publication chairs, please see [our official documentation](https://acl-org.github.io/ACLPUB/).
@@ -53,6 +54,10 @@ Please note the following important dates.
     <tr>
       <td>2 weeks before publication</td>
       <td><a href="#copyright">Submit copyright transfer forms</a></td>
+    </tr>
+    <tr>
+      <td>After the conference</td>
+      <td><a href="#paper-awards">Submit paper awards</a></td>
     </tr>
     <tr>
       <td>After publication</td>
@@ -135,7 +140,7 @@ If you are using the START system, this process is handled as part of the camera
 
 Otherwise, for copyright transfers, please use the form at:
 
-+ https://github.com/acl-org/ACLPUB/blob/master/templates/copyright/acl-copyright-transfer-2021.pdf
++ https://github.com/acl-org/ACLPUB/blob/master/templates/copyright/ACL-copyright-form.pdf
 
 Forms should be signed by authors and saved using the ACL Anthology identifiers as names.
 Please place these into a folder (e.g., `copyright-transfers/P11-1001.pdf`) and then deliver them in bulk to the Anthology Editor when submitting the proceedings.
@@ -148,6 +153,21 @@ For both current and legacy events, it is good practice for the organizers to at
 If you plan to publish or print your proceedings, you will need an ISBN.
 The ACL can provide these for *ACL conferences.
 Please provide the exact titles of each volume to be assigned an ISBN and send this information to [Jennifer Rachford](acl.rachford@gmail.com), the ACL Business Manager.
+
+## Paper Awards
+
+The Anthology can display a special award annotation next to papers.
+After the papers have been ingested and assigned Anthology IDs, publication chairs can submit awards [via a GitHub issue](https://github.com/acl-org/acl-anthology/issues/new) with a TSV (tab-separated values) file containing one row per award, no header row, and three columns:
+
+1. **[Anthology paper ID]({{< relref "ids.md" >}})**, not the conference submission ID.
+2. **Award name**, such as `Best Paper Award` or `Outstanding Paper Award`.
+3. (optional) **Award citation/reasoning**, explaining why the paper received the award.
+
+For example (columns are separated by tabs):
+
+```text
+2026.emnlp-main.749	Outstanding Paper Award	For a novel approach to multilingual evaluation.
+```
 
 ## Errata and Corrections
 

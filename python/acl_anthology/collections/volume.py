@@ -31,7 +31,7 @@ from .. import constants
 from ..config import config
 from ..containers import SlottedDict
 from ..exceptions import AnthologyDuplicateIDError, AnthologyInvalidIDError
-from ..files import PDFReference
+from ..files import PDFReference, URLReference, validate_url_tuple
 from ..people import NameSpecification
 from ..text import MarkupText, to_markuptext
 from ..venues import Venue
@@ -171,7 +171,9 @@ class Volume(SlottedDict[Paper]):
 
     Attributes: Tuple Attributes:
         editors: Names of editors associated with this volume.
-        venue_ids: List of venue IDs associated with this volume. See also [venues][acl_anthology.collections.volume.Volume.venues].
+        sig_ids: List of SIG IDs associated with this volume. See also [sigs][acl_anthology.collections.volume.Volume.sigs]/[add_sig][acl_anthology.collections.volume.Volume.add_sig]/[remove_sig][acl_anthology.collections.volume.Volume.remove_sig].
+        venue_ids: List of venue IDs associated with this volume. See also [venues][acl_anthology.collections.volume.Volume.venues]/[add_venue][acl_anthology.collections.volume.Volume.add_venue]/[remove_venue][acl_anthology.collections.volume.Volume.remove_venue].
+        urls: Links to external, non-locally-hosted resources associated with this volume (e.g. supplementary materials), as tuples of `(type_of_link, reference)`; can be empty.
 
     Attributes: Optional Attributes:
         address: The publisher's address for this volume.
@@ -225,6 +227,14 @@ class Volume(SlottedDict[Paper]):
             track_modifications,
         ],
     )
+    urls: tuple[tuple[str, URLReference], ...] = field(
+        default=(),
+        converter=tuple,
+        validator=validators.deep_iterable(
+            member_validator=validate_url_tuple,
+            iterable_validator=validators.instance_of(tuple),
+        ),  # necessary because auto_validate_types cannot cover this
+    )
 
     address: Optional[str] = field(default=None)
     doi: Optional[str] = field(default=None)
@@ -238,7 +248,7 @@ class Volume(SlottedDict[Paper]):
     journal_volume: Optional[str] = field(default=None, converter=int_to_str)
     _journal_title: Optional[str] = field(default=None)
     month: Optional[str] = field(default=None)  # TODO: validate/convert?
-    pdf: Optional[PDFReference] = field(default=None)
+    _pdf: Optional[PDFReference] = field(default=None)
     publisher: Optional[str] = field(default=None)
     shorttitle: Optional[MarkupText] = field(
         default=None,
@@ -253,6 +263,9 @@ class Volume(SlottedDict[Paper]):
         if self.root.venues.is_data_loaded:
             for venue in self.venue_ids:
                 self.root.venues[venue].item_ids.add(self.full_id_tuple)
+        if self.root.sigs.is_data_loaded:
+            for sig in self.sig_ids:
+                self.root.sigs[sig].item_ids.add(self.full_id_tuple)
 
         if (
             self.type == VolumeType.JOURNAL
@@ -267,6 +280,42 @@ class Volume(SlottedDict[Paper]):
     def _check_id(self, _: Any, value: str) -> None:
         if not is_valid_item_id(value):
             raise AnthologyInvalidIDError(value, "Not a valid Volume ID")
+
+    @_pdf.validator
+    def _check_pdf(self, _: Any, value: Any) -> None:
+        # Adding this validator disables auto_validate_types for this field, so
+        # we need to check the type explicitly here, too.
+        if value is None:
+            return
+        if not isinstance(value, PDFReference):
+            raise TypeError(
+                f"'pdf' must be Optional[{PDFReference!r}] (got '{value!r}' that is a {type(value)!r})"
+            )
+        # <pdf> must be a local file reference according to the schema
+        if not value.is_local:
+            raise ValueError(
+                f"'pdf' of a Volume must be a local file reference (got '{value}')"
+            )
+        # If a name is given, it must match what would be derived automatically
+        # (an empty name, e.g. from PDFReference.from_xml(), is always fine)
+        if value.name and value.name != self.full_id:
+            raise ValueError(
+                f"PDF reference name {value.name!r} does not match this volume's full_id {self.full_id!r}"
+            )
+
+    @property
+    def pdf(self) -> Optional[PDFReference]:
+        """A reference to the volume's PDF.
+
+        `<pdf>` always refers to a local file, so the reference's `name` is derived from this volume's `full_id` rather than stored -- it is not present in the XML.
+        """
+        if self._pdf is None:
+            return None
+        return attrs.evolve(self._pdf, name=self.full_id)
+
+    @pdf.setter
+    def pdf(self, value: Optional[PDFReference]) -> None:
+        self._pdf = value
 
     @property
     def frontmatter(self) -> Paper | None:
@@ -394,6 +443,39 @@ class Volume(SlottedDict[Paper]):
         """An iterator over all Paper objects in this volume."""
         yield from self.data.values()
 
+    def add_sig(self, sig: str | SIG) -> None:
+        """Associate a SIG with this volume.
+
+        If the SIG is already associated with this volume, this will do nothing.
+
+        Arguments:
+            sig: A SIG object, or a string representing a SIG ID.
+
+        Raises:
+            ValueError: If a string was given, but the SIG does not exist.
+        """
+        if isinstance(sig, str):
+            sig_id = sig
+            if sig_id not in self.root.sigs:
+                raise ValueError(f"SIG doesn't exist: '{sig_id}'")
+        else:
+            sig_id = sig.id
+        if sig_id in self.sig_ids:
+            return
+        self.sig_ids += (sig_id,)
+
+    def remove_sig(self, sig: str | SIG) -> None:
+        """Remove a SIG association from this volume.
+
+        If the SIG is not associated with this volume, this will do nothing.
+
+        Arguments:
+            sig: A SIG object, or a string representing a SIG ID.
+        """
+        sig_id = sig if isinstance(sig, str) else sig.id
+        if sig_id in self.sig_ids:
+            self.sig_ids = tuple(x for x in self.sig_ids if x != sig_id)
+
     def sigs(self) -> list[SIG]:
         """
         Returns:
@@ -406,6 +488,39 @@ class Volume(SlottedDict[Paper]):
                 f"Most likely, SIG ID '{exc.args[0]}' is not defined in sigs.json"
             )
             raise exc
+
+    def add_venue(self, venue: str | Venue) -> None:
+        """Associate a venue with this volume.
+
+        If the venue is already associated with this volume, this will do nothing.
+
+        Arguments:
+            venue: A Venue object, or a string representing a venue ID.
+
+        Raises:
+            ValueError: If a string was given, but the venue does not exist.
+        """
+        if isinstance(venue, str):
+            venue_id = venue
+            if venue_id not in self.root.venues:
+                raise ValueError(f"Venue doesn't exist: '{venue_id}'")
+        else:
+            venue_id = venue.id
+        if venue_id in self.venue_ids:
+            return
+        self.venue_ids += (venue_id,)
+
+    def remove_venue(self, venue: str | Venue) -> None:
+        """Remove a venue association from this volume.
+
+        If the venue is not associated with this volume, this will do nothing.
+
+        Arguments:
+            venue: A Venue object, or a string representing a venue ID.
+        """
+        venue_id = venue.id if isinstance(venue, Venue) else venue
+        if venue_id in self.venue_ids:
+            self.venue_ids = tuple(x for x in self.venue_ids if x != venue_id)
 
     def venues(self) -> list[Venue]:
         """A list of venues associated with this volume."""
@@ -519,6 +634,7 @@ class Volume(SlottedDict[Paper]):
             "editors": [],
             "sig_ids": [],
             "venue_ids": [],
+            "urls": [],
         }
         if (ingest_date := volume.get("ingest-date")) is not None:
             kwargs["ingest_date"] = str(ingest_date)
@@ -543,8 +659,11 @@ class Volume(SlottedDict[Paper]):
                 kwargs[tag] = MarkupText.from_xml(element)
             elif tag == "editor":
                 kwargs["editors"].append(NameSpecification.from_xml(element))
-            elif tag == "url":
+            elif tag == "pdf":
                 kwargs["pdf"] = PDFReference.from_xml(element)
+            elif tag == "url":
+                type_ = str(element.get("type", ""))
+                kwargs["urls"].append((type_, URLReference.from_xml(element)))
             elif tag == "sig":
                 kwargs["sig_ids"].append(str(element.text))
             elif tag == "venue":
@@ -565,6 +684,7 @@ class Volume(SlottedDict[Paper]):
         volume = E.volume(id=self.id, type=self.type.value)
         if self._ingest_date is not None:
             volume.set("ingest-date", self._ingest_date)
+        volume.append(etree.Comment(self.web_url))
         meta = E.meta()
         meta.append(self.title.to_xml("booktitle"))
         if self.shorttitle is not None:
@@ -581,8 +701,13 @@ class Volume(SlottedDict[Paper]):
         ):
             if (value := getattr(self, tag)) is not None:
                 meta.append(getattr(E, tag)(value))
-        if self.pdf is not None:
-            meta.append(self.pdf.to_xml("url"))
+        if self._pdf is not None:
+            meta.append(self._pdf.to_xml())
+        for type_, url in self.urls:
+            elem = url.to_xml("url")
+            if type_:
+                elem.set("type", type_)
+            meta.append(elem)
         for sig in self.sig_ids:
             meta.append(E.sig(sig))
         for venue in self.venue_ids:

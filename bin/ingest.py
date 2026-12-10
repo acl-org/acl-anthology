@@ -66,7 +66,7 @@ def read_meta(path: str) -> Dict[str, Any]:
         for line in instream:
             if re.match(r"^\s*$", line):
                 continue
-            key, value = line.rstrip().split(" ", maxsplit=1)
+            key, value = re.split(r"\s+", line.rstrip(), maxsplit=1)
             if key.startswith("chair") or key.startswith("editor"):
                 # Allow for Bib format, an occasional error in the meta file
                 for value in value.split(" and "):
@@ -251,28 +251,28 @@ def abstract_has_empty_markup(abstract: MarkupText) -> bool:
     empty ``<i/>`` left behind when a LaTeX command (such as a custom macro)
     expands to nothing.
 
-    The Anthology schema defines ``MarkupText = (text | b | i | url |
-    fixed-case | tex-math)+``, so a markup element with neither text nor child
-    elements is invalid and makes the XML fail schema validation at build time.
+    With the exception of ``<par/>``, markup elements with neither text nor child
+    elements are invalid and make the XML fail schema validation at build time.
     Such abstracts render without raising, so they must be detected explicitly.
     """
     root = abstract.to_xml()
     for element in root.iter():
         if element is root:
             continue
-        if len(element) == 0 and not element.text:
+        if element.tag != "par" and len(element) == 0 and not element.text:
             return True
     return False
 
 
 # Maps (slugified full name, number of spaces in the full name) -> set of
-# observed split points (i.e. the number of whitespace-delimited tokens in the
-# first name) seen in the existing Anthology data. Populated once in main() and
+# preferred or observed split points (the number of tokens in the first name).
+# A unique explicit canonical split takes precedence over aliases. Built in main()
 # used by resegment_name() to align ingested name splits with existing ones.
-_name_split_index: Optional[Dict[Tuple[str, int], set]] = None
+NameSplitIndex = Dict[Tuple[str, int], set[int]]
+_name_split_index: Optional[NameSplitIndex] = None
 
 
-def build_name_split_index(anthology: Anthology) -> Dict[Tuple[str, int], set]:
+def build_name_split_index(anthology: Anthology) -> NameSplitIndex:
     """Builds an index of how multi-token names are split into first/last in the
     existing Anthology data.
 
@@ -286,12 +286,15 @@ def build_name_split_index(anthology: Anthology) -> Dict[Tuple[str, int], set]:
     The index is keyed by the slugified full name together with the number of
     spaces in the full name (so that, e.g., "Jean-Pierre Dupont" and
     "Jean Pierre Dupont" -- which share a slug but differ in token count -- are
-    kept distinct). The value is the set of split points observed for that name.
+    kept distinct). A unique canonical split from explicitly defined persons
+    takes precedence over aliases and historical paper names. Persons with
+    name matching disabled do not supply preferences. If canonical splits
+    conflict or no canonical preference exists, retain the observed splits.
 
     Returns:
         The index, which can be assigned to the module-level ``_name_split_index``.
     """
-    index: Dict[Tuple[str, int], set] = defaultdict(set)
+    index: NameSplitIndex = defaultdict(set)
     for name in anthology.people.by_name:
         # Only Latin-script, multi-token names have an ambiguous split point.
         if not name.first or name.script is not None:
@@ -300,10 +303,25 @@ def build_name_split_index(anthology: Anthology) -> Dict[Tuple[str, int], set]:
         if num_spaces < 2:
             continue
         index[(name.slugify(), num_spaces)].add(len(name.first.split()))
+
+    canonical_splits: NameSplitIndex = defaultdict(set)
+    for person in anthology.people.values():
+        if not person.is_explicit or person.disable_name_matching:
+            continue
+        name = person.canonical_name
+        if not name.first or name.script is not None:
+            continue
+        num_spaces = name.as_first_last().count(" ")
+        if num_spaces < 2:
+            continue
+        canonical_splits[(name.slugify(), num_spaces)].add(len(name.first.split()))
+    for key, splits in canonical_splits.items():
+        if len(splits) == 1:
+            index[key] = splits
     return index
 
 
-def resegment_name(name: Name) -> Name:
+def resegment_name(name: Name, name_split_index: Optional[NameSplitIndex] = None) -> Name:
     """Re-splits a name's first/last segmentation to match an existing name in
     the Anthology, if one with the same full form but a different split exists.
 
@@ -312,13 +330,14 @@ def resegment_name(name: Name) -> Name:
     ambiguity). The spelling and casing of the name are preserved; only the
     boundary between first and last name may change.
     """
-    if _name_split_index is None or not name.first or name.script is not None:
+    split_index = _name_split_index if name_split_index is None else name_split_index
+    if split_index is None or not name.first or name.script is not None:
         return name
     full = name.as_first_last()
     num_spaces = full.count(" ")
     if num_spaces < 2:
         return name
-    existing_split_points = _name_split_index.get((name.slugify(), num_spaces))
+    existing_split_points = split_index.get((name.slugify(), num_spaces))
     if not existing_split_points:
         return name
     current_split_point = len(name.first.split())
@@ -426,6 +445,11 @@ def add_parent_event(
         event.add_colocated(volume_full_id)
         log.info(f"Created event entry in {parent_event} for {volume_full_id}")
 
+    sorted_colocated_ids = dict(sorted(event.colocated_ids.items()))
+    if list(event.colocated_ids) != list(sorted_colocated_ids):
+        event.colocated_ids = sorted_colocated_ids
+        event.collection.is_modified = True
+
 
 def configure_event(collection: Collection, args: argparse.Namespace) -> None:
     """Create or update event metadata supplied on the command line."""
@@ -465,9 +489,17 @@ def configure_event(collection: Collection, args: argparse.Namespace) -> None:
         event.links = links
 
 
-def ensure_venue(anthology: Anthology, venue_abbrev: str, venue_title: str) -> str:
+def ensure_venue(
+    anthology: Anthology,
+    venue_abbrev: str,
+    venue_title: str,
+    is_workshop: bool = False,
+    is_journal: bool = False,
+    is_conference: bool = False,
+) -> Tuple[str, str]:
     """
     Looks for existing venue or creates a new one.
+    The venue type may be specified by setting one of `is_workshop`, `is_journal`, `is_conference`; the recorded type will be looked up if the venue is already in the database. Returns the venue slug and type.
     """
     venue_slug = venue_slug_from_acronym(venue_abbrev)
     year = str(datetime.now().year)
@@ -478,10 +510,51 @@ def ensure_venue(anthology: Anthology, venue_abbrev: str, venue_title: str) -> s
         print(
             f"WARNING: Venue {venue_abbrev} ends in a number, this is probably a mistake"
         )
+    requested_type = next(
+        (
+            venue_type
+            for venue_type, enabled in (
+                ("workshop", is_workshop),
+                ("journal", is_journal),
+                ("conference", is_conference),
+            )
+            if enabled
+        ),
+        None,
+    )
     if venue_slug not in anthology.venues:
+        if not any((is_workshop, is_journal, is_conference)):
+            raise ValueError(f"New venue '{venue_abbrev}' requires one of -w, -j, or -c")
         print(f"Creating venue '{venue_abbrev}' ({venue_title}) slug {venue_slug}")
-        anthology.venues.create(id=venue_slug, acronym=venue_abbrev, name=venue_title)
-    return venue_slug
+        kwargs = {}
+        if is_journal:
+            kwargs["type"] = "journal"
+        elif is_workshop:
+            kwargs["type"] = "workshop"
+        anthology.venues.create(
+            id=venue_slug, acronym=venue_abbrev, name=venue_title, **kwargs
+        )
+        venue_type = requested_type
+    else:
+        venue_type = anthology.venues[venue_slug].type or "conference"
+        if requested_type is not None and requested_type != venue_type:
+            print(
+                f"WARNING: Venue {venue_abbrev} is declared as type {venue_type} "
+                f"in venue index, but --is-{requested_type} was provided"
+            )
+
+    if "workshop" in venue_title.lower() and venue_type != "workshop":
+        print(
+            f"WARNING: Venue type is {venue_type} but venue title contains "
+            f"'workshop': {venue_title}"
+        )
+    if "conference" in venue_title.lower() and venue_type != "conference":
+        print(
+            f"WARNING: Venue type is {venue_type} but venue title contains "
+            f"'conference': {venue_title}"
+        )
+
+    return venue_slug, venue_type
 
 
 def _find_book_pdf(
@@ -495,6 +568,7 @@ def _find_book_pdf(
         path / "book.pdf",
         path / "cdrom" / "book.pdf",
         path / "cdrom" / f"{year}-{venue_name.lower()}-{volume_name}.pdf",
+        path / "cdrom" / f"{venue_name.lower()}-{year}-{volume_name}.pdf",
         path / "cdrom" / f"{venue_name.lower()}-{year}.{volume_name}.pdf",
         path / "cdrom" / f"{venue_name.upper()}-{year}.pdf",
     ]
@@ -543,6 +617,22 @@ def _aclpub_frontmatter_data(
     return read_bib_entry(bib0, "0")
 
 
+def normalize_book_title(title: MarkupText | str) -> MarkupText | str:
+    """Remove a duplicated article from an ingested volume title."""
+    pattern = r"\bthe [Tt]he\b"
+    if isinstance(title, str):
+        return re.sub(pattern, "the", title)
+    if not re.search(pattern, title.as_text()):
+        return title
+    element = title.to_xml()
+    for node in element.iter():
+        if node.text:
+            node.text = re.sub(pattern, "the", node.text)
+        if node.tail:
+            node.tail = re.sub(pattern, "the", node.tail)
+    return MarkupText.from_xml(element)
+
+
 def read_ingest_metadata(
     anthology: Anthology, source: str, format_: str, args: argparse.Namespace
 ) -> Dict[str, Any]:
@@ -550,10 +640,16 @@ def read_ingest_metadata(
         source_path = Path(source)
         meta = read_meta(source_path / "meta")
         venue_abbrev = meta["abbrev"]
-        venue_slug = ensure_venue(
-            anthology, venue_abbrev, meta.get("title", venue_abbrev)
+        venue_slug, venue_type = ensure_venue(
+            anthology,
+            venue_abbrev,
+            meta.get("title", venue_abbrev),
+            args.is_workshop,
+            args.is_journal,
+            args.is_conference,
         )
-        is_workshop = args.is_workshop or anthology.venues[venue_slug].type == "workshop"
+        is_workshop = venue_type == "workshop"
+        is_journal = venue_type == "journal"
         collection_id = meta["year"] + "." + venue_slug
         volume_name = meta.get("issue", meta["volume"]).lower()
         venue_name = venue_abbrev.lower()
@@ -572,6 +668,7 @@ def read_ingest_metadata(
             or normalize_latex(meta.get("booktitle") or meta.get("title"))
             or f"{meta['abbrev']} {meta['year']}"
         )
+        volume_title = normalize_book_title(volume_title)
         volume_editors = []
         if frontmatter_data is not None:
             volume_editors = frontmatter_data["editors"] + frontmatter_data["authors"]
@@ -589,9 +686,7 @@ def read_ingest_metadata(
             "volume_full_id": f"{collection_id}-{volume_name}",
             "venue_name": venue_name,
             "venue_abbrev": venue_abbrev,
-            "volume_type": (
-                VolumeType.JOURNAL if args.is_journal else VolumeType.PROCEEDINGS
-            ),
+            "volume_type": VolumeType.JOURNAL if is_journal else VolumeType.PROCEEDINGS,
             "year": str(meta["year"]),
             "month": (frontmatter_data or {}).get("month") or meta.get("month"),
             "publisher": (frontmatter_data or {}).get("publisher")
@@ -601,8 +696,8 @@ def read_ingest_metadata(
             "editors": volume_editors,
             "venue_ids": [venue_name] + (["ws"] if is_workshop else []),
             "isbn": meta.get("isbn"),
-            "journal_volume": meta.get("volume") if args.is_journal else None,
-            "journal_issue": meta.get("issue") if args.is_journal else None,
+            "journal_volume": meta.get("volume") if is_journal else None,
+            "journal_issue": meta.get("issue") if is_journal else None,
             "root_path": root_path,
             "pdfs_dest_dir": pdfs_dest_dir,
             "attachments_dest_dir": attachments_dest_dir,
@@ -615,8 +710,16 @@ def read_ingest_metadata(
     if format_ == "aclpub2":
         meta = parse_conf_yaml(source)
         venue_abbrev = meta["anthology_venue_id"]
-        venue_slug = ensure_venue(anthology, venue_abbrev, meta["event_name"])
-        is_workshop = args.is_workshop or anthology.venues[venue_slug].type == "workshop"
+        venue_slug, venue_type = ensure_venue(
+            anthology,
+            venue_abbrev,
+            meta["event_name"],
+            args.is_workshop,
+            args.is_journal,
+            args.is_conference,
+        )
+        is_workshop = venue_type == "workshop"
+        is_journal = venue_type == "journal"
         collection_id = meta["year"] + "." + venue_slug
         volume_name = meta["volume_name"].lower()
         # Use the registered venue slug (letters/digits only) for the venue tag
@@ -649,14 +752,14 @@ def read_ingest_metadata(
             "volume_full_id": f"{collection_id}-{volume_name}",
             "venue_name": venue_name,
             "venue_abbrev": venue_abbrev,
-            "volume_type": (
-                VolumeType.JOURNAL if args.is_journal else VolumeType.PROCEEDINGS
-            ),
+            "volume_type": VolumeType.JOURNAL if is_journal else VolumeType.PROCEEDINGS,
             "year": str(meta["year"]),
             "month": meta.get("month"),
             "publisher": meta.get("publisher"),
             "address": meta.get("location"),
-            "title": normalize_latex(meta["book_title"]) or meta["book_title"],
+            "title": normalize_book_title(
+                normalize_latex(meta["book_title"]) or meta["book_title"]
+            ),
             "editors": [namespec_from_author(author) for author in meta["editors"]],
             "venue_ids": [venue_name] + (["ws"] if is_workshop else []),
             "isbn": str(meta["isbn"]) if meta.get("isbn") else None,
@@ -666,7 +769,7 @@ def read_ingest_metadata(
             "attachments_dest_dir": attachments_dest_dir,
             "proceedings_pdf_src": proceedings_pdf_src,
             "proceedings_pdf_dest": proceedings_pdf_dest,
-            "sig": None,
+            "sig": meta.get("sig"),
             "booktitle": meta.get("book_title"),
         }
 
@@ -878,7 +981,8 @@ def ingest(
 ) -> None:
     """
     Ingests the volume and its papers into the Anthology, agnostic to the underlying
-    ingestion format.
+    ingestion format. Replacing a volume preserves its position and invalidates
+    the citation-key index so removed papers do not reserve replacement keys.
     """
     volume_full_id = metadata["volume_full_id"]
     if volume_full_id in seen_volume_ids:
@@ -888,8 +992,10 @@ def ingest(
     collection = anthology.get_collection(metadata["collection_id"])
     if collection is None:
         collection = anthology.collections.create(metadata["collection_id"])
-    if collection.get(metadata["volume_name"]) is not None:
+    original_volume_order = list(collection)
+    if metadata["volume_name"] in original_volume_order:
         del collection[metadata["volume_name"]]
+        anthology.collections.bibkeys.reset()
 
     volume_kwargs: Dict[str, Any] = {
         "id": metadata["volume_name"],
@@ -913,6 +1019,11 @@ def ingest(
         )
 
     volume_obj = collection.create_volume(**volume_kwargs)
+    if metadata["volume_name"] in original_volume_order:
+        for volume_id in original_volume_order:
+            volume = collection[volume_id]
+            del collection[volume_id]
+            collection[volume_id] = volume
 
     for paper in paper_stream:
         if not paper.get("archival", True):
@@ -966,8 +1077,8 @@ def ingest(
             anthology,
             metadata["sig"],
             volume_obj,
-            metadata.get("booktitle"),
         )
+    register_suggested_sigs(volume_obj)
     configure_event(collection, args)
     add_parent_event(anthology, args.parent_event, volume_full_id)
 
@@ -1117,18 +1228,31 @@ def register_volume_with_sig(
     anthology: Anthology,
     sig_id: str,
     volume: Volume,
-    booktitle: Optional[str] = None,
 ) -> None:
-    """Register an ingested volume with a SIG if that SIG exists."""
+    """Store a SIG association on an ingested volume if that SIG exists."""
     sig_key = sig_id.lower()
     if sig_key not in anthology.sigs:
         log.warning(f"SIG '{sig_key}' not found; cannot register {volume.full_id}")
         return
 
-    sig = anthology.sigs[sig_key]
-    if volume.full_id not in sig.meetings:
-        sig.meetings.append(volume.full_id)
-    anthology.sigs.reverse[volume.full_id_tuple].add(sig_key)
+    if sig_key not in volume.sig_ids:
+        volume.sig_ids += (sig_key,)
+
+
+def register_suggested_sigs(volume: Volume) -> None:
+    """Store venue-suggested SIGs, including EMNLP's for Findings: EMNLP."""
+    venues = list(volume.venues())
+    if "findings" in volume.venue_ids and volume.id == "emnlp":
+        venues.append(volume.root.venues["emnlp"])
+    for venue in venues:
+        for sig in sorted(venue.sigs(), key=lambda item: item.id):
+            if sig.id in volume.sig_ids:
+                continue
+            log.info(
+                f"Adding SIG '{sig.id}' to {volume.full_id} based on venue "
+                f"association(s): {venue.id}"
+            )
+            volume.add_sig(sig)
 
 
 def main(args):
@@ -1145,7 +1269,7 @@ def main(args):
         log.info(f"Detected {format_} format for {source}")
         formats[source] = format_
 
-    anthology = Anthology.from_within_repo()
+    anthology = Anthology.from_within_repo(suppress_warnings=False)
 
     anthology.load_all()
 
@@ -1167,6 +1291,11 @@ def main(args):
         )
 
     anthology.save_all()
+    if args.parent_event:
+        event = anthology.get_event(args.parent_event)
+        if event is not None:
+            # Minimal-diff serialization preserves the previous colocated order.
+            event.collection.save(minimal_diff=False)
 
 
 if __name__ == "__main__":
@@ -1197,11 +1326,15 @@ if __name__ == "__main__":
         default=attachments_path,
         help="Root path for placement of PDF files",
     )
-    parser.add_argument(
+    venue_type = parser.add_mutually_exclusive_group()
+    venue_type.add_argument(
         "--is-workshop", "-w", action="store_true", help="Venue is a workshop"
     )
-    parser.add_argument(
+    venue_type.add_argument(
         "--is-journal", "-j", action="store_true", help="Venue is a journal"
+    )
+    venue_type.add_argument(
+        "--is-conference", "-c", action="store_true", help="Venue is a conference"
     )
     parser.add_argument(
         "--parent-event",

@@ -24,6 +24,16 @@ Warns if an author ID already exists and is being ORCID-suffixed.
 If the reason is a legacy-verified author (with no ORCID yet),
 they should be merged using verify_author.py.
 
+Usage:
+  refresh_or_orcids.py [options] [COLLECTION_ID...]
+
+Arguments:
+    COLLECTION_ID       Only update volumes of the specified collection(s).
+                        E.g.: "2026.findings" for 2026.findings-acl, 2026.findings-eacl etc.
+
+Options:
+    -h --help           Show this help message.
+
 See also fetch_orcid_from_openreview.py, which applies to a single user.
 """
 
@@ -32,15 +42,15 @@ import openreview
 from openreview import Profile
 import openreview.api
 import logging as log
+from docopt import docopt
 import os
-import warnings
 from acl_anthology import Anthology
 from acl_anthology.collections import Paper
-from acl_anthology.exceptions import NameSpecResolutionWarning
+from acl_anthology.exceptions import AnthologyException
 from acl_anthology.utils.ids import is_valid_orcid
 from acl_anthology.utils.logging import setup_rich_logging
 
-EARLIEST_YEAR_WITH_OR_IDS = 2026
+EARLIEST_YEAR_WITH_OR_IDS = 2022
 
 
 def get_user_orcids(ids: list, version=2, username=None, password=None) -> dict[str, str]:
@@ -128,26 +138,29 @@ def get_user_orcids(ids: list, version=2, username=None, password=None) -> dict[
 # TODO: test a legacy-verified author
 
 
-def refresh_or_orcids(username=None, password=None):
-    anthology = Anthology.from_within_repo()
+def refresh_or_orcids(username=None, password=None, collection_ids=[]):
+    anthology = Anthology.from_within_repo(
+        suppress_warnings=("NameSpecResolutionWarning",)
+    )
 
     user2nses = defaultdict(list)
     nORCIDOnly, nOROnly, nBoth, nNeither = 0, 0, 0, 0
     nVols = 0
-    for vol in anthology.volumes():
-        if int(vol.year) >= EARLIEST_YEAR_WITH_OR_IDS:
-            nVols += 1
-            for paper in vol.papers():
-                for ns in paper.namespecs:
-                    if ns.orcid is None and ns.openreview is not None:
-                        user2nses[ns.openreview].append(ns)
-                        nOROnly += 1
-                    elif ns.orcid is None:
-                        nNeither += 1
-                    elif ns.openreview is not None:
-                        nBoth += 1
-                    else:
-                        nORCIDOnly += 1
+    for col in collection_ids or [None]:
+        for vol in anthology.volumes(collection_id=col):
+            if int(vol.year) >= EARLIEST_YEAR_WITH_OR_IDS:
+                nVols += 1
+                for paper in vol.papers():
+                    for ns in paper.namespecs:
+                        if ns.orcid is None and ns.openreview is not None:
+                            user2nses[ns.openreview].append(ns)
+                            nOROnly += 1
+                        elif ns.orcid is None:
+                            nNeither += 1
+                        elif ns.openreview is not None:
+                            nBoth += 1
+                        else:
+                            nORCIDOnly += 1
     del vol
     log.info(
         f"In {nVols} target volumes, {nOROnly} namespecs with openreview but not orcid, {nORCIDOnly} with orcid but not openreview, {nBoth} with both, {nNeither} with neither"
@@ -162,6 +175,8 @@ def refresh_or_orcids(username=None, password=None):
         numUpdatedNSesByVolume = defaultdict(int)
         numOrcidErrors = 0
         numNewPerson = 0
+        numMergedIntoLegacyVerified = 0
+        numAddedORCIDExistingPerson = 0
         for user, orcid in orid2orcid.items():
             log.debug(f"{user}: {orcid}")
             bare_orcid = orcid.split("/")[-1]
@@ -178,7 +193,20 @@ def refresh_or_orcids(username=None, password=None):
             )
             if explicit_ids:
                 (explicit_id,) = explicit_ids
-                person = anthology.get_person(explicit_id)
+                eperson = anthology.get_person(explicit_id)
+                assert eperson is not None, explicit_id
+                if eperson.orcid and eperson.orcid != bare_orcid:
+                    log.error(
+                        f"CONFLICT: Explicit ID {eperson.id} has a different ORCID ({eperson.orcid}; {user} specifies {bare_orcid})"
+                    )
+                    continue
+                elif person and eperson is not person:
+                    log.warning(
+                        f"Explicit ID {eperson.id} and ORCID-matched ID {person.id} for {user}. Merging"
+                    )
+                    person.merge_into(eperson)
+                    numMergedIntoLegacyVerified += 1
+                person = eperson
 
             if person is None:
                 log.debug("...will create a new verified person")
@@ -186,16 +214,25 @@ def refresh_or_orcids(username=None, password=None):
                 log.debug(f"...found: {person.id}, current ORCID: {person.orcid}")
                 if person.orcid is None:
                     person.orcid = orcid
+                    numAddedORCIDExistingPerson += 1
 
             for ns in user2nses[user]:
                 if person is None:
                     # log.debug("Creating a new verified person")
-                    new_aid = anthology.people.generate_person_id(ns.name, orcid=orcid)
-                    person = anthology.people.create(
-                        new_aid,
-                        [ns.name] + list(ns.variants),
-                    )
-                    numNewPerson += 1
+                    try:
+                        new_aid = anthology.people.generate_person_id(
+                            ns.name, orcid=orcid
+                        )
+                        person = anthology.people.create(
+                            new_aid,
+                            [ns.name] + list(ns.variants),
+                        )
+                        numNewPerson += 1
+                    except AnthologyException:
+                        log.error(
+                            f"Database exception encountered creating new person for {user} {orcid}"
+                        )
+                        raise
                 assert ns.id is None or ns.id == person.id, ns.id
                 person.add_name(ns.name)
                 ns.id = person.id
@@ -205,7 +242,16 @@ def refresh_or_orcids(username=None, password=None):
                 paper = ns.parent
                 assert isinstance(paper, Paper)
                 numUpdatedNSesByVolume[paper.parent.full_id] += 1
+
+            if numNewPerson >= 500:
+                log.info("Stopping after creating 500 new persons. Rerun to add more.")
+                break
+
         log.info(f"{numNewPerson} new Persons created.")
+        log.info(
+            f"{numMergedIntoLegacyVerified} Persons merged into a legacy-verified Person."
+        )
+        log.info(f"{numAddedORCIDExistingPerson} Persons updated to add ORCID.")
         log.info(f"{numUpdatedNSes} NameSpecs updated with ORCID.")
         log.info(numUpdatedNSesByVolume)
         log.info(f"{numOrcidErrors} users' ORCIDs were rejected as invalid.")
@@ -213,13 +259,17 @@ def refresh_or_orcids(username=None, password=None):
 
 
 if __name__ == "__main__":
-    tracker = setup_rich_logging(level=log.DEBUG)
+    assert __doc__ is not None
+    args = docopt(__doc__)
+
+    tracker = setup_rich_logging(level=log.INFO)
 
     log.getLogger("acl-anthology").setLevel(log.WARNING)
     log.getLogger("git.cmd").setLevel(log.WARNING)
     log.getLogger("urllib3.connectionpool").setLevel(log.WARNING)
 
-    with warnings.catch_warnings(action="ignore", category=NameSpecResolutionWarning):
-        username = os.getenv("OR1")
-        password = os.getenv("OR2")
-        refresh_or_orcids(username=username, password=password)
+    username = os.getenv("OR1")
+    password = os.getenv("OR2")
+    refresh_or_orcids(
+        username=username, password=password, collection_ids=args["COLLECTION_ID"]
+    )

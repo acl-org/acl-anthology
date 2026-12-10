@@ -18,11 +18,12 @@ from __future__ import annotations
 from attrs import define, field, converters, setters, validators as v
 from lxml import etree
 from lxml.builder import E
-from typing import Any, Iterator, Optional, TYPE_CHECKING
+from typing import cast, Any, Iterator, Optional, TYPE_CHECKING
 
 from .types import EventLink
+from ..config import config
 from ..constants import RE_EVENT_ID
-from ..files import EventFileReference
+from ..files import URLReference
 from ..people import NameSpecification
 from ..text import MarkupText, to_markuptext
 from ..utils.attrs import (
@@ -68,7 +69,7 @@ class Talk:
             track_modifications,
         ],  # TODO: After CollectionItem refactoring, once talks have IDs, also update the connected Persons
     )
-    attachments: dict[str, EventFileReference] = field(factory=dict)
+    attachments: dict[str, URLReference] = field(factory=dict)
 
     @property
     def collection(self) -> Collection:
@@ -99,7 +100,7 @@ class Talk:
                 kwargs["speakers"].append(NameSpecification.from_xml(meta))
             elif meta.tag == "url":
                 type_ = str(meta.get("type", "attachment"))
-                kwargs["attachments"][type_] = EventFileReference.from_xml(meta)
+                kwargs["attachments"][type_] = URLReference.from_xml(meta)
             else:  # pragma: no cover
                 raise ValueError(f"Unsupported element for Talk: <{str(meta.tag)}>")
         return cls(**kwargs)
@@ -157,7 +158,7 @@ class Event:
         factory=dict,
         repr=lambda x: f"<dict[AnthologyIDTuple, EventLink] of {len(x)} item{'' if len(x) == 1 else 's'}>",
     )
-    links: dict[str, EventFileReference] = field(factory=dict)
+    links: dict[str, URLReference] = field(factory=dict)
     talks: list[Talk] = field(
         factory=list,
         validator=v.deep_iterable(
@@ -188,6 +189,11 @@ class Event:
     def collection_id(self) -> str:
         """The collection ID this event belongs to."""
         return self.parent.id
+
+    @property
+    def web_url(self) -> str:
+        """The URL of this event's landing page on the ACL Anthology website."""
+        return cast(str, config["event_page_template"]).format(self.id)
 
     @property
     def root(self) -> Anthology:
@@ -250,6 +256,8 @@ class Event:
             "talks": [],
         }
         for element in event:
+            if isinstance(element, etree._Comment):
+                continue  # allow, but ignore comments
             if element.tag == "meta":
                 for meta in element:
                     if meta.tag == "title":
@@ -260,7 +268,7 @@ class Event:
                 kwargs["links"] = {}
                 for url in element:
                     type_ = str(url.get("type", "attachment"))
-                    kwargs["links"][type_] = EventFileReference.from_xml(url)
+                    kwargs["links"][type_] = URLReference.from_xml(url)
             elif element.tag == "talk":
                 kwargs["talks"].append(Talk.from_xml(element))
             elif element.tag == "colocated":
@@ -279,6 +287,7 @@ class Event:
             A serialization of this event as an `<event>` block in the Anthology XML format.
         """
         elem = E.event(id=self.id)
+        elem.append(etree.Comment(self.web_url))
         # <meta> block
         meta = E.meta()
         if self.title is not None:

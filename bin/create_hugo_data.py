@@ -36,10 +36,12 @@ from docopt import docopt
 from collections import Counter
 from datetime import date, timedelta
 from functools import cache
+from typing import Iterable
 import logging as log
 import msgspec
 from omegaconf import OmegaConf
 import os
+import re
 from rich.progress import (
     Progress,
     TextColumn,
@@ -48,11 +50,12 @@ from rich.progress import (
     TimeRemainingColumn,
 )
 import shutil
+import unicodedata
 
 from acl_anthology import Anthology, config, primary_console
-from acl_anthology.collections.paper import PaperDeletionType
-from acl_anthology.collections.types import EventLink
-from acl_anthology.collections.volume import VolumeType
+from acl_anthology.collections.paper import Paper
+from acl_anthology.collections.types import EventLink, PaperDeletionType, VolumeType
+from acl_anthology.collections.volume import Volume
 from acl_anthology.constants import UNKNOWN_INGEST_DATE
 from acl_anthology.utils.logging import setup_rich_logging
 from acl_anthology.utils.ids import is_verified_person_id
@@ -61,6 +64,11 @@ from acl_anthology.utils.text import (
     month_str2num,
     remove_extra_whitespace,
 )
+
+if __package__:
+    from .author_stats import compute_authorship_stats
+else:
+    from author_stats import compute_authorship_stats
 
 BIBLIMIT = None
 ENCODER = msgspec.json.Encoder()
@@ -116,12 +124,16 @@ def person_to_dict(person_id, ns):
     full_name = ns.name.as_full()
     if ns.variants:
         full_name = f"{full_name} ({', '.join(var.as_full() for var in ns.variants)})"
-    return {
+    data = {
         "id": person_id,
         "first": ns.first,
         "last": ns.last,
         "full": full_name,
     }
+    if ns.id is not None:
+        # Linked to the person by ID in the XML, not just by name
+        data["namespec_has_id"] = True
+    return data
 
 
 def paper_to_dict(paper):
@@ -135,10 +147,7 @@ def paper_to_dict(paper):
         "title": paper.title.as_text(),
         "title_html": remove_extra_whitespace(paper.title.as_html(allow_url=False)),
         "title_raw": paper.title.as_xml(),
-        # Slightly funky logic: If there is an external URL given for a paper,
-        # it will be in '.pdf', even though we use the Anthology landing page
-        # (and not the PDF URL) for everything else
-        "url": paper.web_url if (not paper.pdf or paper.pdf.is_local) else paper.pdf.url,
+        "url": paper.web_url,
         "citation": paper.to_markdown_citation(),
         "citation_acl": paper.to_citation(),
         "year": paper.year,
@@ -174,7 +183,9 @@ def paper_to_dict(paper):
         data["language"] = language_name
     if (abstract := paper.abstract) is not None:
         try:
-            data["abstract_html"] = remove_extra_whitespace(abstract.as_html())
+            data["abstract_html"] = remove_extra_whitespace(
+                abstract.as_html(render_paragraphs=True)
+            )
         except ValueError as e:
             log.error(f"Paper {paper.full_id}: error processing abstract: {e}")
             data["abstract_html"] = abstract.as_xml()
@@ -203,6 +214,13 @@ def paper_to_dict(paper):
                 data["removed"] = paper.deletion.note if paper.deletion.note else " "
                 data["title"] = f"[REMOVED] {data['title']}"
                 data["title_html"] = f"[REMOVED] {data['title_html']}"
+    if (note := paper.editorial_note) is not None:
+        data["editorial_note"] = {
+            "type": note.type.value,
+            "heading": note.type.heading,
+            "date": note.date,
+            "html": remove_extra_whitespace(note.text.as_html(render_paragraphs=True)),
+        }
     if paper.pages is not None:
         page_first, page_last = interpret_pages(paper.pages)
         data["page_first"] = page_first
@@ -213,11 +231,13 @@ def paper_to_dict(paper):
         else:
             data["pages"] = page_first
     if paper.pdf is not None:
-        if paper.pdf.is_local:
-            data["pdf"] = paper.pdf.url
-            data["thumbnail"] = paper.thumbnail.url
-        else:
-            data["external"] = paper.pdf.url
+        data["pdf"] = paper.pdf.url
+        data["thumbnail"] = paper.thumbnail.url
+    if paper.urls:
+        data["urls"] = [
+            {"type": type_.capitalize() if type_ else "External", "url": ref.url}
+            for type_, ref in paper.urls
+        ]
     if paper.errata:
         data["erratum"] = [
             {
@@ -244,11 +264,32 @@ def paper_to_dict(paper):
     return data
 
 
+def author_stats(volumes: Iterable[Volume]):
+    """Count papers (and those with DOIs) and unique authors (and those with ORCID iDs) across volumes.
+
+    Frontmatter is excluded, as its "authors" are the volume editors.
+    """
+    papers = [
+        paper
+        for volume in volumes
+        for paper in volume.papers()
+        if not paper.is_frontmatter
+    ]
+    authors = {ns.resolve() for paper in papers for ns in paper.authors}
+    return {
+        "paper_count": len(papers),
+        "doi_paper_count": sum(1 for paper in papers if paper.doi is not None),
+        "author_count": len(authors),
+        "orcid_author_count": sum(1 for person in authors if person.orcid is not None),
+    }
+
+
 def volume_to_dict(volume):
     """
     Turn a single volume into a dictionary as used by the Hugo templates.
     """
     data = {
+        **author_stats([volume]),
         "has_abstracts": volume.has_abstracts,
         "meta_date": volume.year,  # may be overwritten below
         "papers": [paper.full_id for paper in volume.papers()],
@@ -257,9 +298,7 @@ def volume_to_dict(volume):
         "title_raw": volume.title.as_xml(),
         "year": volume.year,
         "sigs": [],
-        "url": (
-            volume.web_url if (not volume.pdf or volume.pdf.is_local) else volume.pdf.url
-        ),
+        "url": volume.web_url,
         "venues": volume.venue_ids,
     }
     for key in ("address", "doi", "isbn", "publisher"):
@@ -282,14 +321,16 @@ def volume_to_dict(volume):
         data["meta_issue"] = volume.journal_issue
         data["meta_volume"] = volume.journal_volume
     if volume.pdf is not None:
-        if volume.pdf.is_local:
-            data["pdf"] = volume.pdf.url
-        else:
-            data["external"] = volume.pdf.url
+        data["pdf"] = volume.pdf.url
+    if volume.urls:
+        data["urls"] = [
+            {"type": type_.capitalize() if type_ else "External", "url": ref.url}
+            for type_, ref in volume.urls
+        ]
     return data
 
 
-def explicitly_colocated_volume_ids(anthology):
+def explicitly_colocated_volume_ids(anthology: Anthology):
     """Return volumes explicitly attached to a parent event."""
     return {
         volume_id
@@ -299,19 +340,21 @@ def explicitly_colocated_volume_ids(anthology):
     }
 
 
-def latest_owned_ingest_date(volumes, explicitly_colocated_ids):
+def latest_owned_ingest_date(items: Iterable[Volume | Paper], explicitly_colocated_ids):
     """Return the latest ingest date excluding volumes owned by a parent event."""
     return max(
         (
-            volume.ingest_date
-            for volume in volumes
-            if volume.full_id_tuple not in explicitly_colocated_ids
+            item.ingest_date
+            for item in items
+            if item.full_id_tuple not in explicitly_colocated_ids
         ),
         default=UNKNOWN_INGEST_DATE,
     )
 
 
-def newly_ingested_years(volumes, current_date=None, excluded_volume_ids=frozenset()):
+def newly_ingested_years(
+    volumes: list[Volume], current_date=None, excluded_volume_ids=frozenset()
+):
     """Return years containing a volume ingested within the past 45 days."""
     current_date = current_date or date.today()
     cutoff = current_date - timedelta(days=45)
@@ -349,7 +392,7 @@ def homepage_venue_sort_key(venue_id, acronym, homepage_group):
     return f"{homepage_group}:{acronym.casefold().lstrip('*')}:{venue_id}"
 
 
-def homepage_stats(anthology):
+def homepage_stats(anthology: Anthology):
     """Compute collection statistics displayed on the homepage."""
     volumes = list(anthology.volumes())
     all_venues = list(anthology.venues.values())
@@ -357,6 +400,7 @@ def homepage_stats(anthology):
 
     return {
         "paper_count": sum(1 for _ in anthology.papers()),
+        "author_count": len(anthology.people),
         "volume_count": len(volumes),
         "venue_count": len(all_venues),
         "venue_year_count": sum(
@@ -367,7 +411,7 @@ def homepage_stats(anthology):
     }
 
 
-def export_homepage_stats(anthology, builddir, dryrun):
+def export_homepage_stats(anthology: Anthology, builddir, dryrun):
     data = homepage_stats(anthology)
     if not dryrun:
         with open(f"{builddir}/data/homepage.json", "wb") as f:
@@ -375,7 +419,7 @@ def export_homepage_stats(anthology, builddir, dryrun):
     return data
 
 
-def export_papers_and_volumes(anthology, builddir, dryrun, paper_count=None):
+def export_papers_and_volumes(anthology: Anthology, builddir, dryrun, paper_count=None):
     all_volumes = {}
     with make_progress() as progress:
         if paper_count is None:
@@ -443,7 +487,210 @@ def export_papers_and_volumes(anthology, builddir, dryrun, paper_count=None):
             f.write(ENCODER.encode(all_volumes))
 
 
-def export_people(anthology, builddir, dryrun):
+AUTHOR_INDEX_BUCKETS = (*"abcdefghijklmnopqrstuvwxyz", "other")
+
+# Sentinels for a person ID that the browser can rebuild from the display name.
+# Keep slugify_display_name() in sync with slugifyName() in author-search.js.
+AUTHOR_ID_FROM_NAME = 0
+AUTHOR_ID_FROM_NAME_UNVERIFIED = 1
+
+
+def slugify_display_name(name: str) -> str:
+    """Reduce a display name to the person ID it would normally produce."""
+    stripped = "".join(
+        char
+        for char in unicodedata.normalize("NFKD", name)
+        if not 0x0300 <= ord(char) <= 0x036F
+    ).lower()
+    return re.sub(r"[^a-z0-9]+", "-", stripped).strip("-")
+
+
+def encode_author_id(person_id: str, full_name: str):
+    """Replace an ID derivable from the name with a sentinel, else keep it."""
+    slug = slugify_display_name(full_name)
+    if person_id == slug:
+        return AUTHOR_ID_FROM_NAME
+    if person_id == f"{slug}/unverified":
+        return AUTHOR_ID_FROM_NAME_UNVERIFIED
+    return person_id
+
+
+def trim_trailing_empty(row: list) -> list:
+    """Drop trailing empty fields; the browser restores them as defaults."""
+    while len(row) > 2 and row[-1] in ("", []):
+        row.pop()
+    return row
+
+
+def collect_search_bucket_keys(searchable: str) -> set[str]:
+    """Return initial-character buckets for all searchable tokens."""
+    bucket_keys = set()
+    for token in re.findall(r"\w+", unicodedata.normalize("NFKD", searchable)):
+        initial = token[0].casefold()
+        bucket_keys.add(initial if initial in AUTHOR_INDEX_BUCKETS else "other")
+    return bucket_keys or {"other"}
+
+
+def compute_first_paper_year_histogram(people):
+    """Count authors by the year of their first paper.
+
+    Returns a year-ordered list of ``{"year", "count", "verified_count"}``
+    entries spanning every year between the earliest and latest debut. Years in
+    which no author published a first paper are included with zero counts so the
+    histogram forms a continuous timeline. Authors without any papers (and
+    therefore without a ``first_year``) are ignored.
+    """
+    counts = Counter()
+    verified_counts = Counter()
+    for person_id, person in people.items():
+        if (first_year := person.get("first_year")) is None:
+            continue
+        counts[first_year] += 1
+        if is_verified_person_id(person_id):
+            verified_counts[first_year] += 1
+
+    if not counts:
+        return []
+    return [
+        {
+            "year": year,
+            "count": counts.get(year, 0),
+            "verified_count": verified_counts.get(year, 0),
+        }
+        for year in range(min(counts), max(counts) + 1)
+    ]
+
+
+def compute_author_stats(people):
+    """Compute statistics for the author index."""
+    verified_count = sum(is_verified_person_id(person_id) for person_id in people.keys())
+    return {
+        "author_count": len(people),
+        "verified_author_count": verified_count,
+        "unverified_author_count": len(people) - verified_count,
+        "orcid_author_count": sum(
+            bool(person.get("orcid")) for person in people.values()
+        ),
+        "first_paper_year_hist": compute_first_paper_year_histogram(people),
+    }
+
+
+def build_author_search_index(people):
+    """Build compact author-search buckets keyed by name-token initial."""
+    buckets = {bucket: [] for bucket in AUTHOR_INDEX_BUCKETS}
+
+    for person_id, person in people.items():
+        alternate_names = [
+            variant["full"] for variant in person.get("variant_entries", [])
+        ]
+        name_variants = person.get("name_variants", [])
+        comment = person.get("comment", "")
+        orcid = person.get("orcid", "")
+        row = [
+            person["full"],
+            encode_author_id(person_id, person["full"]),
+            len(person["papers"]),
+            orcid,
+            alternate_names,
+            comment,
+            name_variants,
+        ]
+        canonical_name = " ".join(
+            name_part
+            for name_part in (person.get("first"), person.get("last"))
+            if name_part
+        )
+        if canonical_name and canonical_name != person["full"]:
+            row.append(canonical_name)
+        trim_trailing_empty(row)
+        searchable = " ".join(
+            [person["full"], canonical_name, *alternate_names, *name_variants, orcid]
+        )
+        for bucket in collect_search_bucket_keys(searchable):
+            buckets[bucket].append((person_id, row))
+
+    return {
+        bucket: [
+            row
+            for _, row in sorted(
+                entries, key=lambda entry: (entry[1][0].casefold(), entry[0])
+            )
+        ]
+        for bucket, entries in buckets.items()
+    }
+
+
+def build_orcid_index(people):
+    """Map ORCID iDs to person IDs, sharded by the iD's final (check) character.
+
+    Lets the author correction panel check whether an ORCID iD is already in use
+    without downloading the author search index.
+    """
+    shards = {}
+    for person_id, person in people.items():
+        if orcid := person.get("orcid"):
+            shards.setdefault(orcid[-1], {})[orcid] = person_id
+    return shards
+
+
+def export_author_index(people, builddir):
+    """Write aggregate and browser-search data for the author directory."""
+    author_index = build_author_search_index(people)
+    stats = compute_author_stats(people)
+    with open(f"{builddir}/data/people_stats.json", "wb") as f:
+        f.write(ENCODER.encode(stats))
+
+    index_dir = f"{builddir}/static/people/index"
+    if os.path.isdir(index_dir):
+        shutil.rmtree(index_dir)
+    os.makedirs(index_dir)
+    for bucket, rows in author_index.items():
+        with open(f"{index_dir}/{bucket}.json", "wb") as f:
+            f.write(ENCODER.encode(rows))
+
+    orcid_dir = f"{builddir}/static/people/orcid"
+    if os.path.isdir(orcid_dir):
+        shutil.rmtree(orcid_dir)
+    os.makedirs(orcid_dir)
+    for shard, mapping in build_orcid_index(people).items():
+        with open(f"{orcid_dir}/{shard}.json", "wb") as f:
+            f.write(ENCODER.encode(mapping))
+
+
+def build_venue_search_index(venues):
+    """Build compact browser-search rows for the venue directory."""
+    return sorted(
+        (
+            [
+                venue["name"],
+                venue["acronym"],
+                venue_id,
+                sum(len(volumes) for volumes in venue["volumes_by_year"].values()),
+            ]
+            for venue_id, venue in venues.items()
+        ),
+        key=lambda row: (row[0].casefold(), row[2]),
+    )
+
+
+def export_venue_index(venues, builddir):
+    """Write browser-search data shared by the navbar and venue directory."""
+    index_dir = f"{builddir}/static/venues"
+    os.makedirs(index_dir, exist_ok=True)
+    with open(f"{index_dir}/index.json", "wb") as f:
+        f.write(ENCODER.encode(build_venue_search_index(venues)))
+
+
+def export_author_metrics(anthology: Anthology, builddir, dryrun=False):
+    """Export current authorship counts without accessing historical Git data."""
+    stats = compute_authorship_stats(anthology)
+    if not dryrun:
+        with open(f"{builddir}/data/author_current.json", "wb") as f:
+            f.write(ENCODER.encode(stats))
+    return stats
+
+
+def export_people(anthology: Anthology, builddir, dryrun):
     with make_progress() as progress:
         # Just to make progress bars nicer
         ppl_count = sum(1 for _ in anthology.people.items())
@@ -485,6 +732,15 @@ def export_people(anthology, builddir, dryrun):
                     key=lambda item: (-item[1], item[0]),
                 ),
             }
+            latest_ingest_date = latest_owned_ingest_date(papers, [])
+            if latest_ingest_date == UNKNOWN_INGEST_DATE:
+                # Write 2018-01-01 by default (earliest recorded ingest date is in 2019)
+                # instead of 1900-01-01, which may be disregarded by search engines
+                latest_ingest_date = date(2018, 1, 1)
+            data["latest_ingest_date"] = latest_ingest_date.isoformat()
+            debut_years = [int(paper.year) for paper in papers if paper.year.isdigit()]
+            if debut_years:
+                data["first_year"] = min(debut_years)
             if len(person.names) > 1:
                 data["variant_entries"] = []
                 diff_script_variants = []
@@ -496,17 +752,26 @@ def export_people(anthology, builddir, dryrun):
                         diff_script_variants.append(n.as_full())
                 if diff_script_variants and is_verified_person_id(person_id):
                     data["full"] = f"{data['full']} ({', '.join(diff_script_variants)})"
+            name_variants = sorted(
+                {
+                    variant.as_full()
+                    for namespec in person.namespecs()
+                    for variant in namespec.variants
+                }
+            )
+            if name_variants:
+                data["name_variants"] = name_variants
             if person.comment is not None:
                 data["comment"] = person.comment
             if person.orcid is not None:
                 data["orcid"] = person.orcid
-            similar = anthology.people.similar.subset(person_id)
-            similar.remove(person_id)
-            if similar_verified := [id_ for id_ in similar if is_verified_person_id(id_)]:
-                data["similar_verified"] = sorted(list(similar_verified))
-                similar.difference_update(similar_verified)
-            if similar:  # any remaining IDs are unverified
-                data["similar_unverified"] = sorted(list(similar))
+            similar = person.similar()
+            data["similar_verified"] = sorted(
+                person.id for person in similar if person.is_explicit
+            )
+            data["similar_unverified"] = sorted(
+                person.id for person in similar if not person.is_explicit
+            )
             people[person_id] = data
             progress.update(task, advance=1)
 
@@ -538,6 +803,7 @@ def export_people(anthology, builddir, dryrun):
         if not dryrun:
             with open(f"{builddir}/data/people.json", "wb") as f:
                 f.write(ENCODER.encode(people))
+            export_author_index(people, builddir)
             progress.update(task, advance=100)
 
 
@@ -557,8 +823,12 @@ def venue_to_dict(venue_id, venue, explicitly_colocated_ids, current_date=None):
         data["oldstyle_letter"] = venue.oldstyle_letter
     if venue.url is not None:
         data["url"] = venue.url
+    if venue.description is not None:
+        data["description"] = venue.description
     if venue.type is not None:
         data["type"] = venue.type
+    if related := venue.related():
+        data["related"] = set(r.id for r in related)
     data["volumes_by_year"] = {}
     sorted_volumes = sorted(
         venue.volumes(),
@@ -592,7 +862,7 @@ def venue_to_dict(venue_id, venue, explicitly_colocated_ids, current_date=None):
     return data
 
 
-def export_venues(anthology, builddir, dryrun):
+def export_venues(anthology: Anthology, builddir, dryrun):
     all_venues = {}
     explicitly_colocated_ids = explicitly_colocated_volume_ids(anthology)
     print("Exporting venues...")
@@ -602,9 +872,10 @@ def export_venues(anthology, builddir, dryrun):
     if not dryrun:
         with open(f"{builddir}/data/venues.json", "wb") as f:
             f.write(ENCODER.encode(all_venues))
+        export_venue_index(all_venues, builddir)
 
 
-def export_events(anthology, builddir, dryrun):
+def export_events(anthology: Anthology, builddir, dryrun):
     # Export events
     all_events = {}
     print("Exporting events...")
@@ -648,11 +919,14 @@ def export_events(anthology, builddir, dryrun):
                 sort_order = "0200"
             volume_ids.append((sort_order, volume.full_id))
         data["volumes"] = [tuples[1] for tuples in sorted(volume_ids, key=lambda x: x[0])]
+        data["volume_count"] = len(data["volumes"])
+        data.update(author_stats(event.volumes()))
 
         # List venues for each volume in this event
         data["vol_venues"] = {}
         for vol_id in data["volumes"]:
             vol = anthology.get(vol_id)
+            assert isinstance(vol, Volume)
             data["vol_venues"][vol_id] = []
             for venue in vol.venues():
                 if venue.acronym.lower() == "ws":
@@ -671,17 +945,22 @@ def export_events(anthology, builddir, dryrun):
             f.write(ENCODER.encode(all_events))
 
 
-def export_sigs(anthology, builddir, dryrun):
+def export_sigs(anthology: Anthology, builddir, dryrun):
     all_sigs = {}
     print("Exporting SIGs...")
     for sig in anthology.sigs.values():
         data = {
+            "acronym": sig.acronym,
             "name": sig.name,
             "slug": sig.id,
             "volumes_by_year": {},
         }
         if sig.url is not None:
             data["url"] = sig.url
+        if sig.description is not None:
+            data["description"] = sig.description
+        if related := sig.related():
+            data["related"] = set(r.acronym for r in related)
         for year, meetings in sig.get_meetings_by_year().items():
             data["volumes_by_year"][year] = []
             for meeting in meetings:
@@ -700,7 +979,7 @@ def export_sigs(anthology, builddir, dryrun):
             f.write(ENCODER.encode(all_sigs))
 
 
-def export_anthology(anthology, builddir, clean=False, dryrun=False):
+def export_anthology(anthology: Anthology, builddir, clean=False, dryrun=False):
     """
     Dumps files in build/data/*.json, which are used by Hugo templates
     to generate the website, as well as build/data-export/volumes/*.bib,
@@ -722,6 +1001,7 @@ def export_anthology(anthology, builddir, clean=False, dryrun=False):
         anthology, builddir, dryrun, paper_count=stats["paper_count"]
     )
     export_people(anthology, builddir, dryrun)
+    export_author_metrics(anthology, builddir, dryrun)
     export_venues(anthology, builddir, dryrun)
     export_events(anthology, builddir, dryrun)
     export_sigs(anthology, builddir, dryrun)
@@ -748,7 +1028,7 @@ if __name__ == "__main__":
     # This "freezes" the config, resulting in a massive speed-up
     OmegaConf.resolve(config)
 
-    anthology = Anthology(datadir=args["--importdir"]).load_all()
+    anthology = Anthology(datadir=args["--importdir"], suppress_warnings=False).load_all()
     if tracker.highest >= log.ERROR:
         exit(1)
 

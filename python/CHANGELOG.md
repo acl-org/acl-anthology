@@ -1,14 +1,71 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Support for Python 3.15.
+- `MarkupText.as_html()` now takes a `render_paragraphs` argument; if True, the text is wrapped in `<p>` tags, with `<par/>` starting a new paragraph.
+
+### Changed
+
+- `MarkupText.as_html()` now renders `<par/>` as a single space (instead of `<br/><br/>`) when `render_paragraphs` is False.
+- `remove_extra_whitespace()` now replaces newlines with a space instead of deleting them, so `MarkupText` no longer glues together words separated only by a line break.
+- `MarkupText.as_text()` and `MarkupText.as_html()` now collapse consecutive `<par/>` and drop it at the beginning or end of the text.
+- Bugfix: `MarkupText.as_html()` no longer returns a cached result that was rendered with a different `allow_url` setting.
+
+## [1.3.5] — 2026-11-26
+
+### Added
+
+- Papers can now carry an editorial note, such as an expression of concern, via `Paper.editorial_note` (a `PaperEditorialNote`, serialized as `<editorial-note type="concern" date="...">`).
+
+## [1.3.4] — 2026-10-16
+
+### Added
+
+- SIGs can now store `venue_ids` to indicate venues that are/have been supported by the SIG.
+- People with similar names can now be accessed more directly via `Person.similar()`.
+- `Venue` and `SIG` can now store `description` and `related_ids`; the latter are symmetric relations exposed via `Venue.related()` and `SIG.related()`.
+
+### Changed
+
+- Warnings that are mostly relevant to ACL Anthology maintainers, and not end users of the library, now subclass from `MaintainerWarning` and are suppressed by default.  This means considerably fewer (if any) warning messages in ordinary usage.
+- `PersonIndex.similar` now uses an internal `SimilarityGroups` structure instead of `scipy.cluster.hierarchy.DisjointSet`.  This is faster, removes `scipy` as a dependency, and allows for correct dynamic updating of this attribute when data is modified (`DisjointSet` does not support removing items).
+
+## [1.3.3] — 2026-09-15
+
+### Changed
+
+- Breaking changes to how local URLs are stored:
+  - Local PDFs are now represented as `<pdf hash="..." />` and no longer store their filename.  Instead, the filename is derived automatically from the parent's Anthology ID.
+  - External PDFs or other links can now be represented with `<url>` tags instead of or in addition to the new `<pdf>` tag.
+  - Errata and revisions no longer store their filename; they are also derived automatically from the parent's Anthology ID.
+  - Setting `pdf` on a `Paper`/`Volume`, or `errata`/`revisions` on a `Paper`, now raises `ValueError` if a given `PDFReference`'s `name` is non-empty and does not match the automatically derived name.
+
+## [1.3.2] — 2026-08-26
+
+### Added
+
+- XML serialization now adds comments with the full web URL of each Anthology item, where applicable.
+- Added `Event.web_url` in analogy to the same property on other objects.
+- LaTeX line breaks are now normalized as whitespace, while blank lines are converted to `<par/>` paragraph breaks.
+- Added `Volume.add_sig()`, `Volume.remove_sig()`, `Volume.add_venue()`, `Volume.remove_venue()`.
+
+### Changed
+
+- Sped up `MarkupText` by avoiding unnecessary deep copies of XML elements.
+- Sped up BibTeX generation significantly by speeding up Unicode-to-LaTeX encoding.
+
 ## [1.3.1] — 2026-08-09
 
-## Changed
+### Changed
 
 - `Name.is_valid()` now catches additional errors involving extra spaces between characters.
 - Fix bug in `clean_unicode()` for strings ending in dotless ı.
 - Paper awards are now always represented by `Award` objects, with a required name and optional reasoning.
 
-## Removed
+### Removed
 
 - Removed support for setting `year` on the Paper level; can only be set on Volume now.
 

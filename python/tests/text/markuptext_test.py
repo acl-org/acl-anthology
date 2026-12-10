@@ -117,7 +117,8 @@ test_cases_markup = (
         "Paragraph one.<par/>Paragraph two.",
         {
             "text": "Paragraph one.\n\nParagraph two.",
-            "html": "Paragraph one.<br/><br/>Paragraph two.",
+            "html": "Paragraph one. Paragraph two.",
+            "html_paragraphs": "<p>Paragraph one.</p><p>Paragraph two.</p>",
             "latex": "Paragraph one.\\par Paragraph two.",
         },
     ),
@@ -125,7 +126,8 @@ test_cases_markup = (
         "Taking a <par/>break",
         {
             "text": "Taking a\n\nbreak",
-            "html": "Taking a<br/><br/>break",
+            "html": "Taking a break",
+            "html_paragraphs": "<p>Taking a</p><p>break</p>",
             "latex": "Taking a\\par break",
         },
     ),
@@ -133,7 +135,8 @@ test_cases_markup = (
         "Taking a<par/>break",
         {
             "text": "Taking a\n\nbreak",
-            "html": "Taking a<br/><br/>break",
+            "html": "Taking a break",
+            "html_paragraphs": "<p>Taking a</p><p>break</p>",
             "latex": "Taking a\\par break",
         },
     ),
@@ -141,7 +144,8 @@ test_cases_markup = (
         "Taking a <par/>    break",
         {
             "text": "Taking a\n\nbreak",
-            "html": "Taking a<br/><br/>break",
+            "html": "Taking a break",
+            "html_paragraphs": "<p>Taking a</p><p>break</p>",
             "latex": "Taking a\\par break",
         },
     ),
@@ -167,6 +171,14 @@ test_cases_markup = (
             "text": "Title with line breaks",
             "html": "Title with line breaks",
             "latex": "Title with line breaks",
+        },
+    ),
+    (  # Line break without adjacent whitespace
+        "Sentence one.\nSentence two.",
+        {
+            "text": "Sentence one. Sentence two.",
+            "html": "Sentence one. Sentence two.",
+            "latex": "Sentence one. Sentence two.",
         },
     ),
     (
@@ -299,6 +311,9 @@ def test_markup_from_xml(inp, out):
     markup = MarkupText.from_xml(element)
     assert markup.as_text() == out["text"]
     assert markup.as_html() == out["html"]
+    assert markup.as_html(render_paragraphs=True) == out.get(
+        "html_paragraphs", f"<p>{out['html']}</p>" if out["html"] else ""
+    )
     assert markup.as_latex() == out["latex"]
     assert markup.as_xml() == inp
     assert MarkupText.from_(element) == markup
@@ -306,7 +321,96 @@ def test_markup_from_xml(inp, out):
         assert etree.tostring(markup.to_xml("title"), encoding="unicode") == "<title/>"
     else:
         assert etree.tostring(markup.to_xml("title"), encoding="unicode") == xml
-    assert markup.contains_markup == ("<" in out["html"])
+    assert markup.contains_markup == ("<" in inp)
+
+
+test_cases_markup_paragraphs = (
+    (  # Leading, trailing, and consecutive paragraph breaks don't produce empty paragraphs
+        "<par/>One.<par/><par/> Two. <par/>",
+        "One. Two.",
+        "<p>One.</p><p>Two.</p>",
+    ),
+    (  # Markup directly adjacent to paragraph breaks
+        "<i>One</i><par/><b>Two</b> and <tex-math>x^2</tex-math><par/>Three <url>https://example.org</url>",
+        '<i>One</i> <b>Two</b> and <span class="tex-math">x<sup>2</sup></span> Three <a href="https://example.org" class="acl-markup-url">https://example.org</a>',
+        '<p><i>One</i></p><p><b>Two</b> and <span class="tex-math">x<sup>2</sup></span></p><p>Three <a href="https://example.org" class="acl-markup-url">https://example.org</a></p>',
+    ),
+    (  # Paragraph containing only markup
+        "Intro.<par/><b>Bold paragraph.</b>",
+        "Intro. <b>Bold paragraph.</b>",
+        "<p>Intro.</p><p><b>Bold paragraph.</b></p>",
+    ),
+    (  # Only paragraph breaks
+        "<par/><par/>",
+        "",
+        "",
+    ),
+)
+
+
+@pytest.mark.parametrize("inp, html, html_paragraphs", test_cases_markup_paragraphs)
+def test_markup_as_html_paragraphs(inp, html, html_paragraphs):
+    markup = MarkupText.from_xml(etree.fromstring(f"<abstract>{inp}</abstract>"))
+    assert markup.as_html() == html
+    assert markup.as_html(render_paragraphs=True) == html_paragraphs
+    # The XML representation should be unaffected by the rendering option
+    assert markup.as_xml() == inp
+
+
+def test_markup_as_text_collapses_paragraph_breaks():
+    markup = MarkupText.from_xml(
+        etree.fromstring("<abstract><par/>One.<par/><par/> Two. <par/></abstract>")
+    )
+    assert markup.as_text() == "One.\n\nTwo."
+
+
+def test_markup_as_html_paragraphs_from_string():
+    markup = MarkupText.from_string("A & B")
+    assert markup.as_html(render_paragraphs=True) == "<p>A &amp; B</p>"
+    assert MarkupText.from_string("").as_html(render_paragraphs=True) == ""
+
+
+def test_markup_from_xml_copies_element_independently_of_source():
+    """`MarkupText.from_xml()` must return an independent copy of the given
+    element, not a view into it.
+
+    This matters because `Collection.load()` parses XML with
+    `etree.iterparse()`, which is only memory-efficient because the *source*
+    document is discarded shortly after each `<paper>` is turned into Python
+    objects. If `MarkupText` held a live reference into that source document
+    instead of a detached copy, every title/abstract would keep the whole
+    (potentially large) source document reachable -- and thus resident in
+    memory -- for as long as the `MarkupText` object lives.
+
+    `from_xml()` currently satisfies this by calling `element.__copy__()`
+    (see the implementation note on `MarkupText._content`), which happens to
+    be faster than `copy.deepcopy()` for lxml elements but is not guaranteed
+    to remain so by lxml's public API -- it is an implementation detail we
+    are relying on. This test pins the *behaviour* we actually need
+    (independence), so a future lxml release that changes what `__copy__`
+    does would be caught here regardless of how `from_xml()` is implemented.
+    """
+    xml = "A <fixed-case>GPT</fixed-case>-based model"
+    # Embed the element in a larger tree, mimicking a real <paper> element
+    # with siblings, rather than a standalone root element.
+    parent = etree.fromstring(
+        f"<paper><title>{xml}</title><abstract>x</abstract></paper>"
+    )
+    element = parent.find("title")
+
+    markup = MarkupText.from_xml(element)
+
+    # The stored content must not be the same object as the source element.
+    assert markup._content is not element
+
+    # Mutating the source element after the fact must not affect the
+    # already-constructed MarkupText.
+    element.text = "MUTATED "
+    element.append(etree.fromstring("<b>extra</b>"))
+    parent.remove(element)  # also detach it from its former parent
+
+    assert markup.as_xml() == xml
+    assert markup.as_text() == "A GPT-based model"
 
 
 test_cases_markup_no_url = (
@@ -328,6 +432,55 @@ def test_markup_as_html_without_url(inp, html):
     assert markup.as_html(allow_url=False) == html
     # The XML representation should be unaffected by the rendering option
     assert markup.as_xml() == inp
+
+
+def test_markup_as_html_caches_per_argument():
+    """`as_html()` caches its result, but must not return a result rendered with different arguments."""
+    xml = "See <url>https://example.com</url> for details"
+    html_with_url = (
+        'See <a href="https://example.com" class="acl-markup-url">'
+        "https://example.com</a> for details"
+    )
+    html_without_url = (
+        'See <span class="acl-markup-url">https://example.com</span> for details'
+    )
+
+    markup = MarkupText.from_xml(etree.fromstring(f"<title>{xml}</title>"))
+    assert markup.as_html(allow_url=False) == html_without_url
+    assert markup.as_html(allow_url=True) == html_with_url
+    assert markup.as_html(allow_url=False) == html_without_url
+
+    markup = MarkupText.from_xml(etree.fromstring(f"<title>{xml}</title>"))
+    assert markup.as_html(allow_url=True) == html_with_url
+    assert markup.as_html(allow_url=False) == html_without_url
+    assert markup.as_html(allow_url=True) == html_with_url
+    assert markup.as_html(render_paragraphs=True) == f"<p>{html_with_url}</p>"
+    assert markup.as_html(allow_url=True) == html_with_url
+
+
+def test_markup_rendering_does_not_mutate_stored_content():
+    """`as_text()`, `as_html()`, and `to_xml()` each work on their own copy
+    of the stored content (currently via `element.__copy__()`, for the same
+    reasons as `from_xml()` -- see
+    `test_markup_from_xml_copies_element_independently_of_source`). Calling
+    any of them mutates tags/text on their local copy (e.g. `as_html()`
+    renames `<url>` to `<a>`); none of that must ever leak back into
+    `self._content`, or leak between calls.
+    """
+    xml = "See <url>https://example.com</url> for details"
+    markup = MarkupText.from_xml(etree.fromstring(f"<title>{xml}</title>"))
+
+    # Exercise every renderer, in a deliberately mutation-provoking order.
+    markup.as_html(allow_url=False)
+    markup.as_html(allow_url=True)
+    markup.as_text()
+    etree.tostring(markup.to_xml("title"))
+
+    # The canonical XML representation must still be pristine...
+    assert markup.as_xml() == xml
+    # ...and calling the same renderer twice must be idempotent.
+    assert markup.as_html() == markup.as_html()
+    assert markup.as_text() == markup.as_text()
 
 
 def test_markup_from_simple_string():
@@ -522,9 +675,32 @@ test_cases_markup_from_latex = (
 
 
 @pytest.mark.parametrize("inp, out", test_cases_markup_from_latex)
+@pytest.mark.filterwarnings("ignore::acl_anthology.exceptions.TeXParserWarning")
 def test_markup_from_latex(inp, out):
     markup = MarkupText.from_latex(inp)
     assert markup.as_xml() == out
+
+
+@pytest.mark.parametrize(
+    ("inp", "xml"),
+    (
+        (
+            "A line\nwrapped in the source",
+            "A line wrapped in the source",
+        ),
+        (
+            "First paragraph. \n \n Second paragraph.",
+            "First paragraph.<par/>Second paragraph.",
+        ),
+        (
+            "Text with \\textit{an inline\nline break}",
+            "Text with <i>an inline line break</i>",
+        ),
+    ),
+)
+def test_markup_from_latex_normalizes_line_breaks(inp, xml):
+    markup = MarkupText.from_latex(inp)
+    assert markup.as_xml() == xml
 
 
 test_cases_markup_from_latex_maybe = (
@@ -558,6 +734,7 @@ test_cases_markup_from_latex_maybe = (
 
 
 @pytest.mark.parametrize("inp, out1, out2", test_cases_markup_from_latex_maybe)
+@pytest.mark.filterwarnings("ignore::acl_anthology.exceptions.TeXParserWarning")
 def test_markup_from_latex_maybe(inp, out1, out2):
     markup = MarkupText.from_latex(inp)
     assert markup.as_xml() == out1

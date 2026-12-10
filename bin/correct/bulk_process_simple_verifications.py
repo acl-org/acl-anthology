@@ -26,24 +26,30 @@ Queries the Github API for all issues in the acl-org/acl-anthology repository.
 It then goes through them, looking for ones that
 - have an issue title ending in "/unverified"
 - have both "author-page" and "correction" labels,
-- a description that includes an ORCID URL (if the iD contains 'X' it must be uppercase)
-  and "[x] Verification"; other author page request types must be unchecked
+- a description that includes an ORCID URL (if the iD contains 'X' it must be uppercase) and
+  either comes from the "Verify Author Page" form with no papers listed as not the author's,
+  or from the legacy form with "[x] Verification" and other request types unchecked
 - are approved by at least one member of the Anthology group.
+  "Additional notes" are not read by this script, so the reviewer should check them
+  before approving.
 It then creates a new PR on a branch labeled bulk-verifications-YYYY-MM-DD,
 where it makes a single PR from changes from all matching issues.
 
-Usage: bulk_verify_all.py [-q] [--skip-validation] [--dry-run] [--no-branch] [issue_ids...]
+Usage: bulk_process_simple_verifications.py [options] [<issue_id>...]
+
+Arguments:
+    <issue_id>               Specific issue IDs to process (default: all)
 
 Options:
     -q, --quiet              Suppress output
     --skip-validation        Skip requirement of "approved" tag
     --dry-run                Dry run (do not create PRs)
     --no-branch              Stay on the current branch
-    issue_ids                Specific issue IDs to process (default: all)
+    -h, --help               Show this help message
 """
 
+from docopt import docopt
 import os
-import warnings
 import logging as log
 from datetime import datetime
 
@@ -52,6 +58,7 @@ import git
 import re
 
 from acl_anthology.anthology import Anthology
+from acl_anthology.people import Name
 from acl_anthology.utils.logging import setup_rich_logging
 
 
@@ -101,8 +108,12 @@ class AnthologyMetadataUpdater:
         - [ ] Name change: This author has permanently changed their name.
 
         ...
+
+        The "Verify Author Page" form may also have a "### Preferred author name"
+        section; see _preferred_name().
+
+        The issue body must already have "\n" line endings.
         """
-        issue_body = issue_body.replace("\r\n", "\n").replace("\r", "\n")
         m = re.search(
             r"### Author ORCID\n\nhttps://orcid.org/([0-9X-]{19})\n\n### Institution[^\n]+\n\n([^\n]+)\n",
             issue_body,
@@ -112,13 +123,54 @@ class AnthologyMetadataUpdater:
             return None
         return {"orcid": m.group(1), "degree": m.group(2)}
 
+    @staticmethod
+    def _form_field(issue_body: str, heading: str) -> None | str:
+        """Get the answer under a "### heading" in an issue form, or None if left empty."""
+        m = re.search(
+            rf"### {re.escape(heading)}\n\n(.*?)(?:\n\n###|\Z)", issue_body, re.DOTALL
+        )
+        if m is None or m.group(1).strip() in ("", "_No response_"):
+            return None
+        return m.group(1).strip()
+
+    @classmethod
+    def _lists_papers_not_mine(cls, issue_body: str) -> bool:
+        """Check if a "Verify Author Page" issue excludes any papers from the page."""
+        return any(
+            cls._form_field(issue_body, heading)
+            for heading in (
+                "Papers on this page that are not mine",
+                "Papers on this page that are mine (if only some)",
+            )
+        )
+
+    @classmethod
+    def _requests_merge(cls, issue_body: str) -> bool:
+        """Check if a "Verify Author Page" issue names another author page to merge with."""
+        return cls._form_field(issue_body, "Merge with author page") is not None
+
+    @classmethod
+    def _preferred_name(cls, issue_body: str) -> None | Name:
+        """Get the name chosen in a "Verify Author Page" issue to show on the page.
+
+        The author correction panel sends it as "Last, First", or just "Last" for a
+        person with a single name.
+        """
+        value = cls._form_field(issue_body, "Preferred author name")
+        if value is None:
+            return None
+        last, _, first = value.partition(", ")
+        return Name(first or None, last)
+
     def load_anthology(self):
         log.info("Loading anthology")
-        self.anthology = Anthology.from_within_repo()
+        self.anthology = Anthology.from_within_repo(
+            suppress_warnings=("NameSpecResolutionWarning",)
+        )
 
     def process_verification_issues(
         self,
-        issue_ids=[],
+        issue_ids: list[int] = [],
         verbose=False,
         skip_validation=False,
         dry_run=False,
@@ -126,9 +178,12 @@ class AnthologyMetadataUpdater:
     ):
         """Process all simple verification issues and create PR with changes."""
         # Get all open issues with required labels
-        issues = self.github_repo.get_issues(
-            state="open", labels=["author-page", "correction"]
-        )
+        if issue_ids and len(issue_ids) < 100:
+            issues = [self.github_repo.get_issue(num) for num in issue_ids]
+        else:
+            issues = self.github_repo.get_issues(
+                state="open", labels=["author-page", "correction"]
+            )
 
         current_branch, new_branch_name, today = self.prepare_and_switch_branch(
             no_branch=no_branch
@@ -139,23 +194,26 @@ class AnthologyMetadataUpdater:
 
         for issue in issues:
             # Flag non-simple issues that are not already labeled as such
+            body = issue.body.replace("\r\n", "\n").replace("\r", "\n")
             issuetype = []
             issuelabels = [label.name for label in issue.get_labels()]
-            if "[x] Split/disambiguate:" in issue.body:
+            if "[x] Split/disambiguate:" in body or self._lists_papers_not_mine(body):
                 issuetype.append("SPLIT")
-            if "[x] Merge profiles:" in issue.body:
+            if "[x] Merge profiles:" in body or self._requests_merge(body):
                 issuetype.append("MERGE")
-            if "[x] Name change:" in issue.body:
+            if "[x] Name change:" in body:
                 issuetype.append("NAMECHANGE")
+            if "move-papers" in issuelabels:
+                issuetype.append("MOVE")
             if issuetype and not any(lbl.startswith("meta:") for lbl in issuelabels):
                 log.warning(
                     f"#{issue.number}: No meta:* label for issue type {'+'.join(issuetype)} {issue.html_url}"
                 )
             elif (
-                "[ ] Verification:" in issue.body
-                and "[ ] Split/disambiguate:" in issue.body
-                and "[ ] Merge profiles:" in issue.body
-                and "[ ] Name change:" in issue.body
+                "[ ] Verification:" in body
+                and "[ ] Split/disambiguate:" in body
+                and "[ ] Merge profiles:" in body
+                and "[ ] Name change:" in body
             ):
                 log.warning(f"#{issue.number}: No issue type (empty checkboxes)")
 
@@ -163,14 +221,23 @@ class AnthologyMetadataUpdater:
             if not issue.title.lower().endswith("/unverified"):
                 continue
 
-            if "[x] Verification:" not in issue.body:
-                continue
-            if "[ ] Split/disambiguate:" not in issue.body:
-                continue
-            if "[ ] Merge profiles:" not in issue.body:
-                continue
-            if "[ ] Name change:" not in issue.body:
-                continue
+            if "verify-author" in issuelabels:
+                # "Verify Author Page" form: simple if no papers are excluded
+                if issuetype:
+                    continue
+            else:
+                # Ensure we have a legacy "Correction to Author Page" form
+                # with Verification as the only action.
+                if not all(
+                    box in body
+                    for box in (
+                        "[x] Verification:",
+                        "[ ] Split/disambiguate:",
+                        "[ ] Merge profiles:",
+                        "[ ] Name change:",
+                    )
+                ):
+                    continue
 
             # Process the issue if consistent with command line args
             self.stats["visited_issues"] += 1
@@ -188,7 +255,7 @@ class AnthologyMetadataUpdater:
                     )
 
                 # Parse metadata changes from issue
-                data = self._parse_verification_request(issue.body)
+                data = self._parse_verification_request(body)
                 if data is None:
                     log.error(f"Failed to parse verification data in #{issue.number}")
                     continue
@@ -209,8 +276,7 @@ class AnthologyMetadataUpdater:
                 author_id = data["author_id"]
 
                 # XML file path relative to repo root (for reading current state)
-                xml_repo_path = "data/xml/"
-                json_repo_path = "data/json/"
+                data_repo_path = "data/"
                 if verbose:
                     log.info(f"-> Applying changes to database for author {author_id}")
 
@@ -225,6 +291,30 @@ class AnthologyMetadataUpdater:
                         raise ValueError(
                             f"Another author with this ORCID found (should be merge request?): {p2}"
                         )
+                    if "verify-author" in issuelabels and (
+                        preferred_name := self._preferred_name(body)
+                    ):
+                        # process preferred name for the new template only
+                        if not person.has_name(preferred_name):
+                            raise ValueError(
+                                f"Preferred name is not one of this author's names: {preferred_name.as_last_first()}"
+                            )
+                        person.canonical_name = preferred_name
+                        if verbose:
+                            log.info(
+                                f"-> Preferred name {preferred_name.as_first_last()}"
+                            )
+                    # The request form doesn't list retracted or removed papers, but
+                    # they are verified along with the rest of the page.
+                    deleted = [paper for paper in person.papers() if paper.is_deleted]
+                    if deleted:
+                        log.warning(
+                            f"#{issue.number}: {author_id} includes papers not listed in the request form: "
+                            + ", ".join(
+                                f"{paper.full_id} ({paper.deletion.type.value})"
+                                for paper in deleted
+                            )
+                        )
                     person.orcid = data["orcid"]
                     person.degree = data["degree"].strip()
                     new_author_id = author_id.replace("/unverified", "")
@@ -236,7 +326,7 @@ class AnthologyMetadataUpdater:
                     assert person.id == new_author_id, (
                         f"Explicit ID is {person.id}, expected {new_author_id}"
                     )
-                    self.anthology.save_all()
+                    self.anthology.save_all()  # Note: can be slow
                 except Exception as e:
                     log.error(
                         f"Failed to apply changes to #{issue.number}: {e}",
@@ -247,9 +337,7 @@ class AnthologyMetadataUpdater:
                     continue
 
                 # Commit changes
-                self.local_repo.index.add(
-                    [xml_repo_path + "/*.xml", json_repo_path + "/*.json"]
-                )
+                self.local_repo.git.add(data_repo_path, update=True)
                 self.local_repo.index.commit(
                     f"Process verification for {author_id} (closes #{issue.number})"
                 )
@@ -320,32 +408,11 @@ class AnthologyMetadataUpdater:
 if __name__ == "__main__":
     github_token = os.getenv("GITHUB_TOKEN")
 
-    import argparse
+    assert __doc__ is not None
+    args = docopt(__doc__)
+    issue_ids = [int(issue_id) for issue_id in args["<issue_id>"]]
 
-    parser = argparse.ArgumentParser(description="Bulk author verifications")
-    parser.add_argument("-q", "--quiet", action="store_true", help="Suppress output")
-    parser.add_argument(
-        "--skip-validation",
-        action="store_true",
-        help="Skip validation of approval by Anthology team member",
-    )
-    parser.add_argument(
-        "issue_ids", nargs="*", type=int, help="Specific issue IDs to process"
-    )
-    parser.add_argument(
-        "--dry-run",
-        action="store_true",
-        help="Dry run (do not create PRs)",
-    )
-    parser.add_argument(
-        "--no-branch",
-        action="store_true",
-        help="Do not create a new branch or switch branches",
-    )
-
-    args = parser.parse_args()
-
-    log_level = log.DEBUG if not args.quiet else log.INFO
+    log_level = log.DEBUG if not args["--quiet"] else log.INFO
     tracker = setup_rich_logging(level=log_level)
     log.getLogger("acl-anthology").setLevel(log.WARNING)
     log.getLogger("git.cmd").setLevel(log.WARNING)
@@ -354,15 +421,14 @@ if __name__ == "__main__":
     if not github_token:
         raise ValueError("Please set GITHUB_TOKEN environment variable")
 
-    with warnings.catch_warnings(action="ignore"):  # NameSpecResolutionWarning
-        updater = AnthologyMetadataUpdater(github_token)
-        updater.process_verification_issues(
-            issue_ids=args.issue_ids,
-            verbose=not args.quiet,
-            skip_validation=args.skip_validation,
-            dry_run=args.dry_run,
-            no_branch=args.no_branch,
-        )
+    updater = AnthologyMetadataUpdater(github_token)
+    updater.process_verification_issues(
+        issue_ids=issue_ids,
+        verbose=not args["--quiet"],
+        skip_validation=args["--skip-validation"],
+        dry_run=args["--dry-run"],
+        no_branch=args["--no-branch"],
+    )
 
     for stat in updater.stats:
         log.info(f"{stat}: {updater.stats[stat]}")

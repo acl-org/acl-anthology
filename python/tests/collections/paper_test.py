@@ -15,10 +15,10 @@
 import copy
 import pytest
 from acl_anthology.collections import CollectionIndex
-from acl_anthology.collections.types import PaperType, VolumeType
+from acl_anthology.collections.types import EditorialNoteType, PaperType, VolumeType
 from acl_anthology.constants import UNKNOWN_INGEST_DATE
 from acl_anthology.exceptions import AnthologyXMLError, NameSpecResolutionError
-from acl_anthology.files import AttachmentReference, PDFReference
+from acl_anthology.files import AttachmentReference, PDFReference, URLReference
 from acl_anthology.people import NameSpecification, UNVERIFIED_PID_FORMAT
 from acl_anthology.text import MarkupText
 from acl_anthology.utils.xml import indent
@@ -29,16 +29,19 @@ from acl_anthology.collections.paper import (
     Paper,
     PaperDeletionType,
     PaperDeletionNotice,
+    PaperEditorialNote,
     PaperErratum,
     PaperRevision,
 )
 
 
 class CollectionStub:
+    id = "2026.stub"
     is_modified = False
 
 
 class VolumeStub:
+    id = "main"
     title = MarkupText.from_string("Generic volume")
     editors = []
     full_id_tuple = ("2099", "stub", None)
@@ -58,8 +61,88 @@ def test_paper_minimum_attribs():
 
 
 def test_paper_web_url(anthology):
-    paper = anthology.get_paper("2022.acl-demo.2")
-    assert paper.web_url == "https://aclanthology.org/2022.acl-demo.2/"
+    paper = anthology.get_paper("2022.facl-demo.2")
+    assert paper.web_url == "https://aclanthology.org/2022.facl-demo.2/"
+
+
+def test_paper_pdf_must_be_local():
+    parent = VolumeStub()
+    with pytest.raises(ValueError, match="must be a local file reference"):
+        Paper(
+            "1",
+            parent,
+            bibkey="nn-2026-external",
+            title="An external PDF",
+            pdf=PDFReference("https://external.com/paper.pdf"),
+        )
+    paper = Paper("1", parent, bibkey="nn-2026-local", title="A local PDF")
+    with pytest.raises(ValueError, match="must be a local file reference"):
+        paper.pdf = PDFReference("https://external.com/paper.pdf")
+    with pytest.raises(TypeError):
+        paper.pdf = "not-a-pdf-reference"
+
+
+def test_paper_urls_must_be_non_local():
+    parent = VolumeStub()
+    with pytest.raises(ValueError, match="must only contain non-local"):
+        Paper(
+            "1",
+            parent,
+            bibkey="nn-2026-localurl",
+            title="A local file passed off as a URL",
+            urls=[("dataset", URLReference("some-local-filename"))],
+        )
+    paper = Paper("1", parent, bibkey="nn-2026-nourls", title="No URLs yet")
+    with pytest.raises(ValueError, match="must only contain non-local"):
+        paper.urls = [("dataset", URLReference("some-local-filename"))]
+    # Sanity check: non-local URLs are fine
+    paper.urls = [("dataset", URLReference("https://example.com/dataset"))]
+    assert paper.urls[0][1].name == "https://example.com/dataset"
+
+
+def test_paper_pdf_and_thumbnail_without_pdf():
+    parent = VolumeStub()
+    paper = Paper("42", parent, bibkey="nn-1900-minimal", title="A minimal example")
+    assert paper.pdf is None
+    assert paper.thumbnail is None
+
+
+def test_paper_pdf_and_thumbnail_with_pdf():
+    parent = VolumeStub()
+    paper = Paper(
+        "42",
+        parent,
+        bibkey="nn-1900-minimal",
+        title="A minimal example",
+        # An empty name is fine -- it is always derived from full_id
+        pdf=PDFReference("", checksum="abcd1234"),
+    )
+    assert paper.full_id == "2026.stub-main.42"
+    assert paper.pdf is not None
+    assert paper.pdf.name == paper.full_id
+    assert paper.pdf.checksum == "abcd1234"
+    assert paper.thumbnail is not None
+    assert paper.thumbnail.name == paper.full_id
+    assert paper.thumbnail.url == "https://aclanthology.org/thumb/2026.stub-main.42.jpg"
+
+
+def test_paper_pdf_name_must_match_full_id_if_given():
+    parent = VolumeStub()
+    # A non-empty name that doesn't match full_id is rejected...
+    with pytest.raises(ValueError, match="does not match"):
+        Paper(
+            "42",
+            parent,
+            bibkey="nn-1900-mismatch",
+            title="A minimal example",
+            pdf=PDFReference("wrong-name", checksum="abcd1234"),
+        )
+    paper = Paper("42", parent, bibkey="nn-1900-mismatch2", title="A minimal example")
+    with pytest.raises(ValueError, match="does not match"):
+        paper.pdf = PDFReference("wrong-name", checksum="abcd1234")
+    # ...but a name that already matches full_id is accepted
+    paper.pdf = PDFReference(paper.full_id, checksum="abcd1234")
+    assert paper.pdf.name == paper.full_id
 
 
 def test_paper_namespecs():
@@ -77,24 +160,24 @@ def test_paper_namespecs():
 
 
 def test_paper_get_events(anthology):
-    paper = anthology.get_paper("2022.acl-demo.2")
+    paper = anthology.get_paper("2022.facl-demo.2")
     assert paper is not None
-    assert paper.get_events() == [anthology.events["acl-2022"]]
+    assert paper.get_events() == [anthology.events["facl-2022"]]
 
 
 def test_paper_attachments(anthology):
-    paper = anthology.get_paper("2022.acl-long.48")
+    paper = anthology.get_paper("2022.facl-long.48")
     assert paper is not None
     assert len(paper.attachments) == 2
     attachments = sorted((att_type, att.name) for (att_type, att) in paper.attachments)
     assert attachments == [
-        ("software", "2022.acl-long.48.software.txt"),
-        ("software", "2022.acl-long.48.software.zip"),
+        ("software", "2022.facl-long.48.software.txt"),
+        ("software", "2022.facl-long.48.software.zip"),
     ]
 
 
 def test_paper_attachments_set(anthology):
-    paper = anthology.get_paper("2022.acl-long.48")
+    paper = anthology.get_paper("2022.facl-long.48")
     assert paper is not None
     assert len(paper.attachments) == 2
 
@@ -107,18 +190,18 @@ def test_paper_attachments_set(anthology):
 
 
 def test_paper_attachments_set_should_raise_on_invalid_items(anthology):
-    paper = anthology.get_paper("2022.acl-long.42")
+    paper = anthology.get_paper("2022.facl-long.42")
 
     with pytest.raises(TypeError):
-        paper.attachments = [("software", "2022.acl-long.42.software.txt")]
+        paper.attachments = [("software", "2022.facl-long.42.software.txt")]
 
     with pytest.raises(TypeError):
-        paper.attachments = [AttachmentReference(name="2022.acl-long.42.software.txt")]
+        paper.attachments = [AttachmentReference(name="2022.facl-long.42.software.txt")]
 
     with pytest.raises(TypeError):
         paper.attachments = (
             "software",
-            AttachmentReference(name="2022.acl-long.42.software.txt"),
+            AttachmentReference(name="2022.facl-long.42.software.txt"),
         )
 
     with pytest.raises(TypeError):
@@ -126,13 +209,13 @@ def test_paper_attachments_set_should_raise_on_invalid_items(anthology):
 
     # this is the correct way:
     paper.attachments = [
-        ("software", AttachmentReference(name="2022.acl-long.42.software.txt"))
+        ("software", AttachmentReference(name="2022.facl-long.42.software.txt"))
     ]
     assert len(paper.attachments) == 1
 
 
 def test_paper_change_id(anthology):
-    paper = anthology.get_paper("2022.acl-long.48")
+    paper = anthology.get_paper("2022.facl-long.48")
     paper.id = "14308"  # okay
     paper.id = "xxx"  # okay
 
@@ -157,17 +240,19 @@ def test_paper_change_id(anthology):
         "ingest_date",
         "type",
         "month",
+        "errata",
+        "revisions",
     ),
 )
 def test_paper_setattr_sets_collection_is_modified(anthology, attr_name):
-    paper = anthology.get_paper("2022.acl-long.48")
+    paper = anthology.get_paper("2022.facl-long.48")
     assert not paper.collection.is_modified
     setattr(paper, attr_name, getattr(paper, attr_name))
     assert paper.collection.is_modified
 
 
 def test_paper_setattr_on_namespec_sets_collection_is_modified(anthology):
-    paper = anthology.get_paper("2022.acl-long.48")
+    paper = anthology.get_paper("2022.facl-long.48")
     assert not paper.collection.is_modified
     paper.authors[0].affiliation = "University of Someplace"
     assert paper.collection.is_modified
@@ -183,7 +268,7 @@ def test_paper_setattr_on_namespec_sets_collection_is_modified(anthology):
     ),
 )
 def test_paper_attr_inherits_from_parent_volume(anthology, attr_name):
-    paper = anthology.get_paper("J89-3001")
+    paper = anthology.get_paper("Q89-3001")
     value = getattr(paper.parent, attr_name)
     assert hasattr(paper, f"_{attr_name}")
     assert not getattr(paper, f"_{attr_name}")
@@ -193,7 +278,7 @@ def test_paper_attr_inherits_from_parent_volume(anthology, attr_name):
 
 
 def test_paper_ingest_date_inherits_from_parent_volume(anthology):
-    paper = anthology.get_paper("J89-3001")
+    paper = anthology.get_paper("Q89-3001")
     value = paper.parent.ingest_date
     assert paper._ingest_date is None
     assert paper.ingest_date == value
@@ -202,15 +287,15 @@ def test_paper_ingest_date_inherits_from_parent_volume(anthology):
 
 
 def test_paper_unknown_ingest_date(anthology):
-    paper = anthology.get_paper("L06-1067")
+    paper = anthology.get_paper("K06-1067")
     value = paper.ingest_date
     assert value == UNKNOWN_INGEST_DATE
 
 
 test_cases_language = (
-    ("2022.acl-short.11", None, None),
-    ("2022.naloma-1.3", "fra", "French"),
-    ("2022.naloma-1.4", "en-US", "English (United States)"),
+    ("2022.facl-short.11", None, None),
+    ("2022.natfake-1.3", "fra", "French"),
+    ("2022.natfake-1.4", "en-US", "English (United States)"),
 )
 
 
@@ -242,10 +327,10 @@ def test_paper_bibtype():
 
 
 def test_paper_remove_author(anthology):
-    paper = anthology.get_paper("2022.acl-demo.2")
+    paper = anthology.get_paper("2022.facl-demo.2")
     ns = paper.authors[-1]
     person = ns.resolve()
-    assert person.id == UNVERIFIED_PID_FORMAT.format(pid="iryna-gurevych")
+    assert person.id == UNVERIFIED_PID_FORMAT.format(pid="iselin-castellan")
     assert paper.full_id_tuple in person.item_ids
 
     # Removing last author from paper
@@ -256,9 +341,9 @@ def test_paper_remove_author(anthology):
 
 
 def test_paper_add_author(anthology):
-    paper = anthology.get_paper("2022.acl-demo.2")
+    paper = anthology.get_paper("2022.facl-demo.2")
     # This person exists, but is not an author on this paper
-    ns = NameSpecification("Maya Varma")
+    ns = NameSpecification("Farida Solomon")
     assert ns not in paper.authors
     assert ns.parent is None
     person = anthology.people.get_by_namespec(ns)
@@ -274,7 +359,7 @@ def test_paper_add_author(anthology):
 
 
 def test_paper_add_new_unverified_author(anthology):
-    paper = anthology.get_paper("2022.acl-demo.2")
+    paper = anthology.get_paper("2022.facl-demo.2")
     # This person does not exist at all in the data yet
     ns = NameSpecification("Truman, Harry S.")
     assert ns not in paper.authors
@@ -293,7 +378,7 @@ def test_paper_add_new_unverified_author(anthology):
 
 
 def test_paper_get_namespec_for(anthology):
-    paper = anthology.get_paper("2022.acl-demo.24")
+    paper = anthology.get_paper("2022.facl-demo.24")
     person = paper.authors[1].resolve()
     namespec = paper.get_namespec_for(person)
     assert person.has_name(namespec.name)
@@ -301,65 +386,82 @@ def test_paper_get_namespec_for(anthology):
 
 
 def test_paper_get_namespec_for_should_fail(anthology):
-    paper = anthology.get_paper("2022.acl-demo.24")
-    person = anthology.get_person("matt-post")
+    paper = anthology.get_paper("2022.facl-demo.24")
+    person = anthology.get_person("wen-zhao-labx")
     with pytest.raises(ValueError):
         paper.get_namespec_for(person)
 
 
 test_cases_xml = (
     """<frontmatter>
-  <url hash="56ea4e43">2022.acl-long.0</url>
-  <bibkey>acl-2022-association-linguistics-1</bibkey>
+  <!-- https://aclanthology.org/2026.stub-main.0/ -->
+  <pdf hash="56ea4e43"/>
+  <url type="handbook">https://example.com/handbook.pdf</url>
+  <bibkey>stub-2026-fabricated-1</bibkey>
 </frontmatter>
 """,
     """<paper id="1">
-  <title>Strings from neurons to language</title>
-  <author><first>Tim</first><last>Fernando</last></author>
+  <!-- https://aclanthology.org/2026.stub-main.1/ -->
+  <title>Signals from synapses to syntax</title>
+  <author><first>Nils</first><last>Ekstrom</last></author>
   <pages>1–10</pages>
   <abstract/>
-  <url hash="61daae5b">2022.naloma-1.1</url>
-  <bibkey>fernando-2022-strings</bibkey>
+  <pdf hash="61daae5b"/>
+  <bibkey>ekstrom-2026-signals</bibkey>
 </paper>
 """,
     """<paper id="9">
+  <!-- https://aclanthology.org/2026.stub-main.9/ -->
   <title>Briefly Noted</title>
-  <url hash="166bd6c1">J89-1009</url>
+  <pdf hash="166bd6c1"/>
   <bibkey>nn-1989-briefly</bibkey>
 </paper>
 """,
     """<paper id="9">
+  <!-- https://aclanthology.org/2026.stub-main.9/ -->
   <title>Briefly Noted</title>
-  <url hash="166bd6c1">J89-1009</url>
+  <pdf hash="166bd6c1"/>
   <issue>42</issue>
   <month>June</month>
   <bibkey>nn-1989-briefly</bibkey>
 </paper>
 """,
     """<paper id="6">
-  <title>Domain Adaptation in Multilingual and Multi-Domain Monolingual Settings for Complex Word Identification</title>
-  <author><first>George-Eduard</first><last>Zaharia</last></author>
-  <author><first>Răzvan-Alexandru</first><last>Smădu</last></author>
-  <author><first>Dumitru</first><last>Cercel</last></author>
-  <author><first>Mihai</first><last>Dascalu</last></author>
+  <!-- https://aclanthology.org/2026.stub-main.6/ -->
+  <title>Domain Adaptation Across Fabricated Multilingual and Monolingual Word Settings</title>
+  <author><first>Teodor-Andrei</first><last>Lazar</last></author>
+  <author><first>Bogdan-Cristian</first><last>Vaduva</last></author>
+  <author><first>Florin</first><last>Petrache</last></author>
+  <author><first>Radu</first><last>Dumitrescu</last></author>
   <pages>70-80</pages>
-  <abstract>Complex word identification (CWI) is a cornerstone process towards proper text simplification. CWI is highly dependent on context, whereas its difficulty is augmented by the scarcity of available datasets which vary greatly in terms of domains and languages. As such, it becomes increasingly more difficult to develop a robust model that generalizes across a wide array of input examples. In this paper, we propose a novel training technique for the CWI task based on domain adaptation to improve the target character and context representations. This technique addresses the problem of working with multiple domains, inasmuch as it creates a way of smoothing the differences between the explored datasets. Moreover, we also propose a similar auxiliary task, namely text simplification, that can be used to complement lexical complexity prediction. Our model obtains a boost of up to 2.42% in terms of Pearson Correlation Coefficients in contrast to vanilla training techniques, when considering the CompLex from the Lexical Complexity Prediction 2021 dataset. At the same time, we obtain an increase of 3% in Pearson scores, while considering a cross-lingual setup relying on the Complex Word Identification 2018 dataset. In addition, our model yields state-of-the-art results in terms of Mean Absolute Error.</abstract>
-  <url hash="23e260bb">2022.acl-long.6</url>
-  <doi>10.18653/v1/2022.acl-long.6</doi>
-  <video href="2022.acl-long.6.mp4"/>
-  <bibkey>zaharia-etal-2022-domain</bibkey>
+  <abstract>Fabricated word identification (FWI) is a cornerstone process towards proper text simplification. FWI is highly dependent on context, whereas its difficulty is augmented by the scarcity of available synthetic datasets which vary greatly in terms of domains and languages. As such, it becomes increasingly more difficult to develop a robust model that generalizes across a wide array of input examples. In this paper, we propose a novel training technique for the FWI task based on domain adaptation to improve the target character and context representations. This technique addresses the problem of working with multiple domains, inasmuch as it creates a way of smoothing the differences between the explored fabricated datasets.</abstract>
+  <pdf hash="23e260bb"/>
+  <doi>10.18653/v1/2022.facl-long.6</doi>
+  <video href="2022.facl-long.6.mp4"/>
+  <bibkey>lazar-etal-2022-domain</bibkey>
+</paper>
+""",
+    """<paper id="7">
+  <!-- https://aclanthology.org/2026.stub-main.7/ -->
+  <title>A Paper With Both A <fixed-case>PDF</fixed-case> And Several External <fixed-case>URL</fixed-case>s</title>
+  <pdf hash="a1b2c3d4"/>
+  <url type="dataset">https://example.com/dataset</url>
+  <url type="website">https://example.com/paper-page</url>
+  <url>https://example.com/no-type-link</url>
+  <bibkey>example-2026-urls</bibkey>
 </paper>
 """,
     """<paper id="max" ingest-date="2023-09-30">
+  <!-- https://aclanthology.org/2026.stub-main.max/ -->
   <title>This <fixed-case>P</fixed-case>aper Has All Fields That A Paper Can Have</title>
   <author><first/><last>None</last></author>
   <editor><first>Marcel</first><last>Bollmann</last></editor>
   <pages>0</pages>
   <abstract><b>Look</b> at <i>this</i>!</abstract>
-  <url hash="d6a71220">2023.fake-volume.max</url>
-  <erratum id="1" hash="21a4921f">2023.fake-volume.maxe2</erratum>
-  <revision id="1" href="2023.fake-volume.max" hash="21e2f21f"/>
-  <revision id="2" href="2023.fake-volume.maxv2" hash="bc27f0f5" date="2023-10-03">Some explanation</revision>
+  <pdf hash="d6a71220"/>
+  <erratum id="1" hash="21a4921f"/>
+  <revision id="1" hash="21e2f21f"/>
+  <revision id="2" hash="bc27f0f5" date="2023-10-03">Some explanation</revision>
   <doi>10.18653/v1/2023.fake-volume.max</doi>
   <language>fra</language>
   <note>This is not a real paper, obviously.</note>
@@ -368,6 +470,7 @@ test_cases_xml = (
   <attachment hash="12345690" type="software">2023.extra-software</attachment>
   <video href="2023.fake-video.mp4"/>
   <removed date="2023-09-30">Removed immediately for being fake</removed>
+  <editorial-note type="concern" date="2023-10-01">Readers raised <i>concerns</i>.<par/>1. The results may not be reliable.</editorial-note>
   <bibkey>why-would-you-cite-this</bibkey>
 </paper>
 """,
@@ -419,7 +522,7 @@ def test_paper_from_xml_invalid_tag():
     xml = """<paper id="9">
   <title>Briefly Noted</title>
   <speaker><first>John</first><last>Doe</last></speaker>
-  <url hash="166bd6c1">J89-1009</url>
+  <pdf hash="166bd6c1"/>
   <bibkey>nn-1989-briefly</bibkey>
 </paper>
 """
@@ -429,99 +532,97 @@ def test_paper_from_xml_invalid_tag():
 
 test_cases_paper_to_bibtex = (
     (
-        "2022.acl-long.268",
+        "2022.facl-long.268",
         True,
-        """@inproceedings{alvarez-mellado-lignos-2022-detecting,
-    title = "Detecting Unassimilated Borrowings in {S}panish: {A}n Annotated Corpus and Approaches to Modeling",
-    author = "{\\'A}lvarez-Mellado, Elena  and
-      Lignos, Constantine",
-    editor = "Muresan, Smaranda  and
-      Nakov, Preslav  and
-      Villavicencio, Aline",
-    booktitle = "Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)",
+        """@inproceedings{alarcon-pena-whitcombe-2022-detecting,
+    title = "Detecting Fabricated Neologisms in Galician: A Synthetic Corpus and Approaches to Modeling",
+    author = "Alarc{\\'o}n-Pe{\\~n}a, Inez  and
+      Whitcombe, Marcus",
+    editor = "Aksoy, Selin  and
+      Pretto, Dario  and
+      Ferris, Nadia",
+    booktitle = "Proceedings of the 60th Annual Fabricated Meeting on Computational Linguistics (Volume 1: Long Papers)",
     month = may,
     year = "2022",
-    address = "Dublin, Ireland",
+    address = "Porto, Portugal",
     publisher = "Association for Computational Linguistics",
-    url = "https://aclanthology.org/2022.acl-long.268/",
-    doi = "10.18653/v1/2022.acl-long.268",
-    pages = "3868--3888",
-    abstract = "This work presents a new resource for borrowing identification and analyzes the performance and errors of several models on this task. We introduce a new annotated corpus of Spanish newswire rich in unassimilated lexical borrowings{---}words from one language that are introduced into another without orthographic adaptation{---}and use it to evaluate how several sequence labeling models (CRF, BiLSTM-CRF, and Transformer-based models) perform. The corpus contains 370,000 tokens and is larger, more borrowing-dense, OOV-rich, and topic-varied than previous corpora available for this task. Our results show that a BiLSTM-CRF model fed with subword embeddings along with either Transformer-based embeddings pretrained on codeswitched data or a combination of contextualized word embeddings outperforms results obtained by a multilingual BERT-based model."
+    url = "https://aclanthology.org/2022.facl-long.268/",
+    doi = "10.18653/v1/2022.facl-long.268",
+    abstract = "This work presents a new resource for fabricated neologism identification and analyzes the performance of several models on this task. We introduce a new annotated corpus of Galician newswire rich in unassimilated synthetic borrowings and use it to evaluate how sequence labeling models perform. The corpus is larger, more borrowing-dense, and more topic-varied than previous fabricated corpora for this task."
 }""",
     ),
     (
-        "2022.acl-long.268",
+        "2022.facl-long.268",
         False,
-        """@inproceedings{alvarez-mellado-lignos-2022-detecting,
-    title = "Detecting Unassimilated Borrowings in {S}panish: {A}n Annotated Corpus and Approaches to Modeling",
-    author = "{\\'A}lvarez-Mellado, Elena  and
-      Lignos, Constantine",
-    editor = "Muresan, Smaranda  and
-      Nakov, Preslav  and
-      Villavicencio, Aline",
-    booktitle = "Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)",
+        """@inproceedings{alarcon-pena-whitcombe-2022-detecting,
+    title = "Detecting Fabricated Neologisms in Galician: A Synthetic Corpus and Approaches to Modeling",
+    author = "Alarc{\\'o}n-Pe{\\~n}a, Inez  and
+      Whitcombe, Marcus",
+    editor = "Aksoy, Selin  and
+      Pretto, Dario  and
+      Ferris, Nadia",
+    booktitle = "Proceedings of the 60th Annual Fabricated Meeting on Computational Linguistics (Volume 1: Long Papers)",
     month = may,
     year = "2022",
-    address = "Dublin, Ireland",
+    address = "Porto, Portugal",
     publisher = "Association for Computational Linguistics",
-    url = "https://aclanthology.org/2022.acl-long.268/",
-    doi = "10.18653/v1/2022.acl-long.268",
-    pages = "3868--3888"
+    url = "https://aclanthology.org/2022.facl-long.268/",
+    doi = "10.18653/v1/2022.facl-long.268"
 }""",
     ),
     (
-        "2022.acl-short.0",
+        "2022.facl-short.0",
         False,
-        """@proceedings{acl-2022-short,
-    title = "Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics (Volume 2: Short Papers)",
-    editor = "Muresan, Smaranda  and
-      Nakov, Preslav  and
-      Villavicencio, Aline",
+        """@proceedings{facl-2022-short,
+    title = "Proceedings of the 60th Annual Fabricated Meeting on Computational Linguistics (Volume 2: Short Papers)",
+    editor = "Aksoy, Selin  and
+      Pretto, Dario  and
+      Ferris, Nadia",
     month = may,
     year = "2022",
-    address = "Dublin, Ireland",
+    address = "Porto, Portugal",
     publisher = "Association for Computational Linguistics",
-    url = "https://aclanthology.org/2022.acl-short.0/"
+    url = "https://aclanthology.org/2022.facl-short.0/"
 }""",
     ),
     (
-        "J89-2002",
+        "Q89-2002",
         True,
-        """@article{oshaughnessy-1989-parsing,
-    title = "Parsing with a Small Dictionary for Applications such as Text to Speech",
-    author = "O{'}Shaughnessy, Douglas D.",
-    editor = "Allen, James F.",
-    journal = "Computational Linguistics",
+        """@article{omalley-1989-chunking,
+    title = "Chunking with a Compact Lexicon for Applications such as Speech Synthesis",
+    author = "O{'}Malley, Rowan D.",
+    editor = "Aldridge, Marcus T.",
+    journal = "Journal of Fabricated Computational Linguistics",
     volume = "15",
     number = "2",
     year = "1989",
-    url = "https://aclanthology.org/J89-2002/",
+    url = "https://aclanthology.org/Q89-2002/",
     pages = "97--108"
 }""",
     ),
     (
-        "J89-4000",
+        "Q89-4000",
         False,
-        """@book{cl-1989-linguistics-15-number-4,
-    title = "Computational Linguistics, Volume 15, Number 4, {D}ecember 1989",
+        """@book{fcl-1989-linguistics-15-number-4,
+    title = "Journal of Fabricated Computational Linguistics, Volume 15, Number 4, {D}ecember 1989",
     year = "1989",
-    url = "https://aclanthology.org/J89-4000/"
+    url = "https://aclanthology.org/Q89-4000/"
 }""",
     ),
     # Month defined at the paper level
     (
-        "J89-3004",
+        "Q89-3004",
         False,
-        """@article{bien-1989-book,
-    title = "Book Reviews: Natural Language Understanding and Logic Programming, {II}: Proceedings of the Second International Workshop",
-    author = "Bien, Janusz S.",
+        """@article{cheam-1989-book,
+    title = "Book Reviews: Fabricated Language Understanding and Logic Programming, {II}: Proceedings of the Second Fabricated Workshop",
+    author = "Cheam, Baxter",
     editor = "Doe, John",
-    journal = "Computational Linguistics",
+    journal = "Journal of Fabricated Computational Linguistics",
     volume = "15",
     number = "3",
     month = aug,
     year = "1989",
-    url = "https://aclanthology.org/J89-3004/"
+    url = "https://aclanthology.org/Q89-3004/"
 }""",
     ),
 )
@@ -536,58 +637,58 @@ def test_paper_to_bibtex(anthology, full_id, with_abstract, expected):
 test_cases_papercitation = (
     # Journal article
     (
-        "J89-4001",
-        'Andrew Haas. 1989. <a href="https://aclanthology.org/J89-4001/">A Parsing Algorithm for Unification Grammar</a>. <i>Comp. Ling.</i>, 15(4):219–232.',
+        "Q89-4001",
+        'Andrew Kessler. 1989. <a href="https://aclanthology.org/Q89-4001/">A Chunking Algorithm for Constraint Grammar</a>. <i>Fab. Comp. Ling.</i>, 15(4):219–232.',
     ),
     # Journal article, single page
     (
-        "J89-1004",
-        'Martha Evens. 1989. <a href="https://aclanthology.org/J89-1004/">Book Reviews: An Artificial Intelligence Approach to Legal Reasoning</a>. <i>Computational Linguistics</i>, 15(1):53.',
+        "Q89-1004",
+        'Priya Osei. 1989. <a href="https://aclanthology.org/Q89-1004/">Book Reviews: A Fabricated Approach to Analogical Reasoning</a>. <i>Journal of Fabricated Computational Linguistics</i>, 15(1):53.',
     ),
     # Journal article, no page numbers
     (
-        "J89-1005",
-        'Barron Brainerd. 1989. <a href="https://aclanthology.org/J89-1005/">Book Reviews: Mathematics of Language</a>. <i>Computational Linguistics</i>, 15(1).',
+        "Q89-1005",
+        'Tobias Lindqvist. 1989. <a href="https://aclanthology.org/Q89-1005/">Book Reviews: Mathematics of Fabricated Language</a>. <i>Journal of Fabricated Computational Linguistics</i>, 15(1).',
     ),
     # Journal article, issue number defined at paper level
     (
-        "J89-3003",
-        'Tomek Strzalkowski and Nick Cercone. 1989. <a href="https://aclanthology.org/J89-3003/">Non-singular Concepts in Natural Language Discourse</a>. <i>Computational Linguistics</i>, 15(10):171–186.',
+        "Q89-3003",
+        'Camille Ndiaye and Frida Solberg. 1989. <a href="https://aclanthology.org/Q89-3003/">Non-canonical Concepts in Fabricated Discourse Structures</a>. <i>Journal of Fabricated Computational Linguistics</i>, 15(10):171–186.',
     ),
     # Journal article, no author
     (
-        "J89-2015",
-        'James F. Allen (ed.). 1989. <a href="https://aclanthology.org/J89-2015/">Abstracts of Current Literature</a>. <i>Computational Linguistics</i>, 15(2).',
+        "Q89-2015",
+        'Marcus T. Aldridge (ed.). 1989. <a href="https://aclanthology.org/Q89-2015/">Abstracts of Current Literature</a>. <i>Journal of Fabricated Computational Linguistics</i>, 15(2).',
     ),
     # Journal article, no author, no editor
     (
-        "J89-1009",
-        '<a href="https://aclanthology.org/J89-1009/">Briefly Noted</a>. 1989. <i>Computational Linguistics</i>, 15(1).',
+        "Q89-1009",
+        '<a href="https://aclanthology.org/Q89-1009/">Briefly Noted</a>. 1989. <i>Journal of Fabricated Computational Linguistics</i>, 15(1).',
     ),
     # Journal frontmatter
     (
-        "J89-2000",
-        'James F. Allen. 1989. <i><a href="https://aclanthology.org/J89-2000/">Computational Linguistics, Volume 15, Number 2, June 1989</a></i>.',
+        "Q89-2000",
+        'Marcus T. Aldridge. 1989. <i><a href="https://aclanthology.org/Q89-2000/">Journal of Fabricated Computational Linguistics, Volume 15, Number 2, June 1989</a></i>.',
     ),
     # Conference proceedings
     (
-        "2022.acl-short.0",
-        'Smaranda Muresan, Preslav Nakov, and Aline Villavicencio. 2022. <i><a href="https://aclanthology.org/2022.acl-short.0/">Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics (Volume 2: Short Papers)</a></i>. Association for Computational Linguistics, Dublin, Ireland.',
+        "2022.facl-short.0",
+        'Selin Aksoy, Dario Pretto, and Nadia Ferris. 2022. <i><a href="https://aclanthology.org/2022.facl-short.0/">Proceedings of the 60th Annual Fabricated Meeting on Computational Linguistics (Volume 2: Short Papers)</a></i>. Association for Computational Linguistics, Porto, Portugal.',
     ),
     # Article in proceedings, two authors, with page numbers
     (
-        "2022.acl-long.268",
-        'Elena Álvarez-Mellado and Constantine Lignos. 2022. <a href="https://aclanthology.org/2022.acl-long.268/">Detecting Unassimilated Borrowings in Spanish: An Annotated Corpus and Approaches to Modeling</a>. In <i>Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)</i>, pages 3868–3888, Dublin, Ireland. Association for Computational Linguistics.',
+        "2022.facl-long.268",
+        'Inez Alarcón-Peña and Marcus Whitcombe. 2022. <a href="https://aclanthology.org/2022.facl-long.268/">Detecting Fabricated Neologisms in Galician: A Synthetic Corpus and Approaches to Modeling</a>. In <i>Proceedings of the 60th Annual Fabricated Meeting on Computational Linguistics (Volume 1: Long Papers)</i>, Porto, Portugal. Association for Computational Linguistics.',
     ),
     # Article in proceedings, many authors, no page numbers
     (
-        "L06-1060",
-        'Brian Roark, Mary Harper, Eugene Charniak, Bonnie Dorr, Mark Johnson, Jeremy Kahn, Yang Liu, Mari Ostendorf, John Hale, Anna Krasnyanskaya, Matthew Lease, Izhak Shafran, Matthew Snover, Robin Stewart, and Lisa Yung. 2006. <a href="https://aclanthology.org/L06-1060/">SParseval: Evaluation Metrics for Parsing Speech</a>. In <i>Proceedings of the Fifth International Conference on Language Resources and Evaluation (LREC’06)</i>, Genoa, Italy. European Language Resources Association (ELRA).',
+        "K06-1060",
+        'Nadia Corwin, Mireille Harkness, Emeka Vantage, Simone Farrow, Malik Johnston, Jeremiah Kestrel, Wen Zhao, Marisol Ostrander, Jon Halvorsen, Anya Krasnovsky, Mateo Leclair, Izabela Shafik, Mattias Snowden, Robyn Stanfield, and Lena Yuen. 2006. <a href="https://aclanthology.org/K06-1060/">FParseval: Evaluation Metrics for Fabricated Speech Parsing</a>. In <i>Fake Proceedings of the Fifth International Conference on Fabricated Language Resources and Evaluation (FLREC’06)</i>, Faketon, Ambazon. Fabricated Language Resources Association (FLRA).',
     ),
     # Article in proceedings, one author, single page
     (
-        "2022.naloma-1.1",
-        'Tim Fernando. 2022. <a href="https://aclanthology.org/2022.naloma-1.1/">Strings from neurons to language</a>. In <i>Proceedings of the 3rd Natural Logic Meets Machine Learning Workshop (NALOMA III)</i>, page 10, Galway, Ireland. Association for Computational Linguistics.',
+        "2022.natfake-1.1",
+        'Tomas Ferreira. 2022. <a href="https://aclanthology.org/2022.natfake-1.1/">Vectors from Circuits to Syntax</a>. In <i>Proceedings of the 3rd Workshop on Fabricated Logic Meets Machine Learning (NATFAKE III)</i>, page 10, Galway, Ireland. Association for Computational Linguistics.',
     ),
 )
 
@@ -602,38 +703,38 @@ def test_paper_to_citation(anthology, full_id, expected):
 test_cases_papercitation_markdown = (
     # Journal article
     (
-        "J89-4001",
-        "[A Parsing Algorithm for Unification Grammar](https://aclanthology.org/J89-4001/) (Haas, CL 1989)",
+        "Q89-4001",
+        "[A Chunking Algorithm for Constraint Grammar](https://aclanthology.org/Q89-4001/) (Kessler, FCL 1989)",
     ),
     # Journal article, no author
     (
-        "J89-2015",
-        "[Abstracts of Current Literature](https://aclanthology.org/J89-2015/) (CL 1989)",
+        "Q89-2015",
+        "[Abstracts of Current Literature](https://aclanthology.org/Q89-2015/) (FCL 1989)",
     ),
     # Journal article, no author, no editor
     (
-        "J89-1009",
-        "[Briefly Noted](https://aclanthology.org/J89-1009/) (CL 1989)",
+        "Q89-1009",
+        "[Briefly Noted](https://aclanthology.org/Q89-1009/) (FCL 1989)",
     ),
     # Conference proceedings
     (
-        "2022.acl-short.0",
-        "[Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics (Volume 2: Short Papers)](https://aclanthology.org/2022.acl-short.0/) (Muresan et al., ACL 2022)",
+        "2022.facl-short.0",
+        "[Proceedings of the 60th Annual Fabricated Meeting on Computational Linguistics (Volume 2: Short Papers)](https://aclanthology.org/2022.facl-short.0/) (Aksoy et al., FACL 2022)",
     ),
     # Article in proceedings, two authors
     (
-        "2022.acl-long.268",
-        "[Detecting Unassimilated Borrowings in Spanish: An Annotated Corpus and Approaches to Modeling](https://aclanthology.org/2022.acl-long.268/) (Álvarez-Mellado & Lignos, ACL 2022)",
+        "2022.facl-long.268",
+        "[Detecting Fabricated Neologisms in Galician: A Synthetic Corpus and Approaches to Modeling](https://aclanthology.org/2022.facl-long.268/) (Alarcón-Peña & Whitcombe, FACL 2022)",
     ),
     # Article in proceedings, many authors
     (
-        "L06-1060",
-        "[SParseval: Evaluation Metrics for Parsing Speech](https://aclanthology.org/L06-1060/) (Roark et al., LREC 2006)",
+        "K06-1060",
+        "[FParseval: Evaluation Metrics for Fabricated Speech Parsing](https://aclanthology.org/K06-1060/) (Corwin et al., FLREC 2006)",
     ),
     # Article in proceedings, single author
     (
-        "2022.naloma-1.1",
-        "[Strings from neurons to language](https://aclanthology.org/2022.naloma-1.1/) (Fernando, NALOMA 2022)",
+        "2022.natfake-1.1",
+        "[Vectors from Circuits to Syntax](https://aclanthology.org/2022.natfake-1.1/) (Ferreira, NATFAKE 2022)",
     ),
 )
 
@@ -676,16 +777,34 @@ def test_paperdeletionnotice_to_xml(xml, type_, note, date):
     assert etree.tostring(notice.to_xml(), encoding="unicode") == xml
 
 
+def test_papereditorialnote_from_xml():
+    element = etree.fromstring(
+        '<editorial-note type="concern" date="2026-11-24">Concerns.<par/>1. Results.</editorial-note>'
+    )
+    note = PaperEditorialNote.from_xml(element)
+    assert note.type == EditorialNoteType.CONCERN
+    assert note.type.heading == "Expression of Concern"
+    assert note.date == "2026-11-24"
+    assert (
+        note.text.as_html(render_paragraphs=True) == "<p>Concerns.</p><p>1. Results.</p>"
+    )
+
+
+def test_papereditorialnote_invalid_type():
+    with pytest.raises(ValueError):
+        PaperEditorialNote(type="retraction", text="Text", date="2026-11-24")
+
+
 test_cases_papererratum = (
     (
-        '<erratum id="1" hash="8eecd4c3" date="2022-09-20">P18-1188e1</erratum>',
+        '<erratum id="1" hash="8eecd4c3" date="2022-09-20"/>',
         "1",
         "P18-1188e1",
         "8eecd4c3",
         "2022-09-20",
     ),
     (
-        '<erratum id="42" hash="8edae19f">C12-1115e42</erratum>',
+        '<erratum id="42" hash="8edae19f"/>',
         "42",
         "C12-1115e42",
         "8edae19f",
@@ -701,7 +820,9 @@ def test_papererratum_from_xml(xml, id_, pdf_name, pdf_checksum, date):
     element = etree.fromstring(xml)
     erratum = PaperErratum.from_xml(element)
     assert erratum.id == id_
-    assert erratum.pdf.name == pdf_name
+    # <erratum> carries no name in the XML -- it is derived from the parent
+    # paper's full_id and the erratum's own id (see Paper.errata)
+    assert erratum.pdf.name == ""
     assert erratum.pdf.checksum == pdf_checksum
     assert erratum.date == date
 
@@ -728,7 +849,7 @@ def test_papererratum_must_be_local():
 
 test_cases_paperrevision = (
     (
-        '<revision id="1" href="Q15-1022v1" hash="f16c56cd"/>',
+        '<revision id="1" hash="f16c56cd"/>',
         "1",
         "Q15-1022v1",
         "f16c56cd",
@@ -736,7 +857,7 @@ test_cases_paperrevision = (
         None,
     ),
     (
-        '<revision id="2" href="Q15-1022v2" hash="59f9673b">No description of the changes were recorded.</revision>',
+        '<revision id="2" hash="59f9673b">No description of the changes were recorded.</revision>',
         "2",
         "Q15-1022v2",
         "59f9673b",
@@ -744,7 +865,7 @@ test_cases_paperrevision = (
         "No description of the changes were recorded.",
     ),
     (
-        '<revision id="2" href="2020.pam-1.0v2" hash="7e1b77c7" date="2021-05-04">Author typo correction.</revision>',
+        '<revision id="2" hash="7e1b77c7" date="2021-05-04">Author typo correction.</revision>',
         "2",
         "2020.pam-1.0v2",
         "7e1b77c7",
@@ -761,7 +882,9 @@ def test_paperrevision_from_xml(xml, id_, pdf_name, pdf_checksum, date, note):
     element = etree.fromstring(xml)
     revision = PaperRevision.from_xml(element)
     assert revision.id == id_
-    assert revision.pdf.name == pdf_name
+    # <revision> carries no name in the XML -- it is derived from the parent
+    # paper's full_id and the revision's own id (see Paper.revisions)
+    assert revision.pdf.name == ""
     assert revision.pdf.checksum == pdf_checksum
     assert revision.date == date
     assert revision.note == note
@@ -789,3 +912,117 @@ def test_paperrevision_must_be_local():
             note=None,
             pdf=PDFReference(name="https://aclanthology.org/somefile.pdf"),
         )
+
+
+def test_paper_errata_and_revisions_derive_pdf_name():
+    parent = VolumeStub()
+    paper = Paper(
+        "42",
+        parent,
+        bibkey="nn-1900-minimal",
+        title="A minimal example",
+        # An empty name is fine -- it is always derived from full_id and the
+        # erratum's/revision's own id
+        errata=[PaperErratum(id="1", pdf=PDFReference("", checksum="aaaaaaaa"))],
+        revisions=[
+            PaperRevision(id="1", note=None, pdf=PDFReference("", checksum="bbbbbbbb")),
+            PaperRevision(id="2", note="fix", pdf=PDFReference("", checksum="cccccccc")),
+        ],
+    )
+    assert paper.full_id == "2026.stub-main.42"
+    assert paper.errata[0].pdf.name == "2026.stub-main.42e1"
+    assert paper.errata[0].pdf.checksum == "aaaaaaaa"
+    assert paper.revisions[0].pdf.name == "2026.stub-main.42v1"
+    assert paper.revisions[1].pdf.name == "2026.stub-main.42v2"
+    # The raw stored objects themselves are untouched by evolving the copies
+    # returned from the properties
+    assert paper._errata[0].pdf.name == ""
+    assert paper._revisions[0].pdf.name == ""
+
+
+def test_paper_errata_and_revisions_setters():
+    parent = VolumeStub()
+    paper = Paper("42", parent, bibkey="nn-1900-minimal", title="A minimal example")
+    assert paper.errata == ()
+    assert paper.revisions == ()
+
+    # Setters accept any iterable and convert it to a tuple
+    paper.errata = [PaperErratum(id="1", pdf=PDFReference("", checksum="aaaaaaaa"))]
+    paper.revisions = (
+        PaperRevision(id="1", note=None, pdf=PDFReference("", checksum="bbbbbbbb")),
+    )
+    assert isinstance(paper._errata, tuple)
+    assert isinstance(paper._revisions, tuple)
+    assert paper.errata[0].pdf.name == "2026.stub-main.42e1"
+    assert paper.revisions[0].pdf.name == "2026.stub-main.42v1"
+
+    # The += pattern (getter, then setter) used e.g. by bin/add_revision.py --
+    # note that the getter already returns entries with correctly-resolved
+    # names, so re-assigning them (as += does) is itself a validity check
+    paper.errata += (PaperErratum(id="2", pdf=PDFReference("", checksum="dddddddd")),)
+    assert len(paper.errata) == 2
+    assert paper.errata[1].pdf.name == "2026.stub-main.42e2"
+
+
+def test_paper_errata_and_revisions_pdf_name_must_match_if_given():
+    parent = VolumeStub()
+    with pytest.raises(ValueError, match="does not match"):
+        Paper(
+            "42",
+            parent,
+            bibkey="nn-1900-erratum-mismatch",
+            title="A minimal example",
+            errata=[PaperErratum(id="1", pdf=PDFReference("wrong-name", checksum="a"))],
+        )
+    with pytest.raises(ValueError, match="does not match"):
+        Paper(
+            "42",
+            parent,
+            bibkey="nn-1900-revision-mismatch",
+            title="A minimal example",
+            revisions=[
+                PaperRevision(
+                    id="1", note=None, pdf=PDFReference("wrong-name", checksum="a")
+                )
+            ],
+        )
+
+    paper = Paper(
+        "42", parent, bibkey="nn-1900-setter-mismatch", title="A minimal example"
+    )
+    with pytest.raises(ValueError, match="does not match"):
+        paper.errata = [
+            PaperErratum(id="1", pdf=PDFReference("wrong-name", checksum="a"))
+        ]
+    with pytest.raises(ValueError, match="does not match"):
+        paper.revisions = [
+            PaperRevision(id="1", note=None, pdf=PDFReference("wrong-name", checksum="a"))
+        ]
+
+    # ...but a name that already matches the automatically-derived one is accepted
+    paper.errata = [
+        PaperErratum(id="1", pdf=PDFReference("2026.stub-main.42e1", checksum="a"))
+    ]
+    paper.revisions = [
+        PaperRevision(
+            id="1", note=None, pdf=PDFReference("2026.stub-main.42v1", checksum="a")
+        )
+    ]
+    assert paper.errata[0].pdf.name == "2026.stub-main.42e1"
+    assert paper.revisions[0].pdf.name == "2026.stub-main.42v1"
+
+
+def test_paper_from_xml_derives_erratum_and_revision_pdf_names():
+    xml = """<paper id="9">
+  <title>Briefly Noted</title>
+  <erratum id="1" hash="21a4921f"/>
+  <revision id="1" hash="21e2f21f"/>
+  <bibkey>nn-1989-briefly</bibkey>
+</paper>
+"""
+    paper = Paper.from_xml(VolumeStub(), etree.fromstring(xml))
+    assert paper.full_id == "2026.stub-main.9"
+    assert paper.errata[0].pdf.name == "2026.stub-main.9e1"
+    assert paper.errata[0].pdf.checksum == "21a4921f"
+    assert paper.revisions[0].pdf.name == "2026.stub-main.9v1"
+    assert paper.revisions[0].pdf.checksum == "21e2f21f"

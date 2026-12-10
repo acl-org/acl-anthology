@@ -74,7 +74,6 @@ Options:
     --except PAPERIDS   Assign to this author all papers on selected pages except the ones listed here.
 """
 
-import warnings
 import logging as log
 from docopt import docopt
 from typing import Optional, Tuple
@@ -82,7 +81,6 @@ from typing import Optional, Tuple
 
 from acl_anthology import Anthology
 from acl_anthology.collections import Paper, Volume
-from acl_anthology.exceptions import NameSpecResolutionWarning
 from acl_anthology.people import Name, NameSpecification, Person
 from acl_anthology.utils.ids import is_valid_orcid, is_verified_person_id
 from acl_anthology.utils.logging import setup_rich_logging
@@ -95,6 +93,7 @@ def verify_by_author_id(
     suffix=None,
     canonical_name: Optional[Name] = None,
     except_paper_ids=None,
+    anthology: Optional[Anthology] = None,
 ):
     """
     Merges the author pages corresponding to the provided author IDs
@@ -112,7 +111,10 @@ def verify_by_author_id(
     one may have been autocreated and have an ORCID-based suffix).
     """
     changes = False
-    anthology = Anthology.from_within_repo()
+    if anthology is None:
+        anthology = Anthology.from_within_repo(
+            suppress_warnings=("NameSpecResolutionWarning",)
+        )
     assert is_valid_orcid(orcid), f"Invalid ORCID iD: {orcid}"
     assert author_ids, "At least 1 author ID is required"
     assert len(set(author_ids)) == len(author_ids), "Author IDs should be unique"
@@ -128,6 +130,9 @@ def verify_by_author_id(
     for aid in author_ids:
         person = anthology.get_person(aid)
         assert person is not None, f"Unregistered author ID: {aid}"
+        assert person.orcid is None or person.orcid == orcid, (
+            f"Author ID {aid} has a different ORCID: {person.orcid} (if attempting to split an author page with implicit paper matches, first disable name matching?)"
+        )
         people.append(person)
     person = anthology.people.get_by_orcid(orcid)
     if person is not None and person not in people:
@@ -263,6 +268,7 @@ def verify_by_paper(
     suffix=None,
     canonical_name: Optional[Name] = None,
     only_these_papers=False,
+    anthology: Optional[Anthology] = None,
 ):
     """
     Links a verified author to specific papers not already explicitly associated with them,
@@ -284,7 +290,10 @@ def verify_by_paper(
     Does not handle the case where there is already an explicit author ID on a paper that is incorrect.
     """
     changes = False
-    anthology = Anthology.from_within_repo()
+    if anthology is None:
+        anthology = Anthology.from_within_repo(
+            suppress_warnings=("NameSpecResolutionWarning",)
+        )
 
     assert len(paper_ids) > 0
     name_slug_queries: set[str] = set()
@@ -485,36 +494,31 @@ if __name__ == "__main__":
     log.getLogger("git.cmd").setLevel(log.WARNING)
     log.getLogger("urllib3.connectionpool").setLevel(log.WARNING)
 
-    with warnings.catch_warnings(action="ignore", category=NameSpecResolutionWarning):
-        if args["AUTHORID"]:
-            if any(
-                ":" in x for x in args["AUTHORID"]
-            ):  # this is actually paperID:nameslug
-                args["PAPERID:NAMESLUG"] = args["AUTHORID"]
-                args["AUTHORID"] = None
-            else:
-                msg = verify_by_author_id(
-                    orcid=args["ORCID"],
-                    author_ids=args["AUTHORID"],
-                    degree=args["--degree"],
-                    suffix=args["--suffix"],
-                    canonical_name=parse_canonical(args["--canonical"]),
-                    except_paper_ids=(
-                        args["--except"].split() if args["--except"] else None
-                    ),
-                )
-
-        if not args["AUTHORID"]:
-            assert args["PAPERID:NAMESLUG"], args
-            msg = verify_by_paper(
+    if args["AUTHORID"]:
+        if any(":" in x for x in args["AUTHORID"]):  # this is actually paperID:nameslug
+            args["PAPERID:NAMESLUG"] = args["AUTHORID"]
+            args["AUTHORID"] = None
+        else:
+            msg = verify_by_author_id(
                 orcid=args["ORCID"],
-                paper_ids=args["PAPERID:NAMESLUG"],
+                author_ids=args["AUTHORID"],
                 degree=args["--degree"],
                 suffix=args["--suffix"],
                 canonical_name=parse_canonical(args["--canonical"]),
-                only_these_papers=args["--only"],
+                except_paper_ids=(args["--except"].split() if args["--except"] else None),
             )
 
-        if args["--issue"]:
-            msg += f" (closes #{args['--issue']})"
-        print(f'Now run>>> git commit -a -m "{msg}"')
+    if not args["AUTHORID"]:
+        assert args["PAPERID:NAMESLUG"], args
+        msg = verify_by_paper(
+            orcid=args["ORCID"],
+            paper_ids=args["PAPERID:NAMESLUG"],
+            degree=args["--degree"],
+            suffix=args["--suffix"],
+            canonical_name=parse_canonical(args["--canonical"]),
+            only_these_papers=args["--only"],
+        )
+
+    if args["--issue"]:
+        msg += f" (closes #{args['--issue']})"
+    print(f'Now run>>> git commit -a -m "{msg}"')
