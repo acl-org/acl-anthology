@@ -83,6 +83,10 @@ def validate_and_extract(
                 member_path = canonical_member_path(member)
                 if member_path is None:
                     continue
+                if member_path.parts[0] == "cgi-bin" or ".htaccess" in member_path.parts:
+                    raise ArchiveValidationError(
+                        f"archive contains server-managed path: {member_path.as_posix()!r}"
+                    )
                 if member_path in path_types:
                     raise ArchiveValidationError(
                         f"duplicate archive path: {member_path.as_posix()!r}"

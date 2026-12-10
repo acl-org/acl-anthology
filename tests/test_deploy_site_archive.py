@@ -5,6 +5,7 @@ import importlib.util
 import io
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -125,6 +126,44 @@ def test_production_deploys_and_retains_previous_release(tmp_path: Path) -> None
     assert first_release != second_release
     assert (production.current_link / "index.html").read_bytes() == b"second"
     assert len(list(production.release_root.iterdir())) == 2
+
+
+def test_external_citation_cgi_reads_the_active_release(tmp_path: Path) -> None:
+    common, production, _ = deploy.load_config(make_config(tmp_path))
+    cgi_directory = tmp_path / "installed-cgi"
+    cgi_directory.mkdir()
+    cgi_script = cgi_directory / "extract_citation.cgi"
+    shutil.copyfile(
+        SCRIPT_DIR.parents[1] / "hugo/static/cgi-bin" / cgi_script.name, cgi_script
+    )
+
+    environment = {
+        **os.environ,
+        "ANTHOLOGY_VOLUMES_DIR": str(production.current_link / "volumes"),
+        "QUERY_STRING": "anthology_id=2026.eacl-long.1&format=bib",
+    }
+    for title in ("First release", "Current release"):
+        citation = (
+            f'@inproceedings{{paper,\n    title = "{title}",\n'
+            '    url = "https://aclanthology.org/2026.eacl-long.1/"\n}\n'
+        )
+        archive = make_archive(
+            tmp_path / "site.tar.gz",
+            {"index.html": b"site", "volumes/2026.eacl-long.bib": citation.encode()},
+        )
+        deploy.deploy_production(
+            io.BytesIO(archive), request("production", archive), common, production
+        )
+        response = subprocess.run(
+            [sys.executable, cgi_script],
+            cwd=cgi_directory,
+            env=environment,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+        assert response.startswith("Content-Type: text/plain\n\n")
+        assert response.partition("\n\n")[2].strip() == citation.strip()
 
 
 def test_preview_deploys_atomically_and_replaces_old_release(tmp_path: Path) -> None:

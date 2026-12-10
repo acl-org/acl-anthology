@@ -48,6 +48,15 @@ install -o root -g root -m 0755 \
 	bin/aclanthology.org/validate_site_archive.py \
 	/usr/local/libexec/acl-anthology/
 
+install -d -o root -g root -m 0755 /usr/local/libexec/acl-anthology/cgi-bin
+install -o root -g root -m 0755 \
+	hugo/static/cgi-bin/extract_citation.cgi \
+	hugo/static/cgi-bin/watermark.cgi \
+	/usr/local/libexec/acl-anthology/cgi-bin/
+install -o root -g root -m 0644 \
+	hugo/static/cgi-bin/add_footer_to_pdf.py \
+	/usr/local/libexec/acl-anthology/cgi-bin/
+
 install -d -o root -g root -m 0755 /etc/acl-anthology
 install -o root -g root -m 0644 \
 	bin/aclanthology.org/deploy.toml.example \
@@ -78,6 +87,11 @@ The script limits are defense in depth. Also give the preview account a hard
 filesystem or project quota slightly above `max_total_bytes` (for example,
 60 GiB) and an inode quota. Exact quota commands depend on whether the server
 uses ext4, XFS, ZFS, or another filesystem.
+
+The installed production CGI programs are updated separately from site releases.
+Keep the watermark virtual environment and dependencies described in the
+[watermark setup](../../README.md#pdf-watermark--footer-tool) outside the
+deployment trees as well.
 
 ## 3. Install public keys and force commands
 
@@ -166,11 +180,45 @@ path.
 
 ## 4. Configure static web roots
 
-After one successful deployment, configure the production virtual host to serve:
+The deployment artifacts omit the `cgi-bin` tree and `.htaccess` files. Install
+the production routing rules from the trusted checkout rather than enabling
+overrides in a release. Render the source for the production URL prefix (`/`)
+and omit the legacy directives that enable CGI across the whole site:
 
-```text
-/srv/acl-anthology/production/current
+```sh
+sed -e 's|/ANTHOLOGYDIR/|/|g' -e 's|ANTHOLOGYDIR||g' \
+	-e '/^Options +ExecCGI$/d' -e '/^AddHandler cgi-script \.cgi$/d' \
+	hugo/static/.htaccess > /etc/acl-anthology/site-routing.conf
 ```
+
+After one successful deployment, configure the production Apache virtual host:
+
+```apacheconf
+DocumentRoot "/srv/acl-anthology/production/current"
+<Directory "/srv/acl-anthology/production/current">
+	AllowOverride None
+	Options FollowSymLinks
+	Require all granted
+	Include /etc/acl-anthology/site-routing.conf
+</Directory>
+
+ScriptAlias /cgi-bin/extract_citation.cgi /usr/local/libexec/acl-anthology/cgi-bin/extract_citation.cgi
+ScriptAlias /cgi-bin/watermark.cgi /usr/local/libexec/acl-anthology/cgi-bin/watermark.cgi
+<Directory "/usr/local/libexec/acl-anthology/cgi-bin">
+	AllowOverride None
+	Options None
+	Require all granted
+	SetEnv ANTHOLOGY_VOLUMES_DIR /srv/acl-anthology/production/current/volumes
+	SetEnv WATERMARK_ADD_FOOTER /usr/local/libexec/acl-anthology/cgi-bin/add_footer_to_pdf.py
+</Directory>
+```
+
+Keep those CGI aliases only on production. Citation exports read data from the
+active release, and the watermark program and its helper stay in the trusted
+directory. Reinstall the CGI programs and regenerate the routing configuration
+from a reviewed checkout when they change. Check with `apachectl configtest`
+before reloading Apache; after cutover, test a paper's `.bib` link and a PDF
+upload from `/watermark.html`.
 
 Configure the preview virtual host to serve:
 
@@ -179,12 +227,12 @@ Configure the preview virtual host to serve:
 ```
 
 Both roots contain symlinks managed by the forced command, so the web server must
-follow those specific symlinks. The production release contains one server-made
+follow those specific symlinks. Each release contains one server-made
 `anthology-files` symlink to the configured object-file tree.
 
 The preview virtual host must be static-only, with directory listings and script
-execution disabled. For Apache, use `AllowOverride None`; do not let uploaded
-`.htaccess` files change server behavior. Add at least these response headers:
+execution disabled. Use `AllowOverride None` and do not inherit production CGI
+aliases. Add at least these response headers:
 
 ```text
 X-Content-Type-Options: nosniff
@@ -292,7 +340,8 @@ After both new deployment paths work:
 	repository identity, current branch SHA, artifact identity, and artifact size.
 - Archive validation rejects absolute paths, traversal, duplicate paths,
 	symlinks, hardlinks, devices, sockets, oversized files, excessive expansion,
-	and excessive entry counts.
+	excessive entry counts, and server-managed CGI and Apache configuration paths.
+- Only the root-owned, separately installed production CGI programs execute.
 - Deploy jobs do not check out or execute repository code.
 - The server repeats byte-count, digest, archive, and resource validation before
 	creating one known symlink and atomically switching a fixed public link.

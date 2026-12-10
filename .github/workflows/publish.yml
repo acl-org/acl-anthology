@@ -48,7 +48,8 @@ jobs:
             exit 1
           fi
 
-          tar --hard-dereference -C "${site_dir}" -czf anthology-site.tar.gz .
+          tar --hard-dereference --exclude='.htaccess' --exclude='./cgi-bin' \
+            -C "${site_dir}" -czf anthology-site.tar.gz .
           archive_size=$(stat -c '%s' anthology-site.tar.gz)
           if (( archive_size == 0 || archive_size > 8589934592 )); then
             echo "Production archive has unexpected size: ${archive_size} bytes" >&2

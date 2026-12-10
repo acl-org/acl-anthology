@@ -74,6 +74,17 @@ def test_extracts_only_regular_files_and_directories(tmp_path: Path) -> None:
     assert (output / "assets").stat().st_mode & 0o777 == 0o755
 
 
+@pytest.mark.parametrize("name", ["./.htaccess", "./cgi-bin/extract_citation.cgi"])
+def test_rejects_server_managed_paths(tmp_path: Path, name: str) -> None:
+    archive = tmp_path / "site.tar.gz"
+    output = tmp_path / "output"
+    make_archive(archive, [("file", name, b"server-managed file")])
+
+    with pytest.raises(ArchiveValidationError, match="server-managed path"):
+        extract(archive, output)
+    assert not output.exists()
+
+
 @pytest.mark.parametrize(
     ("entry_type", "name", "value"),
     [
