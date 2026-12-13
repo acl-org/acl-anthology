@@ -205,7 +205,14 @@ class AnthologyMetadataUpdater:
                 issuetype.append("NAMECHANGE")
             if "move-papers" in issuelabels:
                 issuetype.append("MOVE")
-            if issuetype and not any(lbl.startswith("meta:") for lbl in issuelabels):
+            if (
+                issuetype
+                and not (
+                    set(issuelabels)
+                    & {"verify-author", "move-papers", "split-verified-author"}
+                )
+                and not any(lbl.startswith("meta:") for lbl in issuelabels)
+            ):
                 log.warning(
                     f"#{issue.number}: No meta:* label for issue type {'+'.join(issuetype)} {issue.html_url}"
                 )
