@@ -389,12 +389,13 @@ class AnthologyMetadataUpdater:
 
     @staticmethod
     def _check_preferred_name(
-        preferred_name: Optional[Name], names: Iterable[Name]
+        preferred_name: Optional[Name], names: list[Name]
     ) -> Optional[Name]:
         if preferred_name is not None and preferred_name not in set(names):
-            raise ValueError(
-                f"Preferred name is not one of this author's names: {preferred_name.as_last_first()}"
+            log.warning(
+                f"Preferred name is not one of this author's names: {preferred_name.as_last_first()}. Using {names[0].as_last_first()} instead."
             )
+            return names[0]
         return preferred_name
 
     def _warn_deleted(self, issue, person: Person):
