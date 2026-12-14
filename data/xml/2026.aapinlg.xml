@@ -1,0 +1,95 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<collection id="2026.aapinlg">
+  <volume id="1" type="proceedings" ingest-date="2026-12-14">
+    <!-- https://aclanthology.org/2026.aapinlg-1/ -->
+    <meta>
+      <booktitle>Proceedings of the First Workshop on Alternative Architectures and Paradigms for <fixed-case>NLG</fixed-case></booktitle>
+      <editor id="robert-bagheri" orcid="0000-0001-6366-2173"><first>Robert A.</first><last>Bagheri</last></editor>
+      <editor id="ruurd-jan-anthonius-kuiper" orcid="0000-0002-6511-3896"><first>Ruurd J. A.</first><last>Kuiper</last></editor>
+      <publisher>Association for Computational Linguistics</publisher>
+      <address>Utrecht, Netherlands</address>
+      <isbn>979-8-89176-502-3</isbn>
+      <month>October</month>
+      <year>2026</year>
+      <pdf hash="159761bc"/>
+      <venue>aapinlg</venue>
+      <venue>ws</venue>
+      <sig>siggen</sig>
+    </meta>
+    <frontmatter>
+      <!-- https://aclanthology.org/2026.aapinlg-1.0/ -->
+      <pdf hash="750f9432"/>
+      <bibkey>aap-inlg-2026-1</bibkey>
+    </frontmatter>
+    <paper id="1">
+      <!-- https://aclanthology.org/2026.aapinlg-1.1/ -->
+      <title>From Found to Designed: Concepts as a Design Axis for Large Language Models</title>
+      <author id="chen-shani" orcid="0009-0001-4902-616X"><first>Chen</first><last>Shani</last><affiliation>Tel Aviv University</affiliation></author>
+      <pages>1-7</pages>
+      <abstract>Large language models (LLMs) encode rich concept-like information, but represent it implicitly through distributed statistical associations rather than as explicit, structured, compositional concepts. Consequently, concept-level structure is typically found rather than designed: it is recovered after training through probing or dictionary learning, with no architectural guarantee of stability, compositionality, controllability, or alignment with human conceptual organization. We organize concept-aware interventions along two dimensions: whether concept structure is internally induced or externally grounded, and the stage of the pipeline where it is introduced. This taxonomy reveals three broad patterns: inference-time approaches remain comparatively underexplored, related ideas have developed largely in isolation across pipeline stages, and externally grounded methods span the entire pipeline despite often being described under different terminology. Together, these observations motivate moving beyond recovering concept-like structure from trained models toward designing LLMs with explicit conceptual representations.</abstract>
+      <pdf hash="48aec898"/>
+      <bibkey>shani-2026-found</bibkey>
+    </paper>
+    <paper id="2">
+      <!-- https://aclanthology.org/2026.aapinlg-1.2/ -->
+      <title>A Scrambled Positional Encoding Is Worse Than None</title>
+      <author id="srinivas-harish" orcid="0009-0003-5589-5403"><first>Srinivas</first><last>Harish</last><affiliation>New York University</affiliation></author>
+      <pages>8-14</pages>
+      <abstract>Rotary positional encoding (RoPE) supplies attention with relative-position information. We ask how language modelling changes when its position indices are distorted while the model architecture and training token stream remain fixed. We compare standard RoPE, a monotone map with irregularly spaced indices, permutations of contiguous blocks, a full fixed permutation, and no positional encoding on WikiText-103. After 10M training tokens, the fixed permutation leaves a 124M-parameter decoder-only model 11.36 perplexity points worse than no encoding, with a 95% paired t interval of [7.20, 15.52] over five initialization seeds. This permutation preserves the set of rotation angles and is identical during training and evaluation. By comparison, the monotone map has a mean absolute offset error of 1.25 index units over token pairs separated by at most eight positions and recovers 93.4% of the standard encoding’s perplexity improvement over no encoding. Shuffling blocks of eight positions recovers 50.5%, and the permuted-versus-no-encoding comparison has the same sign at 29.9M parameters. In a separate five-seed series with a common 20M-token schedule, the final permutation-minus-no-encoding difference is 4.77 points, with a 95% paired t interval of [2.54, 7.00]. These results identify a cost of a particular fixed scrambling under low-budget training, despite its invertible position assignment. Moderate monotone distortion is tolerated in this setting; invertibility alone does not ensure an effective positional representation at the tested budget.</abstract>
+      <pdf hash="df6cc12d"/>
+      <bibkey>harish-2026-scrambled</bibkey>
+    </paper>
+    <paper id="3">
+      <!-- https://aclanthology.org/2026.aapinlg-1.3/ -->
+      <title>Reconstructing Locality-Disrupted Text: Effects of Architecture and Scale</title>
+      <author openreview="~Evelien_van_Driel1"><first>Evelien</first><last>van Driel</last><affiliation>Utrecht University</affiliation></author>
+      <author id="amirhossein-mohammadi" orcid="0000-0002-2581-0144"><first>Amirhossein</first><last>Mohammadi</last><affiliation>Utrecht University</affiliation></author>
+      <author id="robert-bagheri" orcid="0000-0001-6366-2173"><first>Robert A.</first><last>Bagheri</last><affiliation>Utrecht University</affiliation></author>
+      <pages>15-32</pages>
+      <abstract>Studies of impossible languages evaluate whether LLMs share human linguistic biases by testing their ability to learn or reconstruct systematically perturbed text. However, existing literature relies almost exclusively on the decoder-only architecture at a fixed scale. We ask whether reconstruction generalizes across architecture families and improves with model size, pretraining GPT-2 Medium and three T5-base variants (varying pretraining objective and decoder supervision) from scratch on four perturbations and fine-tuning each for reconstruction. GPT-2 Medium reconstructs all four (exact match 0.13–0.82); all three T5 variants collapse to ≈0.00. Six diagnostics trace this to attention entropy collapse in the T5 encoder within 600 pretraining steps, a 96% reduction robust to pretraining objective, optimizer, and fine-tuning data: a trainability limit under low-resource from-scratch pretraining, not a capacity limit, leaving the bidirectional advantage untested. Within the decoder-only family, scaling helps unevenly (+0.25 exact match where local word order survives, +0.02 where it does not), and recoverable sentence length scales the same way. Both benefits are gated by how much local word order survives the perturbation, refining the account on which reconstruction difficulty tracks information locality. Architecture and scale are therefore experimental variables in this paradigm, not neutral defaults.</abstract>
+      <pdf hash="c245ad69"/>
+      <bibkey>van-driel-etal-2026-reconstructing</bibkey>
+    </paper>
+    <paper id="4">
+      <!-- https://aclanthology.org/2026.aapinlg-1.4/ -->
+      <title>Scan Order Is a Reasoning Prior: Geometry-Aware Multi-Directional <fixed-case>M</fixed-case>amba-2 for Tiny Recursive Reasoning</title>
+      <author openreview="~Zhenxuan_Yu2"><first>Zhenxuan</first><last>Yu</last><affiliation>Rikkyo University</affiliation></author>
+      <pages>33-41</pages>
+      <abstract>Constraint-satisfaction tasks such as Sudoku require predictions that are globally consistent: a single incorrect cell invalidates a solution. Recursive reasoning models address this requirement through repeated latent-state updates, while state-space operators offer sequence mixing with linear complexity in sequence length. Their traversal order, however, determines how information propagates across a structured input. We study this choice within the Tiny Recursive Model on Sudoku-Extreme. With a common recursive scaffold and optimizer settings, two-, four-, and six-direction Mamba-2 operators use the same parameterized mixer architecture with different scan orderings, each with 5.81M parameters. In a single-seed comparison, exact-match accuracy rises from 31.42% for bidirectional row scans to 64.49% for row and column scans, but falls to 42.96% when box-major scans are added. An equal-parameter unidirectional configuration reaches 0.00%. Combining shared directional weights, a second mixer, and learned positions reaches 80.83% at 5.86M parameters without attention or a token-mixing MLP, compared with 81.80% for our Mamba-2/MLP-t baseline at 5.96M. These results identify scan geometry as an effective inductive bias in this Sudoku setting; robustness across seeds and transfer to other tasks remain untested.</abstract>
+      <pdf hash="f6dfa919"/>
+      <bibkey>yu-2026-scan</bibkey>
+    </paper>
+    <paper id="5">
+      <!-- https://aclanthology.org/2026.aapinlg-1.5/ -->
+      <title>Does <fixed-case>SAM</fixed-case> Pay Off? A Cost-Adjusted Analysis of Sharpness-Aware Pretraining</title>
+      <author openreview="~Ivan_Maksimov1"><first>Ivan</first><last>Maksimov</last><affiliation>MIRAI; SaluteDevices</affiliation></author>
+      <author openreview="~Joqsan_Azocar1"><first>Joqsan</first><last>Azocar</last><affiliation>MIRAI</affiliation></author>
+      <author id="vasily-konovalov" orcid="0000-0002-4745-4718"><first>Vasily</first><last>Konovalov</last><affiliation>AXXX; MIRAI</affiliation></author>
+      <pages>42-47</pages>
+      <abstract>The high computational cost of pretraining generative language models has motivated interest in optimizers that improve generalization without scaling model size. Sharpness-Aware Minimization (SAM) encourages convergence to flatter minima, a property theoretically linked to better generalization and potentially beneficial for the diverse outputs required in natural language generation. Yet, whether SAM’s double compute per step is justified for pretraining generative models remains insufficiently studied. We evaluate SAM during the pretraining of a 100M-parameter LLaMa-2-like model on 150B tokens from SlimPajama against AdamW trained on 300B tokens, approximately compute-matched by design. In this setting, SAM exhibits worse training dynamics, yields approximately 1.8% higher training loss at ρ = 0.15, and fails to improve downstream reasoning and question-answering performance. While smaller ρ values (0.15) reduce loss spikes, they do not recover SAM’s efficiency trade-off. These findings offer a clear cautionary result for the NLG community: theoretically motivated optimizers do not automatically transfer to autoregressive pretraining.</abstract>
+      <pdf hash="0b9b8184"/>
+      <bibkey>maksimov-etal-2026-sam</bibkey>
+    </paper>
+    <paper id="6">
+      <!-- https://aclanthology.org/2026.aapinlg-1.6/ -->
+      <title>Small Encoder-Decoders as Tool-Calling Backbones: A Capability Decomposition at 270<fixed-case>M</fixed-case>–1<fixed-case>B</fixed-case></title>
+      <author id="sergey-pletenev" orcid="0000-0003-2325-4268"><first>Sergey</first><last>Pletenev</last><affiliation>AIRI</affiliation></author>
+      <pages>48-54</pages>
+      <abstract>We present the first capability decomposition of tool calling for sub-1B encoder-decoder language models. We separate format discipline, tool selection, argument fidelity, and multi-turn state tracking across three tiers of difficulty. Recent encoder-decoder research has reported strong general-benchmark results, but it has never tested whether these models can act, and small-model tool-calling research has focused exclusively on decoder-only architectures. To address this gap, we fine-tune T5Gemma 2 (270M/1B) to emit JSON tool calls from a bidirectionally encoded context, “context in the encoder, action out of the decoder”, and train decoder-only twins (Gemma 3, FunctionGemma) on identical data and recipes as controls. At 270M, the encoder-decoder model doubles exact tool selection compared to its decoder-only twin (0.69 vs. 0.34) and more than triples exact calls (0.39 vs. 0.12). It also outperforms the twin on multi-hop question answering, and the gap shrinks but persists at 1B. The negative result is equally clear: every fine-tuned model completes at most 14.5% of the held-out multi-turn dialogues, and failure analysis attributes this drop not to formatting but to wrong tool selection and to under-calling inherited from the training distribution. Code, data and adapters are available at https://github.com/A1exRey/T5GemmaTools</abstract>
+      <pdf hash="46c9e545"/>
+      <bibkey>pletenev-2026-small</bibkey>
+    </paper>
+    <paper id="7">
+      <!-- https://aclanthology.org/2026.aapinlg-1.7/ -->
+      <title>Autoregressive vs. Diffusion Language Models for Clinical Text Summarisation</title>
+      <author openreview="~Carlos_Alejandro_Conde_Giron1"><first>Carlos A.</first><last>Conde Giron</last><affiliation>Utrecht University</affiliation></author>
+      <author openreview="~Zexuan_Li8"><first>Zexuan</first><last>Li</last><affiliation>Utrecht University</affiliation></author>
+      <author id="robert-bagheri" orcid="0000-0001-6366-2173"><first>Robert A.</first><last>Bagheri</last><affiliation>Utrecht University</affiliation></author>
+      <author id="ruurd-jan-anthonius-kuiper" orcid="0000-0002-6511-3896"><first>Ruurd J. A.</first><last>Kuiper</last><affiliation>University Medical Center Utrecht</affiliation></author>
+      <pages>55-69</pages>
+      <abstract>Autoregressive (AR) language models dominate clinical text summarisation, yet their sequential generation mechanism remains vulnerable to compounding errors. Diffusion language models theoretically mitigate this via iterative, sequence-level denoising, but work in the medical domain has so far centred on image-grounded tasks, leaving their efficacy on clinical text under-explored. This paper presents an empirical comparison of an AR model (Llama 3.1 8B) and a masked diffusion model (LLaDA 8B) on the MultiClinSum dataset. To constrain generation, we introduce Entity-Pinned Decoding (EPD), extracting and pinning critical clinical terms during denoising to reduce factual drift. We evaluate both paradigms using a three-tier framework comprising source-grounded factuality, reference-based similarity, and clinical acceptability rated by two LLM judges. Task-specific fine-tuning has a substantially larger effect on source-grounded faithfulness than the choice of paradigm. After fine-tuning, LLaDA and Llama achieve comparable factuality, with neither paradigm dominating across all source-grounded metrics. EPD improves source grounding but does not significantly increase entity retention, and it costs abstractive synthesis and inference speed. On this task, fine-tuned diffusion models are competitive with autoregressive models.</abstract>
+      <pdf hash="e33c60e8"/>
+      <bibkey>conde-giron-etal-2026-autoregressive</bibkey>
+    </paper>
+  </volume>
+</collection>
