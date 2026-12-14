@@ -272,5 +272,9 @@ venue file from a failed run), is reproducible — but keep the pre-flight fixes
 ## 6. Wrap-up
 
 - Cross-check against `.github/ingestion-review-checklist.md`.
+- When opening the ingestion PR, include `Closes #<issue-number>` in the PR
+  description for the citing ingestion issue. This makes GitHub close the issue
+  when the PR merges; a plain issue reference such as `Refs #<issue-number>`
+  does not. Do not close the issue manually before the merge.
 - Report per-volume status (DONE / FAIL+reason) and every venue/volume/name
   decision you made, so a human can review.
