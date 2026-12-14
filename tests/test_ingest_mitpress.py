@@ -9,6 +9,15 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock, Mock
 
+from pypdf.generic import (
+    ArrayObject,
+    DecodedStreamObject,
+    DictionaryObject,
+    NameObject,
+    RectangleObject,
+    TextStringObject,
+)
+
 SCRIPT = Path(__file__).resolve().parents[1] / "bin" / "ingest_mitpress.py"
 sys.path.insert(0, str(SCRIPT.parent))
 SPEC = importlib.util.spec_from_file_location("ingest_mitpress", SCRIPT)
@@ -172,6 +181,50 @@ def test_remove_margin_watermark_streams_removes_encoded_artifact(tmp_path, monk
     assert page[INGEST_MITPRESS.NameObject("/Contents")] is article_stream
     writer.add_page.assert_called_once_with(page)
     writer.write.assert_called_once()
+
+
+def test_remove_margin_watermark_streams_handles_indirect_media_box(tmp_path):
+    source = tmp_path / "source.pdf"
+    destination = tmp_path / "clean.pdf"
+    writer = INGEST_MITPRESS.PdfWriter()
+    first_page = writer.add_blank_page(width=100, height=100)
+    second_page = writer.add_blank_page(width=100, height=100)
+    writer.add_named_destination("target", 1)
+
+    link = DictionaryObject(
+        {
+            NameObject("/Type"): NameObject("/Annot"),
+            NameObject("/Subtype"): NameObject("/Link"),
+            NameObject("/Rect"): RectangleObject([0, 0, 10, 10]),
+            NameObject("/A"): DictionaryObject(
+                {
+                    NameObject("/S"): NameObject("/GoTo"),
+                    NameObject("/D"): TextStringObject("target"),
+                }
+            ),
+        }
+    )
+    first_page[NameObject("/Annots")] = ArrayObject([writer._add_object(link)])
+
+    watermark = DecodedStreamObject()
+    watermark.set_data(
+        b"/Artifact << /Type /Watermark /Subtype /Watermark >> BDC\n"
+        b"BT (Downloaded from https://direct.mit.edu/doi/pdf/) Tj ET\nEMC"
+    )
+    first_page[NameObject("/Contents")] = writer._add_object(watermark)
+    second_page[NameObject("/MediaBox")] = writer._add_object(second_page.mediabox)
+    with source.open("wb") as stream:
+        writer.write(stream)
+
+    assert isinstance(
+        INGEST_MITPRESS.PdfReader(str(source)).pages[1].get("/MediaBox"),
+        INGEST_MITPRESS.IndirectObject,
+    )
+
+    assert INGEST_MITPRESS.remove_margin_watermark_streams(source, destination) == 1
+    cleaned = INGEST_MITPRESS.PdfReader(str(destination))
+    assert len(cleaned.pages) == 2
+    assert cleaned.pages[0].get("/Annots")
 
 
 def test_find_mitpress_watermark_pages_handles_zero_width_spaces(monkeypatch):
@@ -646,6 +699,33 @@ def test_discover_papers_does_not_attach_correction_without_erratum_title(monkey
 
     assert papers[0]["title"] == "Correction notice"
     assert "erratum_targets" not in papers[0]
+
+
+def test_discover_papers_attaches_correction_title_when_enabled(monkeypatch):
+    correction = {
+        "DOI": "10.1162/tacl.x.823",
+        "title": ["Correction to: Example paper"],
+        "volume": "14",
+        "update-to": [
+            {"DOI": "10.1162/tacl.a.744", "type": "correction", "label": "Correction"}
+        ],
+    }
+    monkeypatch.setattr(
+        INGEST_MITPRESS,
+        "discover_crossref_items",
+        Mock(return_value=[correction]),
+    )
+
+    papers = INGEST_MITPRESS.discover_papers(
+        SimpleNamespace(venue="tacl", year=2026, volume=None, attach_corrections=True)
+    )
+
+    assert papers == [
+        {
+            "doi": "10.1162/tacl.x.823",
+            "erratum_targets": ["10.1162/tacl.a.744"],
+        }
+    ]
 
 
 @pytest.mark.parametrize("has_existing_erratum", [False, True])
