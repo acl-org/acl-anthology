@@ -2564,7 +2564,7 @@
       <title>Optimizing Length Compression in Large Reasoning Models</title>
       <author openreview="~Zhengxiang_Cheng1"><first>Zhengxiang</first><last>Cheng</last></author>
       <author id="dongping-chen" orcid="0009-0009-9848-2557" openreview="~Dongping_Chen1"><first>Dongping</first><last>Chen</last></author>
-      <author openreview="~Mingyang_Fu1"><first>Mingyang</first><last>Fu</last></author>
+      <author id="mingyang-fu" orcid="0009-0001-4434-5882" openreview="~Mingyang_Fu1"><first>Mingyang</first><last>Fu</last></author>
       <author id="tianyi-zhou" orcid="0000-0001-5348-0632" openreview="~Tianyi_Zhou2"><first>Tianyi</first><last>Zhou</last></author>
       <pages>3232-3250</pages>
       <abstract>Large Reasoning Models (LRMs) have achieved remarkable success, yet they often suffer from producing unnecessary and verbose reasoning chains. We identify a core aspect of this issue as ”invalid thinking”— models tend to repeatedly double-check their work after having derived the correct answer. To address this specific inefficiency, we move beyond the general principles of Efficacy and Efficiency to propose two new, fine-grained principles: Brevity, which advocates for eliminating redundancy, and Sufficiency, which ensures critical reasoning steps are preserved. Guided by these principles, we introduce LC-R1, a post-training method based on Group Relative Policy Optimization (GRPO). LC-R1 employs a novel combination of a Length Reward for overall conciseness and a Compress Reward that is specifically designed to remove the invalid portion of the thinking process. Extensive experiments on multiple reasoning benchmarks demonstrate that LC-R1 achieves a significant reduction in sequence length (5̃0%) with only a marginal (2̃%) drop in accuracy, achieving a favorable trade-off point on the Pareto frontier that prioritizes high compression. Our analysis further validates the robustness of LC-R1 and provides valuable insights for developing more powerful yet computationally efficient LRMs.</abstract>
@@ -25571,7 +25571,7 @@
       <author id="jianjun-li" orcid="0000-0002-5265-7624" openreview="~Jianjun_Li1"><first>Jianjun</first><last>Li</last><affiliation>Huazhong University of Science and Technology</affiliation></author>
       <author id="wenqi-yang" orcid="0000-0002-0302-3967" openreview="~Wenqi_Yang2"><first>Wenqi</first><last>Yang</last><affiliation>Huazhong University of Science and Technology</affiliation></author>
       <author id="zhibo-zhang-8226" orcid="0009-0003-4270-8226" openreview="~Zhibo_Zhang10"><first>Zhibo</first><last>Zhang</last></author>
-      <author openreview="~Yushen_Fang1"><first>Yushen</first><last>Fang</last></author>
+      <author id="yushen-fang" orcid="0009-0003-8773-0558" openreview="~Yushen_Fang1"><first>Yushen</first><last>Fang</last></author>
       <pages>31073-31086</pages>
       <abstract>Large Language Models (LLMs) have shown strong potential for text-attributed graph (TAG) learning, yet effectively integrating LLM semantics with graph structural information remains challenging. Embeddings obtained from frozen LLMs lack topology awareness, while fine-tuning LLMs is often computationally expensive. Moreover, LLM embeddings are high-dimensional, and naively reducing dimensionality tends to destroy semantics. To address these issues, we propose GASE, a framework for learning Graph-Aware Semantic Embeddings using frozen LLMs. GASE consists of two key stages: First, we introduce a Training-Free Structure-Aware Semantic Extraction (TSSE) module. Through inter-layer semantic feedback and progressive masked attention, it efficiently compresses and propagates semantic context from neighboring nodes without updating LLM parameters. Second, we propose a Subspace Decomposition and Structural Injection (SDSI) strategy. Embeddings obtained from TSSE are decomposed into a semantic-rich subspace and a structural injection subspace, and structural signals are injected into the latter, which preserves original semantics while integrating graph information. Experiments demonstrate that GASE outperforms state-of-the-art baselines on node classification and achieves a 5× speedup over fine-tuning-based methods.</abstract>
       <pdf hash="e1943c01"/>
@@ -31211,7 +31211,7 @@
       <author id="jianjun-li" orcid="0000-0002-5265-7624" openreview="~Jianjun_Li1"><first>Jianjun</first><last>Li</last><affiliation>Huazhong University of Science and Technology</affiliation></author>
       <author id="zhibo-zhang-8226" orcid="0009-0003-4270-8226" openreview="~Zhibo_Zhang10"><first>Zhibo</first><last>Zhang</last></author>
       <author id="mingqian-ding" orcid="0009-0009-4786-3384" openreview="~Mingqian_Ding1"><first>Mingqian</first><last>Ding</last></author>
-      <author openreview="~Yushen_Fang1"><first>Yushen</first><last>Fang</last></author>
+      <author id="yushen-fang" orcid="0009-0003-8773-0558" openreview="~Yushen_Fang1"><first>Yushen</first><last>Fang</last></author>
       <pages>37680-37695</pages>
       <abstract>Multi-step reasoning remains challenging for language models with limited capacity. While recent reasoning distillation approaches transfer chain-of-thought supervision from large teacher models, they typically apply uniform supervision across all Transformer components, overlooking the fact that different modules contribute unequally to reasoning. We propose Module-Aware Reasoning Distillation, a parameter-efficient framework that explicitly targets key Transformer components for effective reasoning transfer. Through systematic analysis, we identify the feed-forward network projections and the output projection of self-attention as primary bottlenecks for reasoning. Based on these findings, we introduce lightweight adapter modules at these components while freezing the backbone parameters, enabling focused and efficient distillation. Our approach adopts an offline distillation setting, where a strong teacher model provides reasoning trajectories in advance, and incorporates an adaptive supervision strategy that adjusts the strength of reasoning-related losses according to problem difficulty. Experiments on mathematical reasoning benchmarks demonstrate consistent improvements over strong baselines, and ablation studies confirm the importance of both module-aware placement and adaptive supervision.</abstract>
       <pdf hash="f905980d"/>
@@ -34980,11 +34980,11 @@
       <title>The <fixed-case>A</fixed-case>frican Languages Lab: A Collaborative Approach to Advancing Low-Resource <fixed-case>A</fixed-case>frican <fixed-case>NLP</fixed-case></title>
       <author id="sheriff-issaka" orcid="0009-0006-3493-7741" openreview="~Sheriff_Issaka1"><first>Sheriff</first><last>Issaka</last></author>
       <author id="keyi-wang-1923" orcid="0009-0000-9546-1923" openreview="~Keyi_Wang5"><first>Keyi</first><last>Wang</last></author>
-      <author openreview="~Yinka_Ajibola1"><first>Yinka</first><last>Ajibola</last></author>
+      <author id="yinka-ajibola" orcid="0000-0002-9017-5773" openreview="~Yinka_Ajibola1"><first>Yinka</first><last>Ajibola</last></author>
       <author openreview="~Oluwatumininu_Samuel-Ipaye1"><first>Oluwatumininu</first><last>Samuel-Ipaye</last></author>
       <author id="zhaoyi-zhang" orcid="0009-0000-4453-9137" openreview="~Zhaoyi_Zhang3"><first>Zhaoyi</first><last>Zhang</last><affiliation>University of Wisconsin - Madison</affiliation></author>
       <author openreview="~Nicte_Aguillon_Jimenez1"><first>Nicte Aguillon</first><last>Jimenez</last><affiliation>University of Wisconsin - Madison</affiliation></author>
-      <author openreview="~Evans_Kofi_Agyei1"><first>Evans Kofi</first><last>Agyei</last></author>
+      <author id="evans-kofi-agyei" orcid="0009-0000-9555-7909" openreview="~Evans_Kofi_Agyei1"><first>Evans Kofi</first><last>Agyei</last></author>
       <author openreview="~Abraham_Lin1"><first>Abraham</first><last>Lin</last></author>
       <author openreview="~Rohan_Ramachandran1"><first>Rohan</first><last>Ramachandran</last></author>
       <author openreview="~Sadick_Abdul_Mumin1"><first>Sadick Abdul</first><last>Mumin</last></author>
