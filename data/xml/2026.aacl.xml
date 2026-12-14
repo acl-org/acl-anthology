@@ -4888,6 +4888,436 @@
       <doi>10.18653/2026.aacl-demo.11</doi>
     </paper>
   </volume>
+  <volume id="srw" type="proceedings" ingest-date="2026-12-14">
+    <!-- https://aclanthology.org/2026.aacl-srw/ -->
+    <meta>
+      <booktitle>Proceedings of the 15th International Joint Conference on Natural Language Processing and the 5th Conference of the <fixed-case>A</fixed-case>sia-Pacific Chapter of the <fixed-case>A</fixed-case>ssociation for <fixed-case>C</fixed-case>omputational <fixed-case>L</fixed-case>inguistics (Volume 4: Student Research Workshop)</booktitle>
+      <editor><first>Shibo</first><last>Hong</last></editor>
+      <editor><first>Yuhang</first><last>Zhou</last></editor>
+      <editor><first>Wenhe</first><last>Sun</last></editor>
+      <publisher>Association for Computational Linguistics</publisher>
+      <address>Hengqin, Zhuhai, China</address>
+      <isbn>979-8-89176-442-2</isbn>
+      <month>November</month>
+      <year>2026</year>
+      <venue>aacl</venue>
+      <venue>ijcnlp</venue>
+    </meta>
+    <frontmatter>
+      <!-- https://aclanthology.org/2026.aacl-srw.0/ -->
+      <pdf hash="f5a3bff4"/>
+      <bibkey>aacl-2026-srw</bibkey>
+    </frontmatter>
+    <paper id="1">
+      <!-- https://aclanthology.org/2026.aacl-srw.1/ -->
+      <title>How Hard Is It to Identify <fixed-case>AI</fixed-case>-Generated Meme Ideas?</title>
+      <author id="xinyi-fang" orcid="0009-0003-9702-0664"><first>Xinyi</first><last>Fang</last><affiliation>Saint Louis University</affiliation></author>
+      <author id="jin-zhao-6603" orcid="0009-0009-5337-6603"><first>Jin</first><last>Zhao</last><affiliation>Saint Louis University</affiliation></author>
+      <pages>1-10</pages>
+      <abstract>We define a task for AI meme idea generation, separate from template selection and image synthesis. We use three open-weight large language models (LLMs) to generate ideas in the style of Reddit memes and classify them as AI- or human-generated. Without fine-tuning, LLMs are poor or only fair discriminators, but supervised classifiers reach 93 accuracy and F1. AI-generated ideas focused on workplace and technology tropes, making detection easy (for now). Our code is available at https://github.com/shineef/Meme-Identification.</abstract>
+      <pdf hash="ad10cddc"/>
+      <bibkey>fang-zhao-2026-hard</bibkey>
+    </paper>
+    <paper id="2">
+      <!-- https://aclanthology.org/2026.aacl-srw.2/ -->
+      <title>Analyzing Warrant Evaluation and Review-Elongation Sensitivity in Argument-Based Substantiation Metrics for Scientific Peer Review</title>
+      <author><first>Kiyotada</first><last>Mori</last><affiliation>Osaka University</affiliation></author>
+      <author id="shohei-tanaka" orcid="0000-0002-4244-1344"><first>Shohei</first><last>Tanaka</last><affiliation>Stockmark</affiliation></author>
+      <author id="tosho-hirasawa" orcid="0000-0003-4657-8214"><first>Tosho</first><last>Hirasawa</last><affiliation>LayerX</affiliation></author>
+      <author id="tadashi-kozuno" orcid="0000-0002-8820-1362"><first>Tadashi</first><last>Kozuno</last><affiliation>Sun Intelligence</affiliation></author>
+      <author id="koichiro-yoshino" orcid="0000-0001-6579-361X"><first>Koichiro</first><last>Yoshino</last><affiliation>Osaka University and RIKEN</affiliation></author>
+      <author id="yoshitaka-ushiku" orcid="0000-0002-9014-1389"><first>Yoshitaka</first><last>Ushiku</last><affiliation>OMRON SINIC X, NexaScience and RIKEN</affiliation></author>
+      <pages>11-25</pages>
+      <abstract>The scientific peer-review process faces increasing human costs as submission volumes continue to grow. Prior work has proposed interpretable argument-based metrics for evaluating review substantiation. In particular, SubstanScore multiplies supported_claims, the proportion of claims accompanied by evidence, by review length. However, it remains unclear whether its predictive performance reflects substantive review quality, claim-evidence structure, or review length. We investigate this question from two perspectives. First, we introduce WarrantScore, a minimal extension of SubstanScore that evaluates the implicit reasoning connecting claims and evidence. On two human-annotated datasets, WarrantScore showed slightly higher correlations with human judgments, but the differences were not statistically significant, providing no clear evidence that warrant evaluation adds predictive value under the current formulation. Second, we isolate supported_claims and examine whether it distinguishes sufficient from deficient reviews while remaining stable when redundant text is added. The proportion of claims accompanied by evidence was less affected by artificial review elongation than the full length-weighted score and surface linguistic features, while retaining some ability to distinguish sufficient from deficient reviews. Overall, these findings suggest that argument-structure features may capture substantive aspects of review quality while remaining less sensitive to review length, thereby providing a more length-robust basis for review evaluation.</abstract>
+      <pdf hash="b888e522"/>
+      <bibkey>mori-etal-2026-analyzing</bibkey>
+    </paper>
+    <paper id="3">
+      <!-- https://aclanthology.org/2026.aacl-srw.3/ -->
+      <title>Interpretability Evaluation for <fixed-case>J</fixed-case>apanese Social Media Sentiment Polarity Classification Models</title>
+      <author id="yingchao-wei" orcid="0009-0008-6775-3214"><first>Yingchao</first><last>Wei</last><affiliation>University of Colorado at Boulder</affiliation></author>
+      <author id="nadire-aximu" orcid="0009-0007-2234-5586"><first>Nadire</first><last>Aximu</last><affiliation>Chiba University</affiliation></author>
+      <pages>26-40</pages>
+      <abstract>Interpretability is important for sentiment polarity classification of social media posts. Predictions can hinge on a small set of cues, and explanations should remain stable under minor edits. In Japanese, inflection changes word forms, and word boundaries can be unclear. These factors complicate word-level alignment and evaluation. In this paper, we study interpretability evaluation for Japanese sentiment polarity classification on WRIME. At the word level, we compare attention-based attribution, Integrated Gradients, and LIME. We evaluate plausibility with Token-F1, ranking consistency with exact-match and lemma-based variants of mean average precision (MAP), and faithfulness with Sufficiency and Comprehensiveness. We train an aspect–opinion span extractor and use the predicted span sets to reweight token importance scores. Lexicon fusion and set-based weighting improve Token-F1 over Raw across the nine model–explainer combinations, with neighborhood weighting achieving the highest Token-F1 among the main settings. Set-based weighting has lower Exact MAP than lexicon fusion for every model–explainer pair, and faithfulness does not improve uniformly. Uniform-set is competitive, while the Oracle upper bound identifies span extraction quality as a limiting factor. Lemma MAP consistently exceeds Exact MAP, indicating that inflectional variation can lower scores under exact string matching. The implementation code is available at https://github.com/UweWei/Interpretability-Japanese-Sentiment.</abstract>
+      <pdf hash="10afb324"/>
+      <bibkey>wei-aximu-2026-interpretability</bibkey>
+    </paper>
+    <paper id="4">
+      <!-- https://aclanthology.org/2026.aacl-srw.4/ -->
+      <title><fixed-case>J</fixed-case>apanese Discourse Structure Analysis Based on Segmented <fixed-case>D</fixed-case>iscourse <fixed-case>R</fixed-case>epresentation <fixed-case>T</fixed-case>heory Using <fixed-case>LLM</fixed-case>s</title>
+      <author><first>Satomu</first><last>Tomisaki</last><affiliation>The University of Tokyo, Tokyo Institute of Technology</affiliation></author>
+      <author id="yosuke-mikami" orcid="0009-0001-6913-7799"><first>Yosuke</first><last>Mikami</last><affiliation>The University of Tokyo</affiliation></author>
+      <author id="amane-watahiki" orcid="0009-0002-6745-8879"><first>Amane</first><last>Watahiki</last><affiliation>The University of Tokyo</affiliation></author>
+      <author id="hitomi-yanaka" orcid="0000-0003-0354-6116"><first>Hitomi</first><last>Yanaka</last><affiliation>RIKEN, Tohoku University, Tokyo Institute of Technology and the University of Tokyo</affiliation></author>
+      <pages>41-57</pages>
+      <abstract>Discourse parsing based on Segmented Discourse Representation Theory (SDRT) is crucial for capturing the structural dynamics of dialogues. However, most prior research focuses on English, and its effectiveness for Japanese remains unclear owing to the lack of Japanese SDRT corpora. To address this issue, we construct Japanese SDRT corpora by translating existing English SDRT corpora using an LLM. Through a comparative evaluation of prompt-based and fine-tuned LLMs, we show that the models achieve comparable performance between English and Japanese, suggesting the cross-lingual applicability of SDRT-based discourse parsing. In order to investigate why the English and Japanese parsers achieve similar performance, we conduct ablation analyses on discourse markers and contextual inputs. Our results reveal that most of the Japanese discourse markers we examined have little impact, and the models’ predictions depend heavily on contextual discourse relations rather than on the content of the context clauses. This structural reliance might explain the comparable performance despite the substantial typological differences between English and Japanese.</abstract>
+      <pdf hash="a8165ea7"/>
+      <bibkey>tomisaki-etal-2026-japanese</bibkey>
+    </paper>
+    <paper id="5">
+      <!-- https://aclanthology.org/2026.aacl-srw.5/ -->
+      <title>Where Does Grammar Put the Signal? A Realization-Aware Test of Morphology–Order Cue Trade-offs across 20 Treebanks</title>
+      <author id="menglin-li" orcid="0009-0006-0478-6954"><first>Menglin</first><last>Li</last><affiliation>City University of Macau</affiliation></author>
+      <pages>58-64</pages>
+      <abstract>Languages can identify subjects and objects through both morphological realization and linear position, but standard corpus measures often conflate an abstract morphological analysis with a cue that is actually visible in the word string. We introduce a held-out, lexical-free diagnostic of morphology–order cue allocation. From 20 typologically diverse Universal Dependencies 2.18 treebanks, we extract transitive clauses with one overt nominal subject and object, fit separate role decoders on official training splits, and evaluate on development and test data. One decoder sees positional features; a conventional upper-bound decoder sees gold CASE; and a realization-aware decoder sees only lemma-to-form edit signatures and overt nominal markers, never content-word forms, lemmas, stems, or gold CASE. Eighteen treebanks from 14 families meet data thresholds (34,719 training and 9,134 evaluation clauses). Realized-morphology and positional information gains are strongly inversely associated (<tex-math>\rho = -.75</tex-math>, permutation <tex-math>p &lt; .001</tex-math>), with the result surviving family aggregation and every leave-one-treebank-out analysis. Gold CASE gain also trades off with position, but correlates weakly with realized-morphology gain (<tex-math>\rho = .22</tex-math>, <tex-math>p = .385</tex-math>). The findings support cross-linguistic cue allocation while showing that abstract case tags are not interchangeable with surface evidence.</abstract>
+      <pdf hash="c0fcb669"/>
+      <bibkey>li-2026-grammar</bibkey>
+    </paper>
+    <paper id="6">
+      <!-- https://aclanthology.org/2026.aacl-srw.6/ -->
+      <title><fixed-case>SLANGCASTIC</fixed-case>: Evaluating Human-<fixed-case>LLM</fixed-case> Alignment on Sarcasm and Sentiment in Generation <fixed-case>Z</fixed-case> Slang</title>
+      <author><first>Zi-Xiang</first><last>Lin</last><affiliation>University of Pennsylvania</affiliation></author>
+      <author id="hung-yu-kao" orcid="0000-0002-8890-8544"><first>Hung-Yu</first><last>Kao</last><affiliation>Department of Computer Science, National Tsing Hua University, National Tsinghua University</affiliation></author>
+      <pages>65-77</pages>
+      <abstract>Large language models (LLMs) have become increasingly capable of processing informal language, yet their interpretation and alignment of sarcastic slang with humans remain underexplored. This study introduces SLANGCASTIC, a fine-grained English dataset comprising 200 tweets embedded with Generation Z sarcastic and non-sarcastic slang, annotated by eight human raters for sarcasm and sentiment. We evaluate six LLMs (GPT-4.1, GPT-5.1, GPT-OSS-20B, GPT-OSS-120B, Gemini-2.5-Flash, and Gemini-2.5-Pro) and compare their ratings with those of human annotators. Findings reveal that while newer models, such as GPT-5.1, show high overall agreement with humans, they all systematically over-annotate sarcasm and assign more negative sentiment. Qualitative analysis suggests this discrepancy arises because LLMs tend to over-reason and overanalyze semantic details. In contrast, human annotators rely on holistic, pragmatic reasoning to infer the speaker’s true intent. Therefore, the findings suggest that LLM-based moderation systems should account for cultural and contextual understanding when interpreting slang rather than relying solely on surface-level cues.</abstract>
+      <pdf hash="17c7c011"/>
+      <bibkey>lin-kao-2026-slangcastic</bibkey>
+    </paper>
+    <paper id="8">
+      <!-- https://aclanthology.org/2026.aacl-srw.8/ -->
+      <title>When Entity History Helps In-Context Learning: Balancing Identity and Similarity for Fine-Grained Sentiment</title>
+      <author><first>Kaying</first><last>Lu</last><affiliation>RSEFHK Maria College</affiliation></author>
+      <pages>78-87</pages>
+      <abstract>Fine-grained rating prediction requires more than recognizing whether a review is positive or negative: models must calibrate the ordinal severity of sentiment on a 1-5 scale. Standard in-context learning (ICL) demonstration selection typically retrieves examples by textual similarity or diversity, ignoring that reviews of the same real-world entity often share implicit rating norms. We study whether entity identity can serve as a lightweight calibration signal for frozen LLMs, and how this signal interacts with text-based retrieval. We introduce Entity-Proportional ICL (EP-ICL), a controlled two-stage selection protocol that allocates demonstration slots between same-entity and cross-entity pools using a ratio <tex-math>\alpha</tex-math>, then selects examples within each pool by BM25 similarity. Experiments on 50,000 balanced Yelp reviews with Llama-7B reveal a clear interaction: entity context improves monotonically under random sampling, but under BM25 retrieval it follows an inverted-U pattern, with <tex-math>\alpha{=}0.5</tex-math> achieving the best performance (56.4% Accuracy and 0.53 MAE). Further analysis shows that the gains concentrate on confusable middle ratings (2-3 stars), and that MAE improves more than Accuracy, indicating reduced severity of mistakes rather than only more exact matches. These findings suggest that entity history and textual similarity provide complementary but partially redundant signals for calibrating fine-grained ICL predictions without parameter updates.</abstract>
+      <pdf hash="ba4f51c0"/>
+      <bibkey>lu-2026-entity</bibkey>
+    </paper>
+    <paper id="9">
+      <!-- https://aclanthology.org/2026.aacl-srw.9/ -->
+      <title>Thesis Proposal :Multimodal Information Extraction from Financial Documents using Textual and Relational Representations</title>
+      <author><first>Vandana</first><last>Verma</last><affiliation>Indian Institute of Science Education and Research</affiliation></author>
+      <pages>88-96</pages>
+      <abstract>Financial documents like invoices, receipts, and multi-page filings are hard for AI systems to read correctly. They mix text, numbers, tables, and layouts, and the meaning of a value often depends on other parts of the document - for example, a number only makes sense once you know which row, column, and currency it belongs to. Current models such as LayoutLM and its successors read text, layout, and images together, but they treat a document as a flat sequence of tokens. This makes them good at labeling individual pieces of information but weak at connecting related pieces, especially when that information is spread across multiple pages. Graph-based methods try to fix this by explicitly linking related entities, but most of them only work within a single page and have rarely been tested on financial documents. Combining both ideas, this thesis aims to propose CPRG-Net (Cross-Page Relational Graph Network): a multimodal model that reads text, layout, and images, together with a graph-based component that explicitly links related information, including across page boundaries. The goal is to build a system that extracts information from financial documents more accurately than existing multimodal-only or graph-only methods, and to understand exactly when and why adding this relational structure actually helps.</abstract>
+      <pdf hash="4c24370f"/>
+      <bibkey>verma-2026-thesis</bibkey>
+    </paper>
+    <paper id="10">
+      <!-- https://aclanthology.org/2026.aacl-srw.10/ -->
+      <title>Hindsight-Guided Rationale Distillation for Rare Disease Diagnosis</title>
+      <author id="aarav-singh" orcid="0009-0007-1900-2347"><first>Aarav</first><last>Singh</last><affiliation>International Institute of Information Technology - Naya Raipur</affiliation></author>
+      <author id="animesh-pathak" orcid="0009-0004-8706-6033"><first>Animesh</first><last>Pathak</last><affiliation>International Institute of Information Technology - Naya Raipur</affiliation></author>
+      <author id="navyansh-singh" orcid="0009-0008-8568-8006"><first>Navyansh</first><last>Singh</last><affiliation>International Institute of Information Technology - Naya Raipur</affiliation></author>
+      <pages>97-111</pages>
+      <abstract>We study hindsight-guided distillation for rare disease diagnosis on ZebraMap: a 1.5B student is fine-tuned on chain-of-thought traces from a 8B teacher that observes the ground-truth diagnosis during generation. Absolute accuracy remains low for all models—the task is hard at this scale—but within this ceiling a filtered variant (StudentF) achieves a small, statistically significant accuracy advantage over the teacher (p&lt;0.001), concentrated in better-represented diseases. The unfiltered student does not significantly outperform the teacher (p=0.129), establishing that contamination filtering—not hindsight distillation alone—drives the gain. The gap traces to an artifact we term GT hallucination. Label-visible generation causes the teacher to embed "ground truth is X" phrases in its reasoning chain; SFT copies the pattern. At inference, the unfiltered student reproduces the phrase in 33.9% of cases, with severe accuracy degradation when the hallucinated label is wrong. A regex filter removing these slots reduces contamination to near-zero, producing the observed gain—though the effect remains small. We precisely quantify this gain–cost tradeoff, document frequency-dependent knowledge transfer absent from the RL-trained teacher, and characterize a calibration gap that SFT does not close—identifying both as directions for future work.</abstract>
+      <pdf hash="e32910f0"/>
+      <bibkey>singh-etal-2026-hindsight</bibkey>
+    </paper>
+    <paper id="11">
+      <!-- https://aclanthology.org/2026.aacl-srw.11/ -->
+      <title>Graph Visualizations in Prompts for Knowledge Graph Question Answering</title>
+      <author id="luiz-do-valle-miranda" orcid="0000-0003-1838-5693"><first>Luiz Do Valle</first><last>Miranda</last><affiliation>Jagiellonian University</affiliation></author>
+      <author><first>Andreas L</first><last>Opdahl</last></author>
+      <author><first>Grzegorz J.</first><last>Nalepa</last><affiliation>Jagiellonian University in Krakow</affiliation></author>
+      <pages>112-130</pages>
+      <abstract>We study when and how multimodal input improves knowledge graph question answering (KGQA) in large vision–language models. Using a controlled evaluation over 1,500 WebQSP and CWQ questions and six VLMs within a fixed KGQA pipeline, we compare text-only prompting against text-plus-graph visualization at the per-question level and analyze performance changes as a function of reasoning complexity, model size, and image layout. Adding a graph image yields an average gain of 1.85 F1 points, driven by strong precision improvements on low-complexity questions (+4.65 F1). Mixed-effects and regression analyses show that these multimodal gains do not depend strongly on model scale, but are highly sensitive to graph layout: image-only settings sharply degrade performance, hierarchical Graphviz layouts outperform less organized renderings, and decomposing large subgraphs into separated paths yields the largest improvements. Taken together, the results indicate that visual prompting primarily aids KGQA by enhancing prediction precision in low-complexity contexts, provided that visual design respects cognitive and perceptual constraints. To optimize both accuracy and inference efficiency, we argue for adaptive visual prompting policies that selectively append diagrams to small, visually sparse subgraphs with well-structured layouts, avoiding unnecessary visual clutter and token overhead on complex queries. We conclude by relating these findings to a visual notation design theory, outlining how principled diagram encoding can guide future multimodal VLM prompting.</abstract>
+      <pdf hash="a5ba803b"/>
+      <bibkey>miranda-etal-2026-graph</bibkey>
+    </paper>
+    <paper id="12">
+      <!-- https://aclanthology.org/2026.aacl-srw.12/ -->
+      <title>A Baseline and Error Analysis Study of <fixed-case>POS</fixed-case> Tagging for <fixed-case>K</fixed-case>orean-<fixed-case>E</fixed-case>nglish Code-Switching Text</title>
+      <author><first>Isaac</first><last>Kwun</last><affiliation>Collin County Community College District and Wakeland High School</affiliation></author>
+      <pages>131-141</pages>
+      <abstract>This paper looks at part-of-speech tagging for code-mixed Korean-English texts using the Panyo dataset. The methods used in this research are majority baselines, in-domain perceptrons trained on Panyo, and an out-of-domain UD-transfer tagger. The latter was trained on monolingual Universal Dependencies corpora. The in-domain perceptrons show near-ceiling agreement with the canonical silver annotations, with an accuracy of 99.97%. In contrast, the UD-transfer tagger achieves 58.00% accuracy against the same silver reference without mapping and 63.16% using the Panyo-Coarse mapping. Another resource used for this research is the adjudicated v1.2 human reference, which includes 180 sentences and 3,186 tokens. The canonical silver labels agree with this human reference on 64.06% of tokens. The Conservative-mapped UD-transfer tagger has the highest observed human-reference accuracy at 64.63%, compared with 64.09% for both in-domain perceptrons and 63.40% for the unmapped UD-transfer tagger. These differences are merely descriptive and do not establish statistical superiority. Ablation studies evaluated against the silver reference, carried out after the review, reveal that removing direct word-identity features has little effect, but removing character affixes as well causes a substantial decrease in accuracy. Near-perfect accuracy against the silver reference may reflect the models’ ability to reproduce the corpus annotation scheme rather than their accuracy against human annotations.</abstract>
+      <pdf hash="b26b42f8"/>
+      <bibkey>kwun-2026-baseline</bibkey>
+    </paper>
+    <paper id="14">
+      <!-- https://aclanthology.org/2026.aacl-srw.14/ -->
+      <title>Where Does Politeness Live in <fixed-case>H</fixed-case>indi? A Mechanistic Case Study of Honorific Encoding in Gemma Scope <fixed-case>SAE</fixed-case>s</title>
+      <author id="animesh-mishra" orcid="0009-0009-1770-6329"><first>Animesh</first><last>Mishra</last><affiliation>Indian Institute of Technology, Patna</affiliation></author>
+      <author id="krishang-sharma" orcid="0009-0003-3812-5837"><first>Krishang</first><last>Sharma</last><affiliation>Shiv Nadar University</affiliation></author>
+      <pages>142-150</pages>
+      <abstract>Hindi encodes honorific level through pronouns (aap/tum/tu) and verb agreement. We ask whether Gemma-2-2B represents this level before any such marker appears, and whether public Gemma Scope SAEs expose a feature that captures it. We build a 600-pair contrastive Hindi set with a context-only, pre-marker condition: the input describes the social setting but contains no second-person pronoun or agreement-bearing form. On this condition, a linear probe on a middle layer reaches AUROC 0.722, against 0.610 for word TF–IDF, 0.550 for character n-grams, and 0.535 at layer 0. The signal holds with addressee roles held out (0.692) and on naturalistic prefixes (0.655). Because the contexts state the speaker–addressee relation, and the probe is binary (aap versus tum/tu), this shows that register-relevant social context is linearly decodable, not that the model holds a dedicated honorific variable.<par/>The SAE analysis is negative. At layer 2, none of 50 candidates ranked by raw effect size passes our prespecified pronoun-specificity audit, and an exploratory five-prompt intervention on the top candidate shows no dose response or necessity. We therefore frame the work as a probing and negative-results study: it does not localise honorific information in the SAE dictionary or identify a causal handle. We release the dataset, rubric, and a single-GPU pipeline.</abstract>
+      <pdf hash="e19602e4"/>
+      <bibkey>mishra-sharma-2026-politeness</bibkey>
+    </paper>
+    <paper id="15">
+      <!-- https://aclanthology.org/2026.aacl-srw.15/ -->
+      <title>Towards Dense Retrieval over Open-domain Knowledge Graphs with Direct Value Extraction</title>
+      <author id="surawat-pralomram" orcid="0009-0000-4263-6988"><first>Surawat</first><last>Pralomram</last><affiliation>Mahidol University and H LAB Co., Ltd.</affiliation></author>
+      <author id="tanasanee-phienthrakul" orcid="0000-0002-5521-9160"><first>Tanasanee</first><last>Phienthrakul</last><affiliation>Mahidol University and Mahidol University International College</affiliation></author>
+      <pages>151-166</pages>
+      <abstract>Dense retrieval can retrieve relevant text efficiently, but attribute-specific value extraction is often left to a computationally expensive neural reader or generator invoked after retrieval. We study an alternative that replaces this post-retrieval answer-readout stage: embedding text-derived knowledge graphs as algebraic retrieval objects, where graph matching is expressed through sums of Kronecker products and answer values are read out directly from the learned representation. On WikiNLDB-derived graphs, our prototype with query/fact encoders, maximal coding rate reduction (MCR2) regularization, and projected retrieval/readout reaches 0.888 fact F1 and 0.614 answer F1 on the training split, compared with 0.803 and 0.549 without MCR2. Robustness probes show sensitivity to graph construction choices: predicate-centered to direct-edge rewrites reduce fact F1 from 0.818 to 0.346 and answer F1 from 0.839 to 0.299. We also identify a redundancy bias in additive dot-product graph scoring and show that weighted coding-rate scoring partially reduces it, improving the post-rewrite fact F1 from 0.346 to 0.463. In a 40-query post-preparation latency pilot, support retrieval and direct answer readout take 1.82 and 0.94 ms/query, respectively. These results support dense retrieval over knowledge graphs with direct value extraction while clarifying the representational and scoring challenges that remain.</abstract>
+      <pdf hash="208f2469"/>
+      <bibkey>pralomram-phienthrakul-2026-towards</bibkey>
+    </paper>
+    <paper id="17">
+      <!-- https://aclanthology.org/2026.aacl-srw.17/ -->
+      <title>Thesis Proposal: Self-Supervised Speech Models for Understanding and Identifying Developmental Language Disorder in Children</title>
+      <author><first>Qiwei</first><last>Pan</last><affiliation>Université de Montréal</affiliation></author>
+      <author id="selcuk-guven" orcid="0000-0002-2023-7852"><first>Selcuk</first><last>Guven</last><affiliation>Université de Montréal</affiliation></author>
+      <pages>167-179</pages>
+      <abstract>Developmental language disorder is a common childhood condition of unknown origin, identified by ruling other causes out rather than by a positive test. A growing body of machine-learning research addresses its automatic identification. Instead of training another classifier, we repurpose a self-supervised speech model as a measurement instrument, and ask through concept erasure whether it uses a developmental dimension or merely encodes it. Readings are anchored to validated markers, and acquisition is controlled at the source. Calibration on public child speech under a five-part validity protocol needs no labels and is already under way. We then read it on 243 recordings from 102 French-speaking children, where identification waits on the release of the cohort’s diagnostic labels. The first design reads what the clinical literature already knows. The second removes the validated marker from a raw-signal model and asks what still carries the decision. Finally, we test the markers outside the language and the cohort they were built on. Whichever design is used, we report accuracy beside the degradation after erasure, so a clinician sees not only how a reading performs but whether it rests on the intended dimension.</abstract>
+      <pdf hash="15172f87"/>
+      <bibkey>pan-guven-2026-thesis</bibkey>
+    </paper>
+    <paper id="18">
+      <!-- https://aclanthology.org/2026.aacl-srw.18/ -->
+      <title>Bias Transfer in Large Language Models through Supervised Fine-Tuning</title>
+      <author><first>Boxuan</first><last>Shan</last><affiliation>The Harker School</affiliation></author>
+      <pages>180-194</pages>
+      <abstract>We examine how a training corpus’s bias transfers to a model fine-tuned on it. We fine-tune Llama 3.2 3B Instruct on four corpora spanning a bias range: partisan NELA-GT news, its high-bias filtered subset in NELA-GT-HB, auto-generated NELA-PS content, and Wikipedia articles on US high schools. We evaluate the five models on 1,500 completions (300 each, across 15 prompts). Bias is scored per-completion by an LLM-as-Judge and via WEAT. Fine-tuning on NELA-GT raises mean bias above base, with largest shifts on climate and immigration. NELA-GT-HB raises this further. Fine-tuning on NELA-PS reduces output bias. However, Wikipedia fine-tuning produces the highest raw mean output bias and the largest WEAT effect sizes, despite the low bias score of the corpus. Wiki is the only condition that hallucinates at an abnormal rate. Correcting for the judge’s false-positive rate, 36.9% of Wiki’s completions include fabricated laws, policies, or officials. We primarily attribute this paradox to hallucination inflation, compounded by an overfit condition on a small corpus and amplification of pre-existing biases. These results indicate that corpus-level bias scores are not reliable predictors of fine-tuned model bias, and that LLM-as-Judge evaluations of bias risk conflating factual accuracy with actual bias in models that hallucinate more.</abstract>
+      <pdf hash="1f8d4fca"/>
+      <bibkey>shan-2026-bias</bibkey>
+    </paper>
+    <paper id="19">
+      <!-- https://aclanthology.org/2026.aacl-srw.19/ -->
+      <title>Beyond Multiple-Choice Accuracy: Evaluating <fixed-case>T</fixed-case>hai Cultural Reasoning with Explanation-Based <fixed-case>MCQ</fixed-case>s</title>
+      <author><first>Mengqi</first><last>Zhang</last><affiliation>King Mongkut's University of Technology Thonburi</affiliation></author>
+      <author><first>Sinsorn</first><last>Chaithavornkit</last><affiliation>King Mongkut's University of Technology Thonburi</affiliation></author>
+      <author><first>Wachiraya</first><last>Pichayacharunkul</last><affiliation>King Mongkut's University of Technology Thonburi, King Mongkut's University of Technology Thonburi</affiliation></author>
+      <author id="sansiri-tarnpradab" orcid="0000-0003-2145-9542"><first>Sansiri</first><last>Tarnpradab</last><affiliation>King Mongkut's University of Technology Thonburi</affiliation></author>
+      <author id="aye-hninn-khine" orcid="0000-0001-6078-3906"><first>Aye Hninn</first><last>Khine</last><affiliation>King Mongkut's University of Technology Thonburi</affiliation></author>
+      <pages>195-207</pages>
+      <abstract>Multiple-choice accuracy alone may provide an incomplete assessment of Large Language Models (LLMs) on Thai cultural knowledge because selecting the expected answer does not reveal the quality or consistency of the model’s justification. We introduce E-MCQ, a 200-item, expert-reviewed benchmark for Thai social norms and beliefs that requires both answer selection and natural-language explanation generation. We evaluate eight open-weight LLMs (≤9B parameters) across general-purpose, Southeast Asian multilingual, and Thai-specialized model groups. Southeast Asian multilingual models achieve the highest average Exact Match score, exceeding the general-purpose baselines by 10.1 percentage points, while Thai-specialized models obtain the highest average LLM-as-Judge score. However, performance varies substantially across individual systems: Sailor2-8B achieves the highest score on both answer selection and explanation evaluation, while several models combine competitive answer accuracy with incoherent, unsupported, or answer-inconsistent explanations. These results show that answer accuracy alone does not fully characterize model performance on Thai cultural knowledge.</abstract>
+      <pdf hash="d038d997"/>
+      <bibkey>zhang-etal-2026-beyond-multiple</bibkey>
+    </paper>
+    <paper id="20">
+      <!-- https://aclanthology.org/2026.aacl-srw.20/ -->
+      <title>A Computational Approach to Measuring Semantic Change in <fixed-case>S</fixed-case>anskrit Literature</title>
+      <author><first>Tanay</first><last>Agrawal</last><affiliation>The Harker School</affiliation></author>
+      <pages>208-216</pages>
+      <abstract>Diachronic word embeddings have become the modern standard for tracking semantic change, yet they have been largely validated on modern, high-resource, and well-segmented languages. This paper tests whether the paradigm transfers to Sanskrit, an ancient, low-resource language whose phonological fusion (sandhi), morphological inflection, compounding, and polysemy pose a unique challenge. I assemble a 2.7M-token corpus spanning four canonical periods, recover word boundaries with a neural byte-level sandhi splitter and lemmatizer, and train per-period embeddings across configurations. To evaluate the system, I curate a validation set from historical scholarship and test recovery directionally with anchor displacement. Of 21 testable shifts, 19 move in the philologically attested direction (sign test, p=0.00011). I further show which configuration the language forces and comment on opportunities for improvement.</abstract>
+      <pdf hash="5f753303"/>
+      <bibkey>agrawal-2026-computational</bibkey>
+    </paper>
+    <paper id="21">
+      <!-- https://aclanthology.org/2026.aacl-srw.21/ -->
+      <title>Beyond the Cause: Disentangling Object and Action Causes for Emotion Quadruplet Extraction in Product Reviews</title>
+      <author><first>Yee Chiun</first><last>Ong</last><affiliation>Universiti Sains Malaysia</affiliation></author>
+      <author id="jasy-suet-yan-liew" orcid="0000-0001-7362-7507"><first>Jasy Suet Yan</first><last>Liew</last><affiliation>Universiti Sains Malaysia</affiliation></author>
+      <pages>217-228</pages>
+      <abstract>Traditional sentiment analysis reduces consumer affect to singular polarity scores, obscuring the specific experiencer and causal mechanisms of an emotion. This paper introduces Emotion Quadruplet Extraction (EQE), a joint task extracting the Emotion, Emotion Cause Object, Emotion Cause Action, and Emotion Experiencer. Grounded in cognitive appraisal theory, EQE advances beyond monolithic cause-extraction paradigms by bifurcating the causal antecedent into a target object and its situational action. To support this, a span-level annotated product-review corpus, EmoReview, is introduced. We formulate the task as an instruction-guided generation utilizing a T5 encoder-decoder initialized with Aspect-Based Sentiment Analysis (ABSA) weights. Experiments reveal that zero-shot frontier models (e.g., GPT-4o-mini, Gemini 3.1 Flash-Lite) fail to generate valid structural spans. Conversely, emotion-anchored finetuning of the ABSA-primed model raises overall F1 from 0.007 to 0.248, outperforming zero-shot decoders. Our findings identify Cause Action extraction as the primary bottleneck, exposing a concrete challenge for future fine-grained emotion analysis and understanding.</abstract>
+      <pdf hash="f42471f0"/>
+      <bibkey>ong-liew-2026-beyond</bibkey>
+    </paper>
+    <paper id="22">
+      <!-- https://aclanthology.org/2026.aacl-srw.22/ -->
+      <title>Rethinking Sarcasm Detection: System 1 Prompting with Conservative Enhancement</title>
+      <author><first>Zi-Xiang</first><last>Lin</last><affiliation>University of Pennsylvania</affiliation></author>
+      <author id="hung-yu-kao" orcid="0000-0002-8890-8544"><first>Hung-Yu</first><last>Kao</last><affiliation>Department of Computer Science, National Tsing Hua University, National Tsinghua University</affiliation></author>
+      <pages>229-235</pages>
+      <abstract>Sarcasm detection is a core problem in natural language processing (NLP), requiring models to infer the intended meaning that cannot be captured by lexical mapping. This short paper investigates whether large language models (LLMs) perform sarcasm detection better in a fast, intuitive System 1 prompt or a slower, deliberative System 2 prompt. Using the iSarcasmEval dataset, we compare Zero-Shot (System 1) with Zero-Shot-Chain-of-Thought (Zero-Shot-CoT) (System 2) promptings across six LLMs. Additionally, we introduce Conservative Prompting, a threshold-based strategy that biases models toward non-sarcastic predictions unless strong evidence supports sarcasm. Experimental results show that Zero-Shot prompting outperforms Zero-Shot-CoT in accuracy and F1-score, supporting the claim that System 1 surpasses System 2 prompts in sarcasm detection. Furthermore, Conservative Prompting significantly improves performance by increasing precision and reducing false positives. Together, these findings contribute a novel perspective to the sarcasm detection task and promote safer human-computer interaction.</abstract>
+      <pdf hash="14e575a9"/>
+      <bibkey>lin-kao-2026-rethinking</bibkey>
+    </paper>
+    <paper id="23">
+      <!-- https://aclanthology.org/2026.aacl-srw.23/ -->
+      <title>Confidence-Based Candidate Filtering for Voting-Based Retrieval-Augmented Question Answering</title>
+      <author><first>Daiki</first><last>Hayata</last><affiliation>Hitotsubashi University</affiliation></author>
+      <author id="yuuki-tachioka" orcid="0009-0002-0587-2943"><first>Yuuki</first><last>Tachioka</last><affiliation>Denso IT Laboratory</affiliation></author>
+      <author id="mamoru-komachi" orcid="0000-0003-1166-1739"><first>Mamoru</first><last>Komachi</last><affiliation>Hitotsubashi University</affiliation></author>
+      <author id="atsushi-keyaki" orcid="0000-0001-6495-117X"><first>Atsushi</first><last>Keyaki</last><affiliation>Hitotsubashi University</affiliation></author>
+      <pages>236-249</pages>
+      <abstract>Voting-based retrieval-augmented generation (RAG) generates one answer candidate from each retrieved passage and selects a final answer by plurality voting. Because conventional voting-based RAG treats all answer candidates equally, the same incorrect answer generated from multiple passages can receive the most votes and be selected as the final answer. To reduce the influence of such repeated incorrect answers, we propose confidence-based answer candidate filtering for voting-based RAG (ConFiVote). ConFiVote is motivated by the hypothesis that signals obtained during answer generation can help distinguish incorrect candidates from correct ones. Therefore, ConFiVote uses an answer candidate classifier to assign each candidate a confidence score based on these signals. Candidates with scores below a threshold are removed before plurality voting, aiming to increase the relative share of votes supporting correct answers. Experiments on AI-O 2.0, a Japanese factoid question-answering dataset, show that ConFiVote improves final-answer accuracy over unfiltered voting for all three evaluated LLMs, with gains of 12.9, 5.3, and 4.2 percentage points for Qwen, Swallow, and llm-jp, respectively.</abstract>
+      <pdf hash="298b8db9"/>
+      <bibkey>hayata-etal-2026-confidence</bibkey>
+    </paper>
+    <paper id="24">
+      <!-- https://aclanthology.org/2026.aacl-srw.24/ -->
+      <title>Small Model, Native Design: Exploring Linguistic Purity and Reduced Language Bleeding in a 100<fixed-case>M</fixed-case> <fixed-case>K</fixed-case>hmer Language Model</title>
+      <author id="seng-sovannpanha" orcid="0009-0003-0871-4745"><first>Seng</first><last>Sovannpanha</last><affiliation>Footprints International school</affiliation></author>
+      <pages>250-258</pages>
+      <abstract>Frontier Large Language Models (LLMs) are predominantly optimized for high-resource languages, leaving low-resource scripts like Khmer vulnerable to “language bleeding”—the unprompted intrusion of foreign lexical tokens, Latin script, or dominant-language syntactic structures into output text. In this work, we explore a localized training pipeline for a compact 100-million-parameter Khmer language model that combines Khmer-specialized tokenization with purity-constrained data curation and supervised fine-tuning. On a targeted 201-question Khmer historical and regional QA benchmark, Bayon achieves a Language Bleed Ratio (LBR) of 0.06%, while obtaining 15 correct answers compared with 4 for the 0.5B-parameter Qwen2.5-Instruct baseline. We further observe substantially shorter tokenized sequences for Bayon on three illustrative Khmer passages, with 1.65<tex-math>\times</tex-math> to 4.49<tex-math>\times</tex-math> fewer tokens than the comparison tokenizers. These results provide preliminary evidence that language-focused specialization can enable compact models to produce highly script-consistent Khmer output under limited compute. Importantly, low LBR measures script purity rather than overall Khmer generation quality; we therefore treat language bleeding and task accuracy as complementary evaluation dimensions.</abstract>
+      <pdf hash="92fd4f60"/>
+      <bibkey>sovannpanha-2026-small</bibkey>
+    </paper>
+    <paper id="25">
+      <!-- https://aclanthology.org/2026.aacl-srw.25/ -->
+      <title>Thesis Proposal: Automated Detection of Confusable Drug Names in <fixed-case>F</fixed-case>ilipino</title>
+      <author id="zhean-robby-ganituen" orcid="0009-0002-3266-5384"><first>Zhean Robby</first><last>Ganituen</last><affiliation>De La Salle University</affiliation></author>
+      <author><first>Stephen Matulac</first><last>Borja</last><affiliation>De La Salle University</affiliation></author>
+      <author><first>Erin Gabrielle</first><last>Chua</last><affiliation>De La Salle University</affiliation></author>
+      <author><first>Gideon M.</first><last>Chua</last><affiliation>De La Salle University</affiliation></author>
+      <author><first>Kristine</first><last>Kalaw</last><affiliation>De La Salle University</affiliation></author>
+      <author id="nathaniel-oco" orcid="0000-0001-9080-8780"><first>Nathaniel</first><last>Oco</last><affiliation>De La Salle University</affiliation></author>
+      <pages>259-273</pages>
+      <abstract>Look-alike sound-alike (LASA) drug names are a leading cause of medication errors worldwide. However, existing detection systems are calibrated to American English phonology and have not been validated for Filipino, the primary language used in Philippine clinical settings. To address this, we propose an end-to-end framework targeting two gaps in the literature: the absence of a Filipino grapheme-to-phoneme (G2P) system for pharmaceutical brand names, and the English-centric calibration of current phonetic similarity algorithms. Our approach fine-tunes a ByT5-based G2P model, preceded by a rule-based nativization layer for foreign-origin brand names, and recalibrates the ALINE phonetic alignment algorithm to Filipino phonology. We compare a heuristic baseline with logistic regression, gradient boosting frameworks (LightGBM, CatBoost, XGBoost), and Mitra, a prior-data fitted network, on a new Filipino LASA dataset constructed from the Philippine Food and Drug Administration drug registry. The G2P model lowers the phoneme error rate from 5.87% to 3.00%. In preliminary classifier experiments, only Mitra and CatBoost exceed the baseline’s area under the precision-recall curve, by at most 0.02, and the trained classifiers barely improve on the baseline when separating confusable pairs from hard negatives.</abstract>
+      <pdf hash="c08dfba8"/>
+      <bibkey>ganituen-etal-2026-thesis</bibkey>
+    </paper>
+    <paper id="26">
+      <!-- https://aclanthology.org/2026.aacl-srw.26/ -->
+      <title>A Reinforcement Learning Decision Layer for Multi-Agent Requirements Engineering</title>
+      <author id="sujair-ibrahim" orcid="0009-0006-3093-9942"><first>Sujair</first><last>Ibrahim</last><affiliation>Sabaragamuwa University of Sri Lanka</affiliation></author>
+      <author id="vadivel-abishethvarman" orcid="0009-0003-5069-6974"><first>Vadivel</first><last>Abishethvarman</last><affiliation>The Open University of Sri Lanka and Sabaragamuwa University of Sri Lanka</affiliation></author>
+      <author id="b-t-g-s-kumara" orcid="0000-0003-3941-2275"><first>B. T. G. S.</first><last>Kumara</last><affiliation>Sabaragamuwa University of Sri Lanka</affiliation></author>
+      <pages>274-281</pages>
+      <abstract>Multi-agent large language model (LLM) frameworks have shown promise in automating requirements engineering (RE), where specialised agents collaborate to transform informal stakeholder descriptions into structured Software Requirements Specifications. However, existing frameworks typically rely on fixed, hand-coded action schedules that cannot adapt to the evolving state of generated requirements artefacts. We propose a reinforcement learning (RL)-driven orchestration framework in which a Proximal Policy Optimisation (PPO) policy dynamically selects agent actions based on a compact representation of the shared document workspace. The framework also introduces a dedicated Negotiator agent for conflict identification, resolution, and requirement prioritisation. To guide policy learning, a grounded oracle based on sentence-embedding cosine similarity provides reward signals instead of LLM self-reported quality scores. Paired evaluation across 22 scenarios spanning 14 software domains shows that the proposed framework achieves a higher mean oracle reward than a fixed-schedule baseline (0.630 vs. 0.574; Cohen’s <tex-math>d = 1.11</tex-math>, <tex-math>p &lt; 0.001</tex-math>). Requirements precision improves by a mean absolute difference of 0.269 across the paired scenarios (<tex-math>d = 2.12</tex-math>, <tex-math>p &lt; 0.0001</tex-math>), while coverage is fully preserved. A controlled ablation further shows that the Negotiator’s hand-specified action set improves conflict handling (<tex-math>d = 1.23</tex-math>, <tex-math>p &lt; 0.0001</tex-math>), without measurable reductions in coverage, precision, or non-functional requirements coverage. These findings suggest that RL-driven agent orchestration can improve oracle-aligned requirements generation and conflict handling while maintaining requirements coverage.</abstract>
+      <pdf hash="992fe83e"/>
+      <bibkey>ibrahim-etal-2026-reinforcement</bibkey>
+    </paper>
+    <paper id="27">
+      <!-- https://aclanthology.org/2026.aacl-srw.27/ -->
+      <title>Beyond Lexical Fidelity: Diagnosing Expressive Semantic Loss and Unseen-Form Generalization in <fixed-case>J</fixed-case>apanese Onomatopoeia</title>
+      <author><first>Aaron</first><last>Massey</last><affiliation>Birla Institute of Technology and Science Pilani, Dubai Campus</affiliation></author>
+      <author><first>K</first><last>Tarakeshwar</last></author>
+      <author id="sujala-d-shetty" orcid="0000-0003-3992-1109"><first>Sujala D.</first><last>Shetty</last><affiliation>Birla Institute of Technology and Science</affiliation></author>
+      <pages>282-287</pages>
+      <abstract>In this paper, we introduce Japanese Onomatopoeia Loss Corpus, the first manually curated Japanese–English dataset designed to study expressive translation loss in Japanese onomatopoeia. JOLC contains 1,307 manually composed Japanese sentences covering 79 commonly used onomatopoeia, each paired with an English translation. To quantify how much of the original expressive meaning is weakened during translation, we introduce the Expressive Translation Loss Score (ETLS), a five-point scale covering sensory, emotional, temporal, pragmatic, and culturally specific meaning. Each instance also includes structured linguistic and translation related annotations, supporting predictive modeling and detailed analysis of expressive loss. We frame ETLS prediction as sentence-level regression and evaluate XLM-R and mBERT under stratified and group splits. Performance is substantially stronger when onomatopoeia types overlap between training and test sets, while generalization to unseen types remains difficult, suggesting substantial reliance on lexical overlap rather than robust generalization. We therefore position JOLC as a diagnostic benchmark for studying expressive translation loss and evaluating unseen onomatopoeia.</abstract>
+      <pdf hash="0ada09d3"/>
+      <bibkey>massey-etal-2026-beyond</bibkey>
+    </paper>
+    <paper id="28">
+      <!-- https://aclanthology.org/2026.aacl-srw.28/ -->
+      <title><fixed-case>LLMA</fixed-case>4<fixed-case>SRG</fixed-case>: A Lightweight <fixed-case>LLM</fixed-case>-based Multi-Agent Framework for System Requirement Generation in Automotive Component Design</title>
+      <author><first>Yanpeng</first><last>Li</last><affiliation>Shanghai Business School</affiliation></author>
+      <author id="xinyu-zhang-9933" orcid="0009-0000-1050-9933"><first>Xinyu</first><last>Zhang</last><affiliation>Shanghai Business School</affiliation></author>
+      <author id="zhuoxuan-jiang" orcid="0009-0009-9517-1091"><first>Zhuoxuan</first><last>Jiang</last><affiliation>Shanghai Business School</affiliation></author>
+      <author><first>Chongming</first><last>Lv</last><affiliation>KOSTAL</affiliation></author>
+      <author id="shaohua-zhang" orcid="0000-0001-9289-3827"><first>Shaohua</first><last>Zhang</last></author>
+      <pages>288-309</pages>
+      <abstract>In the field of automotive component design, the V-model, a process management methodology, has been widely adopted by various automotive enterprises. At the initial stage of the model, when enterprises obtain customer requirement (CR) documents, system requirement (SR) documents need to be derived from them to facilitate subsequent development stages, making this a critical and foundational task throughout the V-model development process. With the rapid advancement of large language models (LLMs), automatically generating SR documents, rather than relying on non-standardized manual processes, has become a promising approach to improving efficiency. However, in real-world enterprise environments, several practical challenges remain: (1) CR documents are typically stored in heterogeneous formats, and (2) critical factors, including terminology consistency, factual accuracy, data privacy, and cost-efficiency trade-offs, must be properly addressed. To comprehensively tackle these challenges, this paper presents a Lightweight LLM-based Multi-Agent framework for System Requirement Generation (LLMA4SRG). The proposed framework leverages off-the-shelf LLMs with a retrieval-augmented generation (RAG) mechanism and consists of two specialized agents: a Requirement Search Agent (RSA), which enables efficient retrieval through batch assessment and pre-index caching, and a System Requirement Generation Agent (SRGA), which generates customer-specific requirements based on predefined templates. We construct a real-world dataset from proprietary automotive projects. Experimental results show that embedding-based retrieval improves BLEU-4 by over 150% compared to LLM function-call baselines, while the end-to-end slot filling success rate reaches 100% across all delivered drafts, demonstrating strong engineering feasibility for industrial deployment.</abstract>
+      <pdf hash="5dbfcc2c"/>
+      <bibkey>li-etal-2026-llma4srg</bibkey>
+    </paper>
+    <paper id="29">
+      <!-- https://aclanthology.org/2026.aacl-srw.29/ -->
+      <title>Inducing Dissociable Attention Biases in Open <fixed-case>LLM</fixed-case>s: A Mechanism-Theoretic Framework for Depressive Patient Simulation</title>
+      <author id="yu-yi-chang" orcid="0009-0003-1497-2249"><first>Yu-Yi</first><last>Chang</last><affiliation>National Tsinghua University</affiliation></author>
+      <author id="hao-che-chiu" orcid="0009-0005-3704-5936"><first>Hao-Che</first><last>Chiu</last><affiliation>National Tsinghua University</affiliation></author>
+      <pages>310-325</pages>
+      <abstract>LLM-based patient simulators for therapist training remain "too cooperative": they accept therapist reframings too readily and lose the cognitive rigidity that defines real depressive presentations. We ask whether theory-derived, attention-level interventions can restore this rigidity. We translate the operational definitions of selective attention bias (Mathews MacLeod, 2005) and rumination (Nolen-Hoeksema, 1991) into two hooks on transformer attention: a pre-softmax logit boost on negative-valence keys, and a stateful attention-history accumulator that forms self-reinforcing attractors around negative content. A three-metric behavioural framework (CNS, CRD, TPI), construct-validated on a Patient-<tex-math>\Psi</tex-math>-derived corpus and cross-validated on real clinical interviews (DAIC-WOZ; AUC up to 0.84, Spearman <tex-math>\rho=0.58</tex-math> with PHQ-8), detects a pre-registered double dissociation across three model families and two alignment regimes: the selective-attention hook drives counter-reframing (mean Cohen’s <tex-math>d=1.74</tex-math>) while leaving topic persistence flat, and the rumination hook drives topic persistence (mean <tex-math>d=1.92</tex-math>) while leaving counter-reframing flat. The effects are not reproduced by prompt- or output-level steering baselines, including a behaviour-matched prompt that explicitly instructs both target behaviours; they localize to a sparse subset of mid-to-late attention heads (causal on/off ratio <tex-math>4.8\times</tex-math>), and are corroborated by blind ratings from licensed therapists (<tex-math>p&lt;0.05</tex-math> vs. Patient-<tex-math>\Psi</tex-math> on all rated dimensions).</abstract>
+      <pdf hash="402033ce"/>
+      <bibkey>chang-chiu-2026-inducing</bibkey>
+    </paper>
+    <paper id="30">
+      <!-- https://aclanthology.org/2026.aacl-srw.30/ -->
+      <title>Seeing the Same World, Understanding Different Meanings: Toward Culturally Aware Human–<fixed-case>AI</fixed-case> Interaction</title>
+      <author><first>Vasu</first><last>Jindal</last><affiliation>Cu</affiliation></author>
+      <author><first>Huijin</first><last>Ju</last><affiliation>Columbia University</affiliation></author>
+      <author><first>Zili</first><last>Lv</last><affiliation>Columbia University</affiliation></author>
+      <pages>326-341</pages>
+      <abstract>As AI systems increasingly mediate communication across languages and cultures, preserving literal meaning is not sufficient for preserving communicative intent. Expressions involving humor, sarcasm, social register, and cultural conventions can retain their propositional content while losing the meaning that makes them appropriate in context. We investigate this challenge through cross-lingual caption localization, using it as a testbed for culturally aware language generation. We introduce CapLocBench, a benchmark of English captions localized into five languages, together with bilingual-validated contrast pairs designed to isolate pragmatic and cultural meaning loss. We evaluate communicative fidelity and target-language localization quality separately, revealing limitations of conventional automatic translation metrics: the strongest of four evaluated metrics achieves only 58.4% tie-adjusted accuracy in distinguishing localized captions from pragmatically flattened alternatives. To address this gap, we introduce CapLoc, a context-conditioned multilingual model trained with pairwise preferences that distinguish faithful localization from both literal flattening and unsupported cultural adaptation. CapLoc improves the combined human evaluation score from 0.75 to 0.83 relative to the strongest evaluated baseline, with the largest gain in localization quality. Our findings highlight the importance of preserving communicative function alongside semantic content and identify pragmatic localization as a concrete challenge for culturally aware human–AI interaction.</abstract>
+      <pdf hash="4e557b53"/>
+      <bibkey>jindal-etal-2026-seeing</bibkey>
+    </paper>
+    <paper id="31">
+      <!-- https://aclanthology.org/2026.aacl-srw.31/ -->
+      <title>Evaluation of Reasoning <fixed-case>LLM</fixed-case>s on Multi-<fixed-case>GPU</fixed-case> Code Generation</title>
+      <author><first>Wei-Chih</first><last>Huang</last><affiliation>National Yang Ming Chiao Tung University</affiliation></author>
+      <author><first>Jerry</first><last>Chou</last><affiliation>Department of Computer Science, National Tsing Hua University, National Tsinghua University</affiliation></author>
+      <pages>342-360</pages>
+      <abstract>Recent progress in large language models (LLMs) has improved code generation, but their ability to coordinate computation across multiple devices remains poorly characterized. As model and workload sizes grow, multi-device execution is increasingly common, making multi-device coordination a practical and high-impact capability to evaluate. Multi-GPU generation is challenging because it imposes cross-device semantic constraints, such as correct work assignment, execution ordering, and data movement, that generated code can easily violate. However, most code-generation evaluations focus on single-device settings and therefore fail to capture coordination failures specific to multi-device execution. Moreover, scalability metrics are rarely integrated with functional correctness in LLM code-generation evaluation, making it difficult to identify coordination failures such as incorrect partitioning, missing synchronization, and pseudo-parallel multi-GPU execution.<par/>To address this gap, we introduce two complementary correctness evaluation datasets: a synthesized dataset of 23 tasks spanning five domains and a PolyBench/C-derived dataset of 30 tasks. We additionally evaluate scalability on two representative workloads. We further provide a diagnostic taxonomy of coordination errors and a semi-automatic classification procedure with human verification for pseudo-parallel execution, turning a common qualitative failure into a reproducible diagnostic signal. To study these failures, we use structured prompts as a probing setup and perform component ablations to analyze which coordination constraints most affect model behavior. On our synthesized dataset, structured prompting improves correctness across all three models in the main evaluation, including an increase from 20/23 to 22/23 correct tasks for ChatGPT-5. Finally, we propose a scalability-aware metric that captures both correctness and scaling behavior, revealing that even models achieving high task-level correctness may fail to scale efficiently as GPU count increases.</abstract>
+      <pdf hash="909d8ff7"/>
+      <bibkey>huang-chou-2026-evaluation</bibkey>
+    </paper>
+    <paper id="32">
+      <!-- https://aclanthology.org/2026.aacl-srw.32/ -->
+      <title>Time as Structure: A Temporal Backbone for Extraction and Reasoning over Legal Documents</title>
+      <author><first>Maryia</first><last>Zhyrko</last><affiliation>Leiden University</affiliation></author>
+      <author id="suzan-verberne" orcid="0000-0002-9609-9505"><first>Suzan</first><last>Verberne</last><affiliation>Universiteit Leiden</affiliation></author>
+      <author id="lifeng-han" orcid="0000-0002-3221-2185"><first>Lifeng</first><last>Han</last><affiliation>Leiden University, Leiden University</affiliation></author>
+      <pages>361-376</pages>
+      <abstract>Miss a filing deadline by one day and the claim is barred, however strong the case. Computing that deadline is rarely simple: the period runs from a triggering event, is counted by a statutory convention, and may be suspended by a mandatory conciliation window. We ask whether a language model should answer such questions directly, or read the document and leave the arithmetic to code. We extract dated facts and their dependencies into a temporal dependency graph and compute deadlines from it with a calendar-correct engine. On UK Employment Appeal Tribunal judgments the engine reproduces six of seven timeliness rulings, and matches the judges’ own dates to the day. The strongest of four language models, asked the same cases, gets the arithmetic right and the answer wrong: in two of its seven responses its stated verdict contradicts its own working, and across the three GPT models six of twenty-one responses do, each time calling a late claim timely. To test the systems at scale we move the dismissal date across the statutory boundary, generating 427 cases whose answers are computed rather than annotated. On the cases both systems answer, the pipeline is right 90.2% of the time against 61.2% for direct answering. It answers two thirds of the cases, and counting its abstentions as errors it does not exceed direct answering (60.4% against 64.6%). The limit is extraction: on contracts the errors are almost never in the arithmetic, but in choosing which event the period starts from.</abstract>
+      <pdf hash="6745b729"/>
+      <bibkey>zhyrko-etal-2026-time</bibkey>
+    </paper>
+    <paper id="33">
+      <!-- https://aclanthology.org/2026.aacl-srw.33/ -->
+      <title>Manga Translation via Scene Descriptions Generated by Multimodal Large Language Models</title>
+      <author><first>Taichi</first><last>Yokoyama</last><affiliation>Ehime University</affiliation></author>
+      <author><first>Kaino</first><last>Hiroto</last><affiliation>Ehime University</affiliation></author>
+      <author id="reon-kajikawa" orcid="0009-0009-2373-9186"><first>Reon</first><last>Kajikawa</last><affiliation>Cierpa &amp; Co., Inc.</affiliation></author>
+      <author id="takashi-ninomiya" orcid="0000-0002-6411-9962"><first>Takashi</first><last>Ninomiya</last><affiliation>Ehime University</affiliation></author>
+      <author id="isao-goto" orcid="0009-0000-9757-7778"><first>Isao</first><last>Goto</last><affiliation>Ehime University</affiliation></author>
+      <author><first>Shonosuke</first><last>Ishiwatari</last><affiliation>Mantra Inc.</affiliation></author>
+      <author><first>Hiroshi</first><last>Noji</last><affiliation>Mantra Inc.</affiliation></author>
+      <pages>377-388</pages>
+      <abstract>In Japanese-to-English manga translation, the textual information within panels and speech bubbles alone is often insufficient to provide the necessary context for accurate translation. This study proposes a manga translation method that utilizes scene description contained in manga images as context to improve translation accuracy. Experimental evaluations in a Japanese-to-English manga translation task confirmed that the proposed method improves translation accuracy compared to conventional methods.</abstract>
+      <pdf hash="38b9fc0e"/>
+      <bibkey>yokoyama-etal-2026-manga</bibkey>
+    </paper>
+    <paper id="34">
+      <!-- https://aclanthology.org/2026.aacl-srw.34/ -->
+      <title>Scope-aware Adversarial Training for Aspect Sentiment Quadruple Prediction</title>
+      <author><first>Liu</first><last>Minkang</last><affiliation>Universiti Sains Malaysia</affiliation></author>
+      <author id="jasy-suet-yan-liew" orcid="0000-0001-7362-7507"><first>Jasy Suet Yan</first><last>Liew</last><affiliation>Universiti Sains Malaysia</affiliation></author>
+      <pages>389-400</pages>
+      <abstract>Instruction-based fine-tuning for aspect sentiment quadruple prediction (ASQP) offers a flexible, end-to-end framework for fine-grained sentiment analysis but the effective use of adversarial training in this task remains underexplored. This study investigates how the perturbation scope, perturbation strength, and the optimization steps affect instruction-based ASQP with T5-base and BART-base models. We compare global, aspect-only, opinion-only, and aspect-opinion perturbations while exploring the effects of perturbation radius, adversarial loss weight, and one-step versus multiple-step attack. The experimental results indicate that aspect-only perturbation provides the strongest validation-selected configuration for both backbones, while one-step FGM consistently outperforms the multiple-step PGD attack under the optimal configuration. On the test set, the optimal adversarial training configurations improve item micro-F1 from 0.8176 to 0.8313 for T5-base and from 0.6643 to 0.6811 for BART-base, with the gains primarily driven by higher recall. These findings show that an effective adversarial perturbation attack for instruction-based ASQP depends on both the perturbation scope and the perturbation strength, and that stronger iterative optimization steps do not yield better performance.</abstract>
+      <pdf hash="da8d6f29"/>
+      <bibkey>minkang-liew-2026-scope</bibkey>
+    </paper>
+    <paper id="35">
+      <!-- https://aclanthology.org/2026.aacl-srw.35/ -->
+      <title>Analyzing Effects of Acoustic Information in <fixed-case>LLM</fixed-case>s based Next Utterance Class Prediction of an Intake Interview</title>
+      <author><first>Tatsu</first><last>Kitamura</last><affiliation>University of Tsukuba</affiliation></author>
+      <author id="takehito-utsuro" orcid="0000-0003-4072-1833"><first>Takehito</first><last>Utsuro</last><affiliation>University of Tsukuba</affiliation></author>
+      <pages>401-433</pages>
+      <abstract>Next utterance class prediction provides an explicit policy decision before response generation in a dialogue agent. This capability supports a client agent for novice counselor training and a future counselor agent for intake interview support. A preceding experiment showed that acoustic information improved aggregate prediction accuracy, but the source of that improvement remained unclear. This study analyzes paired predictions without audio and with audio for eight counselor patterns and seven independently selected client patterns across seven acoustic features. The analysis workbook contains the complete pooled evaluation data from cross-validation, comprising 10,371 counselor target instances and 10,377 client target instances. The selected patterns preserve the aggregate accuracy trend, with gains of 22.94 percentage points for counselor prediction and 13.69 percentage points for client prediction. Counselor accuracy with audio varies strongly across duration and final-syllable F0 slope, while client accuracy is nearly uniform across the seven features. Accuracy stratification identifies the acoustic ranges in which the improvement is concentrated. These findings clarify how acoustic information can support class controlled counseling agents and define the analyses required for confirmation on original session data.</abstract>
+      <pdf hash="6290b306"/>
+      <bibkey>kitamura-utsuro-2026-analyzing</bibkey>
+    </paper>
+    <paper id="36">
+      <!-- https://aclanthology.org/2026.aacl-srw.36/ -->
+      <title>Dialogue-Act-Based Control for <fixed-case>LLM</fixed-case> Negotiation: An Empirical Study in a Modular Framework</title>
+      <author><first>Ken</first><last>Watanabe</last><affiliation>Tokyo University of Agriculture and Technology</affiliation></author>
+      <author><first>Kenjiro</first><last>Morimoto</last><affiliation>Tokyo University of Agriculture and Technology</affiliation></author>
+      <author id="katsuhide-fujita" orcid="0000-0001-7867-4281"><first>Katsuhide</first><last>Fujita</last><affiliation>Tokyo University of Agriculture and Technology</affiliation></author>
+      <pages>434-461</pages>
+      <abstract>Negotiation agents must choose actions that advance agreement and realize them as appropriate utterances. Dialogue-act-based systems separate strategy from surface realization, whereas large language models (LLMs) enable flexible generation. We present DAMF, which integrates an LLM into a parser–manager–generator framework: the manager selects a response dialogue act, a rule-based selector supplies a price when needed, and the LLM realizes the act in context. We compare DAMF with three baselines in a randomized, blinded within-participant study (11 participants; four agents <tex-math>\times</tex-math> two roles) and a complete <tex-math>4\times4</tex-math> agent–agent evaluation over 100 shared scenarios per ordered pairing.  With human partners, DAMF attained the highest pooled agreement rate and mean utility and led four of five dialogue-quality means.  Confirmed differences were higher buyer-role ratings than All for non-robotic phrasing and strategic communication (<tex-math>p=.012</tex-math> each); no role-specific quantitative difference was significant.  In automated negotiation, DAMF exceeded Simple and All in agreement and utility in both roles and achieved higher seller utility than Search.  Together, the evaluations demonstrate DAMF’s viability as an inspectable modular design for LLM-based negotiation.</abstract>
+      <pdf hash="a85fd09b"/>
+      <bibkey>watanabe-etal-2026-dialogue</bibkey>
+    </paper>
+    <paper id="37">
+      <!-- https://aclanthology.org/2026.aacl-srw.37/ -->
+      <title>Thesis Proposal: Towards End-to-End Metaphor Processing for Multilingual <fixed-case>NLP</fixed-case></title>
+      <author><first>Jiahui</first><last>Liang</last><affiliation>Leiden University</affiliation></author>
+      <author id="lifeng-han" orcid="0000-0002-3221-2185"><first>Lifeng</first><last>Han</last><affiliation>Leiden University, Leiden University</affiliation></author>
+      <pages>462-481</pages>
+      <abstract>Metaphorical language remains a major challenge for multilingual natural language processing because successful interpretation and translation require reasoning beyond literal lexical meaning. Existing research has largely investigated metaphor detection, machine translation, and translation evaluation as separate tasks, while little work has explored how these components can be integrated into a unified computational framework. This PhD proposal aims to develop an end-to-end framework for multilingual metaphor processing consisting of three complementary research directions: (1) robust metaphor detection across languages, (2) metaphor-oriented translation evaluation for both human assessment and automatic quality estimation, and (3) joint modelling that connects metaphor detection with translation evaluation. The proposed research will combine linguistic theory with recent advances in large language models to develop new datasets, annotation methodologies, evaluation benchmarks, and automatic evaluation approaches for metaphor-aware machine translation. The expected outcome is a unified framework that improves both the development and evaluation of multilingual NLP systems when processing figurative language. Resources will be shared publicly at <url>https://github.com/Jiahui84/Metaphor_end2end</url></abstract>
+      <pdf hash="f52c171e"/>
+      <bibkey>liang-han-2026-thesis</bibkey>
+    </paper>
+    <paper id="38">
+      <!-- https://aclanthology.org/2026.aacl-srw.38/ -->
+      <title>Towards Robust <fixed-case>ASR</fixed-case> for <fixed-case>I</fixed-case>ndian Languages: Evaluating Traditional Speech Recognition Architectures and Large Audio-Language Models</title>
+      <author><first>Manmohan</first><last>Mahapatra</last><affiliation>IIT Bhubaneswar</affiliation></author>
+      <author id="abhik-jana" orcid="0000-0002-4485-0002"><first>Abhik</first><last>Jana</last><affiliation>IIT Bhubaneswar</affiliation></author>
+      <pages>482-491</pages>
+      <abstract>Automatic Speech Recognition (ASR) for Indian languages has recently evolved from specialized encoder-decoder and Connectionist Temporal Classification (CTC)-based architectures toward large audio-language models (LALMs). However, the robustness and comparative effectiveness of these model families for multilingual Indian language ASR remain underexplored. In this paper, we present a systematic evaluation of eight ASR models across Assamese, Bengali, Hindi, and Odia using the speaker-disjoint IndicVoices dataset. Our benchmark includes four traditional transformer-based ASR architectures and four LALMs. Among all evaluated systems, IndicConformer-600M evaluated without fine-tuning achieves the strongest overall performance, attaining the lowest per-language word error rate (WER) and character error rate (CER) on all four languages. We report it as an in-domain reference and not as a matched baseline. Among the fine-tuned LALMs, Phi-4-Multimodal-Instruct performs best, attaining the lowest per-language WER and CER on three of the four languages (Assamese, Bengali, and Odia), and surpassing the strongest fine-tuned traditional baseline, MMS-1B-All, on WER in all four languages. Qwen2-Audio-7B-Instruct and Voxtral-Mini-3B-2507 achieve competitive WERs, while Qwen3-ASR-1.7B shows comparatively weaker final performance. Our findings indicate that fine-tuned LALMs are competitive with traditional ASR models in this low-resource setting, although specialized Indian-language ASR checkpoints may continue to maintain a substantial performance advantage.</abstract>
+      <pdf hash="c7e6e1a8"/>
+      <bibkey>mahapatra-jana-2026-towards</bibkey>
+    </paper>
+    <paper id="39">
+      <!-- https://aclanthology.org/2026.aacl-srw.39/ -->
+      <title><fixed-case>PERCEPT</fixed-case>: A Corpus for <fixed-case>POS</fixed-case> Tagging and Analysis of <fixed-case>P</fixed-case>ersian-<fixed-case>E</fixed-case>nglish Code-Mixing</title>
+      <author id="ghazal-kalhor" orcid="0000-0002-6153-9048"><first>Ghazal</first><last>Kalhor</last><affiliation>EPFL</affiliation></author>
+      <author><first>Zahra</first><last>Jafari</last><affiliation>University of Tehran, University of Tehran</affiliation></author>
+      <author id="amirarsalan-shahbazi" orcid="0009-0004-8395-6020"><first>Amirarsalan</first><last>Shahbazi</last><affiliation>University of Tehran, University of Tehran</affiliation></author>
+      <author id="behnam-bahrak" orcid="0000-0003-4429-2511"><first>Behnam</first><last>Bahrak</last><affiliation>Tehran Institute for Advanced Studies</affiliation></author>
+      <pages>492-509</pages>
+      <abstract>Social media has become a major venue for multilingual communication, where users frequently mix multiple languages within a single utterance. Although code-mixed corpora have been developed for several language pairs, Persian-English code-mixing remains relatively underexplored. Existing Persian resources lack Universal Dependencies (UD) part-of-speech (POS) annotations for code-mixed words, limiting both linguistic analyses and the development of syntax-aware NLP models. To address this gap, we introduce PERCEPT, the first publicly available large-scale Persian-English code-mixed corpus annotated with Universal Dependencies POS tags for code-mixed words. The dataset comprises 6,800 posts collected from Twitter (X), Instagram, and Digikala, each containing at least one identified Persian-English code-mixed word. We further present an LLM-assisted annotation framework that automatically assigns POS tags and document-level topics. Human evaluation demonstrates high agreement between the automatically generated annotations and gold annotations, confirming the reliability of the annotations. Using PERCEPT, we conduct the first comprehensive linguistic analysis of Persian-English code-mixing across multiple social media platforms. Our analyses reveal that nouns are the predominant category for code-mixed words, while the distributions of other POS categories vary across platforms. We further find that the positional distribution of code-mixed words is remarkably consistent across platforms, whereas the triggering effect is substantially more pronounced in Digikala. PERCEPT is publicly available at https://github.com/kalhorghazal/PERCEPT.</abstract>
+      <pdf hash="55bbf250"/>
+      <bibkey>kalhor-etal-2026-percept</bibkey>
+    </paper>
+    <paper id="40">
+      <!-- https://aclanthology.org/2026.aacl-srw.40/ -->
+      <title>What Does Uncertainty Lens Tell Us About Emergent Misalignment?</title>
+      <author><first>Aleksei</first><last>Beglov</last><affiliation>Higher School of Economics, Higher School of Economics</affiliation></author>
+      <author><first>Daniil</first><last>Korbut</last><affiliation>Amazon</affiliation></author>
+      <author id="alexander-panchenko" orcid="0000-0001-6097-6118"><first>Alexander</first><last>Panchenko</last><affiliation>S-NLP Group</affiliation></author>
+      <author id="elena-tutubalina" orcid="0000-0001-7936-0284"><first>Elena</first><last>Tutubalina</last><affiliation>Kazan Federal University</affiliation></author>
+      <author id="mikhail-seleznyov" orcid="0009-0002-8643-0185"><first>Mikhail</first><last>Seleznyov</last><affiliation>AXXX and S-NLP Group</affiliation></author>
+      <pages>510-522</pages>
+      <abstract>Emergent misalignment (EM) is a phenomenon where language models broadly generalize undesirable behavior after finetuning on a narrow set of harmful examples such as insecure code. This exposes gaps in our understanding of generalization and raises practical safety concerns. We study this phenomenon through the lens of uncertainty quantification. Although EM models show markedly higher uncertainty than the base checkpoint, control models finetuned on benign data show similarly elevated uncertainty, suggesting that uncertainty magnitude reflects domain shift rather than alignment properties. Instead, we find that EM models exhibit a characteristic dynamic signature: increased lag-1 autocorrelation of token-wise entropies. We interpret this as evidence of high-level uncertainty over aligned versus misaligned behavior, as opposed to low-level variation such as choosing among semantically equivalent phrasings.</abstract>
+      <pdf hash="6cbbd3db"/>
+      <bibkey>beglov-etal-2026-uncertainty</bibkey>
+    </paper>
+    <paper id="41">
+      <!-- https://aclanthology.org/2026.aacl-srw.41/ -->
+      <title>Rebalancing Token Importance in Language Models with <fixed-case>TF</fixed-case>-<fixed-case>IDF</fixed-case> Weighted Cross-Entropy Loss</title>
+      <author><first>Zhijian</first><last>Li</last><affiliation>University of Southern California</affiliation></author>
+      <author id="stefan-larson" orcid="0000-0003-4907-7888"><first>Stefan</first><last>Larson</last><affiliation>Vanderbilt University</affiliation></author>
+      <author id="kevin-leach" orcid="0000-0002-4001-3442"><first>Kevin</first><last>Leach</last><affiliation>Vanderbilt University</affiliation></author>
+      <pages>523-533</pages>
+      <abstract>Large language models are typically trained under uniform token weighting, which allows frequent and low-information tokens to dominate learning and can increase the tendency to memorize surface-level text spans. To address this, we present an information-weighted cross-entropy loss that rescales token-level contributions using TF-IDF statistics, emphasizing semantically informative tokens while downweighting ubiquitous ones. Experiments on five decoder-only LLMs ranging from 1.1B to 13B parameters show consistent reductions in memorized substring length while preserving perplexity and downstream task performance. Under LoRA fine-tuning, TF-IDF reduces average substring memorization length by 14% across all five models. Under full-weight fine-tuning on TinyLLaMA 1.1B, the reduction reaches 58%. Our approach is architecture-agnostic and can be incorporated into existing training pipelines with less than 3% computational overhead, offering a lightweight and principled way to mitigate memorization without disrupting standard training dynamics.</abstract>
+      <pdf hash="e71503db"/>
+      <bibkey>li-etal-2026-rebalancing</bibkey>
+    </paper>
+  </volume>
   <event id="aacl-2026">
     <!-- https://aclanthology.org/events/aacl-2026/ -->
     <meta>
