@@ -5,11 +5,10 @@ name: Compute ingestion statistics
 # posts them as a single, self-updating comment on the PR.
 #
 # This is gated by the same condition as the ingestion review checklist: the PR
-# title must start with "ingest". Unlike the checklist workflow, this one needs
-# to read the PR's data and run the Anthology library over it, so it uses the
-# `pull_request` event (which checks out the PR's code and only grants a
-# write-scoped token for same-repo branches) rather than `pull_request_target`,
-# avoiding exposure of secrets to untrusted code.
+# title must start with "ingest". It reads the PR's data and runs the Anthology
+# library over it, so it uses the `pull_request` event (which checks out the
+# PR's code and only grants a write-scoped token for same-repo branches) rather
+# than `pull_request_target`, avoiding exposure of secrets to untrusted code.
 
 on:
   workflow_dispatch:
