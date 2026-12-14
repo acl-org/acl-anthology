@@ -243,15 +243,18 @@ def verify_by_author_id(
     # If any of the excluded papers appear under the target person by implicit matching,
     # disable name matching
     for item_id in except_paper_ids or []:
-        if anthology.get(item_id).get_namespec_for(target_person) is not None:
-            log.info("Disabling name matching to limit to the specified papers.")
-            target_person.disable_name_matching = True
-            changes = (
-                changes + " and disable name matching for"
-                if changes
-                else "Disable name matching for"
-            )
-            break
+        try:
+            anthology.get(item_id).get_namespec_for(target_person)
+        except ValueError:
+            continue  # no longer matched to the target person by name
+        log.info("Disabling name matching to limit to the specified papers.")
+        target_person.disable_name_matching = True
+        changes = (
+            changes + " and disable name matching for"
+            if changes
+            else "Disable name matching for"
+        )
+        break
 
     if changes:
         anthology.save_all()
