@@ -289,6 +289,8 @@ venue file from a failed run), is reproducible — but keep the pre-flight fixes
   `waiting`: remove `waiting` if present and add `pending` if absent. Keep
   category labels such as `ingestion`.
 - After the PR merges, archive the retained sources with
-  `make archive DIR={{WS}}`; do not remove them before archiving.
+  `make archive DIR={{WS}}`; do not remove them before archiving. To archive
+  every directory under `ingestion/`, run `make archive` without `DIR` only when
+  all of those sources are ready to archive.
 - Report per-volume status (DONE / FAIL+reason) and every venue/volume/name
   decision you made, so a human can review.
