@@ -524,7 +524,9 @@ class NameSpecification:
         default=None,
         validator=v.optional([v.instance_of(str), v.matches_re(RE_VERIFIED_PERSON_ID)]),
     )
-    parent: Optional[CollectionItem | Talk] = field(default=None, repr=False, eq=False)
+    parent: Optional[CollectionItem[Any] | Talk] = field(
+        default=None, repr=False, eq=False
+    )
     orcid: Optional[str] = field(
         default=None,
         converter=convert_orcid,

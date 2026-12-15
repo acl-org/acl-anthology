@@ -71,9 +71,7 @@ def manifest():
                 "duration": 3600,
                 "abstract": "An entirely fabricated episode for testing.",
                 "license": "https://creativecommons.org/licenses/by/4.0/",
-                "links": [
-                    {"type": "transcript", "url": "https://example.org/transcript"}
-                ],
+                "links": [{"type": "slides", "url": "https://example.org/slides"}],
             }
         ],
     }
@@ -92,7 +90,7 @@ def test_ingest_media_persists_ids_and_metadata(anthology, manifest):
     assert item.publication_date == "2026-03-21"
     assert item.duration == 3600
     assert item.episode == "7"
-    assert item.urls[0][0] == "transcript"
+    assert item.urls[0][0] == "slides"
     assert item.authors[0].resolve().id == "rhea-example/unverified"
     assert not list((anthology.datadir / "xml").glob("*.xml"))
     anthology.save_all()
@@ -310,6 +308,7 @@ def test_media_exports_and_paper_metrics_are_separate(exported_site):
     person = people["rhea-example/unverified"]
     assert person["papers"] == [paper.full_id]
     assert set(person["media"]) == {podcast.full_id, keynote.full_id}
+    assert set(person["items"]) == {paper.full_id, podcast.full_id, keynote.full_id}
     editor = people["ellis-example/unverified"]
     assert editor["papers"] == []
     assert editor["volumes"] == [paper.parent.full_id]
@@ -418,6 +417,11 @@ def test_media_pages_render_with_players_citations_and_discovery(rendered_site):
     ):
         document = html.parse(path)
         assert document.xpath(f'//a[@href="/{podcast.full_id}/"]'), path
+    author_page = html.parse(public / "people/rhea-example/unverified/index.html")
+    # Media are interleaved with papers by year, not relegated to a separate section
+    assert not author_page.xpath('//h3[text()="Media recordings"]')
+    for item in (paper, keynote):
+        assert author_page.xpath(f'//a[@href="/{item.full_id}/"]')
     editor_page = html.parse(public / "people/ellis-example/unverified/index.html")
     assert editor_page.xpath('//h3[text()="Edited volumes"]')
     assert editor_page.xpath(f'//a[@href="/volumes/{paper.parent.full_id}/"]')

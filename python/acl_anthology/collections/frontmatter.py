@@ -19,18 +19,16 @@ from attrs import define, field, setters, validators as v
 from lxml import etree
 from lxml.builder import E
 
-from .item import validate_pdf
-from .paper import PaperRevision, _check_revisions_pdf_names
-from .record import PDFRecord, update_bibkey, validate_attachment
+from .paper import PaperRevision, pdf_field, revisions_field
+from .record import PDFRecord
 from .types import PaperType, VolumeType
 from .. import constants
 from ..exceptions import AnthologyXMLError
-from ..files import AttachmentReference, PDFReference, URLReference, validate_url_tuple
+from ..files import AttachmentReference, PDFReference, URLReference
 from ..text import MarkupText
 from ..utils.attrs import (
     attach_custom_repr,
     auto_validate_types,
-    date_to_str,
     track_modifications,
 )
 
@@ -47,45 +45,14 @@ if TYPE_CHECKING:
 class Frontmatter(PDFRecord):
     """A volume's frontmatter, with its own restricted fields and XML serializer."""
 
-    parent: Volume = field(repr=False, eq=False)
-    bibkey: str = field(
-        validator=v.matches_re(constants.RE_BIBKEY),
-        on_setattr=[setters.validate, track_modifications, update_bibkey],
+    id: str = field(
+        init=False,
+        default=constants.FRONTMATTER_ID,
+        validator=v.in_((constants.FRONTMATTER_ID,)),
     )
-    id: str = field(init=False, default=constants.FRONTMATTER_ID, validator=v.in_(("0",)))
-    _pdf: Optional[PDFReference] = field(default=None, validator=validate_pdf)
     pages: Optional[str] = field(default=None)
-    doi: Optional[str] = field(default=None)
-    urls: tuple[tuple[str, URLReference], ...] = field(
-        default=(),
-        converter=tuple,
-        validator=v.deep_iterable(
-            member_validator=validate_url_tuple, iterable_validator=v.instance_of(tuple)
-        ),
-    )
-    attachments: tuple[tuple[str, AttachmentReference], ...] = field(
-        default=(),
-        converter=tuple,
-        validator=v.deep_iterable(
-            member_validator=validate_attachment, iterable_validator=v.instance_of(tuple)
-        ),
-    )
-    _revisions: tuple[PaperRevision, ...] = field(
-        default=(),
-        converter=tuple,
-        validator=[
-            v.deep_iterable(
-                member_validator=v.instance_of(PaperRevision),
-                iterable_validator=v.instance_of(tuple),
-            ),
-            _check_revisions_pdf_names,
-        ],
-    )
-    _ingest_date: Optional[str] = field(
-        default=None,
-        converter=date_to_str,
-        validator=v.optional(v.matches_re(constants.RE_ISO_DATE)),
-    )
+    _pdf: Optional[PDFReference] = pdf_field()
+    _revisions: tuple[PaperRevision, ...] = revisions_field()
 
     @property
     def title(self) -> MarkupText:

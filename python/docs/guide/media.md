@@ -16,11 +16,17 @@ This replaces the event-only approach proposed in
   entries must not change its ID. Never reuse an ID for a different item.
 - Audio and video are formats, independent of genre: a meeting, keynote,
   panel, or podcast episode can have either or both, and multiple recordings.
-- `CollectionItem` is the shared interface for persistent IDs, collection
-  ownership, contributor specifications, and person links. Volumes and the
-  distinct `Paper`, `Frontmatter`, and `Media` record types implement it.
-  Their shared `Record` base supplies metadata views and citation machinery,
-  not a shared XML tag or paper identity.
+- `CollectionItem` is the shared base for volumes and the distinct `Paper`,
+  `Frontmatter`, and `Media` record types. It declares the fields every item
+  has (`id`, `parent`, `doi`, `urls`, `ingest_date`) once, so generic code can
+  use them directly. Below it, `Record` adds `bibkey`, `attachments`, and
+  citation machinery; `AuthoredRecord` adds the title, authors, editors,
+  recordings, abstract, and the other fields shared by papers and media. PDF
+  handling comes from the field-free `PDFRecord` mixin, used by `Paper` and
+  `Frontmatter`. None of this implies a shared XML tag or paper identity.
+- `Volume` is both a `CollectionItem` and a mapping of its records. Its
+  mapping behaviour comes from the field-free `DictMixin`, so `Volume` has a
+  single slotted base and avoids an instance-layout conflict.
 - `Media` is never a `Paper`: it serializes as `<media id="..." type="...">`.
   `MediaType` identifies its genre. `Volume.create_media()` performs the
   same normalization, ORCID ingestion, person indexing, and unique
@@ -86,7 +92,7 @@ Optional metadata includes:
 | `license` | URL describing a known license. Absence does not imply an open license. |
 | `language` | Recording language, using the existing language-code convention. |
 | `abstract` | Reviewed description or summary, not an automatically generated transcript. |
-| `urls` | Typed links, e.g. `slides`, `transcript`, `captions`, `paper`, `source`, or `website`. |
+| `urls` | Typed links using the types allowed by the XML schema, e.g. `slides`, `presentation`, `handbook`, or `website`. |
 | `doi` | An already assigned DOI, if applicable. Conference DOI automation deliberately skips media. |
 
 ### Recording references and permissions

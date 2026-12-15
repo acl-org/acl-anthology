@@ -64,9 +64,9 @@
   <div class="row">
     <div class="col-lg-9">
       {{ .Scratch.Set "current_year" "" }}
-      {{ range $person.papers }}
-        {{/* Generate a heading per year -- assumes that papers are already sorted by year,
-             which the YAML exporter should take care of */}}
+      {{ range $person.items }}
+        {{/* Papers and media recordings, interleaved; generate a heading per year --
+             assumes that items are already sorted by year, which the exporter takes care of */}}
         {{ $paper := index (index hugo.Data.records (index (split . "-") 0)) . }}
         {{ if and (not $paper.retracted) (not $paper.removed) }}
           {{ if ne $paper.year ($.Scratch.Get "current_year") }}
@@ -86,20 +86,6 @@
           <strong><a href="{{ relref $ (printf "/volumes/%s" .) }}">{{ $volume.title }}</a></strong>
           <span class="text-muted ms-1">{{ $volume.year }}</span>
         </div>
-      {{ end }}
-      {{ end }}
-      {{ with $person.media }}
-      <h3 class="mt-4">Media recordings</h3>
-      {{ $year := "" }}
-      {{ range . }}
-        {{ $item := index (index hugo.Data.records (index (split . "-") 0)) . }}
-        {{ if and (not $item.removed) (not $item.retracted) }}
-          {{ if ne $year $item.year }}
-          <h4>{{ $item.year }}</h4>
-          {{ $year = $item.year }}
-          {{ end }}
-          {{ ($.Site.GetPage (printf "/papers/%s" .)).Render "list-entry-author" }}
-        {{ end }}
       {{ end }}
       {{ end }}
     </div>
@@ -178,11 +164,17 @@
         </div>
       </div>
 
-      <a class="btn btn-warning btn-lg btn-secondary w-100 mb-2" title="Correct problems with the author page" href="https://github.com/acl-org/acl-anthology/issues/new?assignees=anthology-assist&labels=correction%2Cauthor-page&projects=&template=02-name-correction.yml&title=Author+Page%3A+{{ .Params.name }}">
+      <button type="button" class="btn btn-warning btn-lg btn-secondary w-100 mb-2" title="Verify this author page or move papers off it" data-bs-toggle="modal" data-bs-target="#authorFixModal">
         <span class="d-none d-sm-inline"><i class="fas fa-edit"></i></span>
         <span class="ps-md-2">Fix author</span>
-      </a>
+      </button>
     </div>
   </div>
+  {{ partial "author_correction_modal.html" (dict "ctx" . "person" $person) }}
 </section>
+{{ end }}
+
+{{ define "javascript" }}
+{{ $authorCorrection := resources.Get "js/author-correction.js" | minify | fingerprint }}
+<script defer src="{{ $authorCorrection.RelPermalink }}"></script>
 {{ end }}

@@ -361,7 +361,7 @@ class Person:
             self.parent.remove_person(self)
 
     def set_id_on_items(
-        self, exclude: Optional[list[AnthologyID | CollectionItem]] = None
+        self, exclude: Optional[list[AnthologyID | CollectionItem[Any]]] = None
     ) -> None:
         """Set this person's ID explicitly on all Anthology items associated with them.
 
@@ -397,7 +397,7 @@ class Person:
                 self.add_name(namespec.name)
                 namespec.id = self.id
 
-    def anthology_items(self) -> Iterator[CollectionItem]:
+    def anthology_items(self) -> Iterator[CollectionItem[Any]]:
         """Returns an iterator over all Anthology items associated with this person, regardless of their type."""
         from ..collections import CollectionItem
 

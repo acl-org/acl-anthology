@@ -1,18 +1,36 @@
 # Changelog
 
-## Unreleased
+## [Unreleased]
 
 ### Added
 
-- `CollectionItem` provides the shared identity/contributor interface; distinct `Paper`, `Frontmatter`, and `Media` records share bibliography behavior without sharing paper identity or XML tags.
+- Support for Python 3.15.
+- `MarkupText.as_html()` now takes a `render_paragraphs` argument; if True, the text is wrapped in `<p>` tags, with `<par/>` starting a new paragraph.
+- `CollectionItem` is the common base of volumes, papers, frontmatter, and media, and declares their shared fields (`id`, `parent`, `doi`, `urls`, `ingest_date`) once. `Record` adds citation keys, attachments, and bibliography behavior; `AuthoredRecord` adds the title, contributor, and descriptive fields shared by `Paper` and `Media`; the `PDFRecord` mixin adds PDF handling to `Paper` and `Frontmatter`. These records do not share paper identity or XML tags.
+- `containers.DictMixin` provides the dictionary behavior of `SlottedDict` without declaring any fields, so classes such as `Volume` can combine it with another slotted base.
 - Generic `items()`, `records()`, `get_record()`, and citation-key lookups, plus `get_media()`, `get_frontmatter()`, and `create_frontmatter()`.
 - Citable media volumes and recording genres (talks, meetings, podcasts, panels, tutorials, interviews, lectures, and ceremonies), `Volume.create_media()`, and media iterators on Anthology, volumes, events, and people.
 - Audio references with independent publication-permission and availability flags, exact release dates, duration, episode identifiers, and licenses; media-aware BibTeX, CSL-JSON, and ACL citations.
 
 ### Changed
 
+- `MarkupText.as_html()` now renders `<par/>` as a single space (instead of `<br/><br/>`) when `render_paragraphs` is False.
+- `remove_extra_whitespace()` now replaces newlines with a space instead of deleting them, so `MarkupText` no longer glues together words separated only by a line break.
+- `MarkupText.as_text()` and `MarkupText.as_html()` now collapse consecutive `<par/>` and drop it at the beginning or end of the text.
+- Bugfix: `MarkupText.as_html()` no longer returns a cached result that was rendered with a different `allow_url` setting.
 - **Breaking:** paper iterators and paper-specific lookups exclude frontmatter and media; use the generic record APIs to include them. Media use `<media>` and `MediaType`, not `<paper>` or `PaperType`. Frontmatter inherits its title/editors from its volume and accepts only its supported metadata.
 - CSL metadata is recomputed after corrections rather than retaining stale cached values.
+
+## [1.3.5] — 2026-11-26
+
+### Added
+
+- Papers can now carry an editorial note, such as an expression of concern, via `Paper.editorial_note` (a `PaperEditorialNote`, serialized as `<editorial-note type="concern" date="...">`).
+- Papers and volumes can now link to code/data via `<url type="resource">`.  Such URLs must start with `https://github.com/`, `https://zenodo.org/`, or `https://doi.org/10.5281/zenodo.` (enforced by the schema).
+
+### Changed
+
+- The schema now only allows these `type` values on `<url>`: `dataset`, `handbook`, `poster`, `presentation`, `resource`, `slides`, `video`, `website`.
 
 ## [1.3.4] — 2026-10-16
 

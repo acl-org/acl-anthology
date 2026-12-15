@@ -16,13 +16,23 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 import datetime
-from typing import Any, ClassVar, TYPE_CHECKING
+from typing import Any, ClassVar, Generic, Optional, TypeVar, TYPE_CHECKING
 
 import attrs
+from attrs import define, field, setters, validators as v
 from lxml import etree
 
-from ..files import PDFReference
-from ..utils.ids import AnthologyIDTuple, build_id_from_tuple
+from .. import constants
+from ..files import PDFReference, URLReference, validate_url_tuple
+from ..utils.attrs import (
+    ConvertableIntoDate,
+    auto_validate_types,
+    date_to_str,
+    int_to_str,
+    track_modifications,
+)
+from ..utils.ids import AnthologyIDTuple, build_id_from_tuple, is_valid_item_id
+from ..exceptions import AnthologyInvalidIDError
 
 if TYPE_CHECKING:
     from ..anthology import Anthology
@@ -30,17 +40,59 @@ if TYPE_CHECKING:
     from ..text import MarkupText
     from .collection import Collection
 
+ParentT = TypeVar("ParentT")
 
-class CollectionItem(ABC):
-    """Common interface for identified, contributor-linked collection items.
 
-    Volumes, papers, frontmatter, and media share this interface without being
-    represented as the same publication type.
+def _validate_id(item: CollectionItem[Any], _: attrs.Attribute[Any], value: str) -> None:
+    item._check_id(value)
+
+
+@define(
+    field_transformer=auto_validate_types,
+    on_setattr=[setters.convert, setters.validate, track_modifications],
+)
+class CollectionItem(ABC, Generic[ParentT]):
+    """Base class for identified, contributor-linked items stored in a collection.
+
+    Volumes, papers, frontmatter, and media all inherit the fields defined here,
+    so code receiving any `CollectionItem` can rely on them.  Fields with
+    defaults are keyword-only, so subclasses can add required positional fields
+    after `id` and `parent`.
+
+    Attributes:
+        id: The item's ID within its parent (e.g. "1" or "main").
+        parent: The object containing this item.
+        doi: The DOI for this item.
+        urls: Links to external, non-locally-hosted resources associated with this item, as tuples of `(type_of_link, reference)`; can be empty.
     """
 
-    __slots__ = ()
-    id: str
     _namespec_fields: ClassVar[tuple[str, ...]] = ()
+
+    id: str = field(converter=int_to_str, validator=_validate_id)
+    parent: ParentT = field(repr=False, eq=False)
+    doi: Optional[str] = field(default=None, kw_only=True)
+    urls: tuple[tuple[str, URLReference], ...] = field(
+        default=(),
+        converter=tuple,
+        validator=v.deep_iterable(
+            member_validator=validate_url_tuple,
+            iterable_validator=v.instance_of(tuple),
+        ),  # necessary because auto_validate_types cannot cover this
+        kw_only=True,
+    )
+    _ingest_date: Optional[str] = field(
+        default=None,
+        converter=date_to_str,
+        validator=v.optional(v.matches_re(constants.RE_ISO_DATE)),
+        kw_only=True,
+    )
+
+    def _check_id(self, value: str) -> None:
+        """Validate this item's ID; subclasses may override this."""
+        if not is_valid_item_id(value):
+            raise AnthologyInvalidIDError(
+                value, f"not a valid {type(self).__name__.lower()} ID"
+            )
 
     @property
     @abstractmethod
@@ -64,10 +116,12 @@ class CollectionItem(ABC):
 
     @property
     def full_id(self) -> str:
+        """The item's full Anthology ID."""
         return build_id_from_tuple(self.full_id_tuple)
 
     @property
     def collection_id(self) -> str:
+        """The ID of the collection containing this item."""
         return self.collection.id
 
     @property
@@ -75,10 +129,19 @@ class CollectionItem(ABC):
     def web_url(self) -> str:
         """The item's landing page."""
 
+    def _fallback_ingest_date(self) -> datetime.date:
+        return constants.UNKNOWN_INGEST_DATE
+
     @property
-    @abstractmethod
     def ingest_date(self) -> datetime.date:
-        """The date this item was added to the Anthology."""
+        """The date this item was added to the Anthology.  If not set explicitly, it is inherited from the parent, if applicable, or [constants.UNKNOWN_INGEST_DATE][acl_anthology.constants.UNKNOWN_INGEST_DATE]."""
+        if self._ingest_date is None:
+            return self._fallback_ingest_date()
+        return datetime.date.fromisoformat(self._ingest_date)
+
+    @ingest_date.setter
+    def ingest_date(self, value: ConvertableIntoDate) -> None:
+        self._ingest_date = date_to_str(value)
 
     @property
     def namespecs(self) -> tuple[NameSpecification, ...]:
@@ -112,7 +175,7 @@ class CollectionItem(ABC):
 
 
 def update_person_itemids(
-    item: CollectionItem,
+    item: CollectionItem[Any],
     attribute: attrs.Attribute[Any],
     value: tuple[NameSpecification, ...],
 ) -> tuple[NameSpecification, ...]:
@@ -133,7 +196,9 @@ def update_person_itemids(
     return value
 
 
-def validate_pdf(item: CollectionItem, _: attrs.Attribute[Any], value: object) -> None:
+def validate_pdf(
+    item: CollectionItem[Any], _: attrs.Attribute[Any], value: object
+) -> None:
     if value is None:
         return
     if not isinstance(value, PDFReference):

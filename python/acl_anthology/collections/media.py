@@ -15,14 +15,13 @@
 from __future__ import annotations
 
 import datetime
-from typing import Any, ClassVar, Iterable, Optional, TYPE_CHECKING
+from typing import Any, Optional, TYPE_CHECKING
 
-from attrs import converters, define, field, setters, validators as v
+from attrs import define, field, setters, validators as v
 from lxml import etree
 from lxml.builder import E
 
-from .item import update_person_itemids
-from .record import DeletionNotice, Record, update_bibkey, validate_attachment
+from .record import AuthoredRecord, DeletionNotice
 from .types import MediaType
 from .. import constants
 from ..exceptions import AnthologyInvalidIDError, AnthologyXMLError
@@ -31,17 +30,14 @@ from ..files import (
     AudioReference,
     URLReference,
     VideoReference,
-    validate_url_tuple,
 )
 from ..people import NameSpecification
-from ..text import MarkupText, to_markuptext
+from ..text import MarkupText
 from ..utils.attrs import (
     attach_custom_repr,
-    attach_parent,
     auto_validate_types,
     date_to_str,
     int_to_str,
-    into_namespec_tuple,
     track_modifications,
 )
 
@@ -55,77 +51,14 @@ if TYPE_CHECKING:
     field_transformer=auto_validate_types,
     on_setattr=[setters.convert, setters.validate, track_modifications],
 )
-class Media(Record):
+class Media(AuthoredRecord):
     """A standalone audio/video work, serialized as `<media>`, never `<paper>`.
 
     Create records through `Volume.create_media()` so IDs, bibliography keys,
     contributor normalization, and person indexing are handled together.
     """
 
-    _namespec_fields: ClassVar[tuple[str, ...]] = ("authors", "_editors")
-    id: str = field(converter=int_to_str)
-    parent: Volume = field(repr=False, eq=False)
-    bibkey: str = field(
-        validator=v.matches_re(constants.RE_BIBKEY),
-        on_setattr=[setters.validate, track_modifications, update_bibkey],
-    )
-    title: MarkupText = field(converter=to_markuptext)
     type: MediaType = field(default=MediaType.MEDIA, converter=MediaType)
-    authors: tuple[NameSpecification, ...] = field(
-        default=(),
-        converter=into_namespec_tuple,
-        on_setattr=[
-            setters.convert,
-            setters.validate,
-            attach_parent,
-            update_person_itemids,
-            track_modifications,
-        ],
-    )
-    _editors: tuple[NameSpecification, ...] = field(
-        default=(),
-        converter=into_namespec_tuple,
-        on_setattr=[
-            setters.convert,
-            setters.validate,
-            attach_parent,
-            update_person_itemids,
-            track_modifications,
-        ],
-    )
-    audios: tuple[AudioReference, ...] = field(default=(), converter=tuple)
-    videos: tuple[VideoReference, ...] = field(default=(), converter=tuple)
-    urls: tuple[tuple[str, URLReference], ...] = field(
-        default=(),
-        converter=tuple,
-        validator=v.deep_iterable(
-            member_validator=validate_url_tuple,
-            iterable_validator=v.instance_of(tuple),
-        ),
-    )
-    attachments: tuple[tuple[str, AttachmentReference], ...] = field(
-        default=(),
-        converter=tuple,
-        validator=v.deep_iterable(
-            member_validator=validate_attachment,
-            iterable_validator=v.instance_of(tuple),
-        ),
-    )
-    abstract: Optional[MarkupText] = field(
-        default=None, converter=converters.optional(to_markuptext)
-    )
-    deletion: Optional[DeletionNotice] = field(
-        default=None, validator=v.optional(v.instance_of(DeletionNotice))
-    )
-    doi: Optional[str] = field(default=None)
-    language: Optional[str] = field(default=None)
-    note: Optional[str] = field(default=None)
-    _month: Optional[str] = field(default=None)
-    _ingest_date: Optional[str] = field(
-        default=None,
-        converter=date_to_str,
-        validator=v.optional(v.matches_re(constants.RE_ISO_DATE)),
-    )
     publication_date: Optional[str] = field(
         default=None,
         converter=date_to_str,
@@ -144,12 +77,7 @@ class Media(Record):
     )
     license: Optional[str] = field(default=None)
 
-    def __attrs_post_init__(self) -> None:
-        for spec in self.namespecs:
-            spec.parent = self
-
-    @id.validator
-    def _check_id(self, _: Any, value: str) -> None:
+    def _check_id(self, value: str) -> None:
         if not value.isascii() or not value.isdecimal() or int(value) < 1:
             raise AnthologyInvalidIDError(value, "not a positive media item ID")
 
@@ -179,14 +107,6 @@ class Media(Record):
         if self.videos:
             return "Video recording"
         return "Recording"
-
-    @property
-    def editors(self) -> tuple[NameSpecification, ...]:
-        return self._editors or self.parent.editors
-
-    @editors.setter
-    def editors(self, value: Iterable[NameSpecification]) -> None:
-        self._editors = into_namespec_tuple(value)
 
     @property
     def year(self) -> str:
