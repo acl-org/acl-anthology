@@ -27353,10 +27353,12 @@
       <author id="mayank-kejriwal" orcid="0000-0001-5988-8305"><first>Mayank</first><last>Kejriwal</last><affiliation>University of Southern California</affiliation></author>
       <pages>39175-39200</pages>
       <abstract>Entity Alignment (EA) identifies equivalent entities across knowledge graphs and is critical for knowledge base integration and ontology merging. Evaluating EA systems at scale requires expensive expert annotation, making systematic assessment across diverse domains practically infeasible. LLM-as-judge evaluation offers a potentially scalable alternative, yet its reliability for structured prediction tasks like EA remains unstudied. We present the first systematic benchmarking study across three frontier models, three datasets, and four EA systems, using perturbation bias diagnostics, meta-evaluation across all dataset–judge–prompt combinations, and counterfactual label-flip tests. We identify anchor bias, a failure mode in which judges invert discrimination when the system’s decision label is visible. Label exposure causally collapses judge discrimination (J-ROC-AUC 0.12–0.87), while a label-free protocol recovers near-ceiling capability on distinctive-name datasets (0.93–1.00) and significant recovery on biomedical pairs (0.93–0.95). Counterfactual experiments confirm causality (FSR 53–99%) and reveal a frontier model paradox: stronger judges exhibit greater label sensitivity, not less. A blinded two-annotator human evaluation (102 pairs, Cohen’s κ = 0.902) confirms this mechanism directly. We release the first biomedical EA benchmark (MeSH–SNOMED CT, 15K pairs) and a reproducible auditing framework for LLM judge reliability in EA. Code and data are available at <url>https://github.com/vaibhavalakshmiravideshik/llm-as-a-judge-entity-alignment</url>.</abstract>
-      <pdf hash="82eddebd"/>
+      <pdf hash="afe25f55"/>
       <bibkey>ravideshik-kejriwal-2026-reliability</bibkey>
       <doi>10.18653/2026.emnlp-main.1717</doi>
       <url type="resource">https://github.com/vaibhavalakshmiravideshik/llm-as-a-judge-entity-alignment</url>
+      <revision id="1" hash="82eddebd"/>
+      <revision id="2" hash="afe25f55" date="2026-12-15">Revised the interpretation of Experiment 3 and removed causal claims about label exposure from the abstract. Corrected the reported performance range for NeuSymEA; no experiments were rerun.</revision>
     </paper>
     <paper id="1718">
       <!-- https://aclanthology.org/2026.emnlp-main.1718/ -->
