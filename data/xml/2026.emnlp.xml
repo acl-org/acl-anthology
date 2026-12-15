@@ -19533,11 +19533,13 @@
       <author id="kewei-tu" orcid="0000-0002-0244-8234"><first>Kewei</first><last>Tu</last><affiliation>ShanghaiTech University</affiliation></author>
       <pages>27961-27976</pages>
       <abstract>Syntactic language models (SLMs) that generate sentences along with their syntactic tree structures have shown promise in both syntactic generalization and downstream tasks. Prior studies, however, have mostly evaluated smaller models trained on less pretraining data and tested on narrower task suites. In addition, the design space of tree linearization and attention masks remains underexplored. We conduct a large-scale empirical study of 12 controlled configurations—one terminal baseline and 11 SLM variants spanning different linearizations and masks—at scales up to 1B parameters and 100B training tokens, evaluated across 11 downstream tasks and two syntactic benchmarks. The experimental results show that SLMs with standard causal attention match or exceed structural-mask variants across downstream and syntactic benchmarks. They require no architectural modifications and remain compatible with FlashAttention. We also observe that when scaling up to the 1B-parameter scale, the top-performing SLM variant no longer shows a clear advantage over a compute-matched non-structural baseline, suggesting that SLMs may become less competitive with scale. Our code is available at <url>https://github.com/qlwpc/TG-Interpolation</url>.</abstract>
-      <pdf hash="69ae477b"/>
+      <pdf hash="8457d4ef"/>
       <bibkey>wang-etal-2026-scaled</bibkey>
       <doi>10.18653/2026.emnlp-main.1225</doi>
       <url type="resource">https://github.com/qlwpc/TG-Interpolation</url>
       <video href="2026.emnlp-main.1225.mp4"/>
+      <revision id="1" hash="69ae477b"/>
+      <revision id="2" hash="8457d4ef" date="2026-12-15">Replaced BBC perplexity results affected by training–test overlap with filtered evaluations and added results for models trained on deduplicated data. Updated the interpretation and BLiMP reporting, including flagging two scores that still need candidate-uniqueness checks.</revision>
     </paper>
     <paper id="1226">
       <!-- https://aclanthology.org/2026.emnlp-main.1226/ -->
