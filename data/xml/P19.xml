@@ -5739,7 +5739,7 @@
       <author><first>Eric</first><last>Wallace</last></author>
       <author><first>Sameer</first><last>Singh</last></author>
       <author><first>Matt</first><last>Gardner</last></author>
-      <author><first>Hannaneh</first><last>Hajishirzi</last></author>
+      <author id="hannaneh-hajishirzi"><first>Hannaneh</first><last>Hajishirzi</last></author>
       <author id="luke-zettlemoyer"><first>Luke</first><last>Zettlemoyer</last></author>
       <pages>4249–4257</pages>
       <abstract>Multi-hop reading comprehension (RC) questions are challenging because they require reading and reasoning over multiple paragraphs. We argue that it can be difficult to construct large multi-hop RC datasets. For example, even highly compositional questions can be answered with a single hop if they target specific entity types, or the facts needed to answer them are redundant. Our analysis is centered on HotpotQA, where we show that single-hop reasoning can solve much more of the dataset than previously thought. We introduce a single-hop BERT-based RC model that achieves 67 F1—comparable to state-of-the-art multi-hop models. We also design an evaluation setting where humans are not shown all of the necessary paragraphs for the intended multi-hop reasoning but can still answer over 80% of questions. Together with detailed error analysis, these results suggest there should be an increasing focus on the role of evidence in multi-hop reasoning and possibly even a shift towards information retrieval style evaluations with large and diverse evidence collections.</abstract>
@@ -6034,7 +6034,7 @@
       <author><first>Tom</first><last>Kwiatkowski</last></author>
       <author id="ankur-parikh"><first>Ankur</first><last>Parikh</last></author>
       <author><first>Ali</first><last>Farhadi</last></author>
-      <author><first>Hannaneh</first><last>Hajishirzi</last></author>
+      <author id="hannaneh-hajishirzi"><first>Hannaneh</first><last>Hajishirzi</last></author>
       <pages>4430–4441</pages>
       <abstract>Existing open-domain question answering (QA) models are not suitable for real-time usage because they need to process several long documents on-demand for every input query, which is computationally prohibitive. In this paper, we introduce query-agnostic indexable representations of document phrases that can drastically speed up open-domain QA. In particular, our dense-sparse phrase encoding effectively captures syntactic, semantic, and lexical information of the phrases and eliminates the pipeline filtering of context documents. Leveraging strategies for optimizing training and inference time, our model can be trained and deployed even in a single 4-GPU server. Moreover, by representing phrases as pointers to their start and end tokens, our model indexes phrases in the entire English Wikipedia (up to 60 billion phrases) using under 2TB. Our experiments on SQuAD-Open show that our model is on par with or more accurate than previous models with 6000x reduced computational cost, which translates into at least 68x faster end-to-end inference benchmark on CPUs. Code and demo are available at nlp.cs.washington.edu/denspi</abstract>
       <pdf hash="0761dcc4"/>
@@ -8436,7 +8436,7 @@
       <author><first>Sewon</first><last>Min</last></author>
       <author><first>Victor</first><last>Zhong</last></author>
       <author id="luke-zettlemoyer"><first>Luke</first><last>Zettlemoyer</last></author>
-      <author><first>Hannaneh</first><last>Hajishirzi</last></author>
+      <author id="hannaneh-hajishirzi"><first>Hannaneh</first><last>Hajishirzi</last></author>
       <pages>6097–6109</pages>
       <abstract>Multi-hop Reading Comprehension (RC) requires reasoning and aggregation across several paragraphs. We propose a system for multi-hop RC that decomposes a compositional question into simpler sub-questions that can be answered by off-the-shelf single-hop RC models. Since annotations for such decomposition are expensive, we recast subquestion generation as a span prediction problem and show that our method, trained using only 400 labeled examples, generates sub-questions that are as effective as human-authored sub-questions. We also introduce a new global rescoring approach that considers each decomposition (i.e. the sub-questions and their answers) to select the best final answer, greatly improving overall performance. Our experiments on HotpotQA show that this approach achieves the state-of-the-art results, while providing explainable evidence for its decision making in the form of sub-questions.</abstract>
       <pdf hash="d24cabf7"/>

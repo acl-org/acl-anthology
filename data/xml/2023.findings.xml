@@ -4802,7 +4802,7 @@
       <author><first>Mike</first><last>Lewis</last><affiliation>Facebook AI Research</affiliation></author>
       <author><first>Xilun</first><last>Chen</last><affiliation>Meta AI</affiliation></author>
       <author id="wen-tau-yih" orcid="0000-0003-4263-395X"><first>Wen-tau</first><last>Yih</last><affiliation>Meta AI - FAIR</affiliation></author>
-      <author><first>Hannaneh</first><last>Hajishirzi</last><affiliation>University of Washington</affiliation></author>
+      <author id="hannaneh-hajishirzi"><first>Hannaneh</first><last>Hajishirzi</last><affiliation>University of Washington</affiliation></author>
       <author id="luke-zettlemoyer"><first>Luke</first><last>Zettlemoyer</last><affiliation>University of Washington; Meta</affiliation></author>
       <pages>2097-2118</pages>
       <abstract>Existing language models (LMs) predict tokens with a softmax over a finite vocabulary, which can make it difficult to predict rare tokens or phrases. We introduce NPM, the first nonparametric masked language model that replaces this softmax with a nonparametric distribution over every phrase in a reference corpus. NPM fills in the [MASK] solely from retrieving a token from a text corpus. We show that NPM can be efficiently trained with a contrastive objective and an in-batch approximation to full corpus retrieval. Zero-shot evaluation on 16 tasks including classification, fact probing and question answering demonstrates that NPM outperforms significantly larger parametric models, either with or without a retrieve-and-generate approach. It is particularly better at dealing with rare patterns (word senses or facts) and predicting rare or nearly unseen words (e.g., non-Latin script). We release the model and code at github.com/facebookresearch/NPM.</abstract>
@@ -6149,7 +6149,7 @@
       <author><first>Xilun</first><last>Chen</last><affiliation>Meta AI</affiliation></author>
       <author><first>Gautier</first><last>Izacard</last><affiliation>Facebook AI Research</affiliation></author>
       <author><first>Sebastian</first><last>Riedel</last><affiliation>University College London / Facebook AI Research</affiliation></author>
-      <author><first>Hannaneh</first><last>Hajishirzi</last><affiliation>University of Washington</affiliation></author>
+      <author id="hannaneh-hajishirzi"><first>Hannaneh</first><last>Hajishirzi</last><affiliation>University of Washington</affiliation></author>
       <author id="wen-tau-yih" orcid="0000-0003-4263-395X"><first>Wen-tau</first><last>Yih</last><affiliation>Meta AI - FAIR</affiliation></author>
       <pages>3650-3675</pages>
       <abstract>We study the problem of retrieval with instructions, where users provide explicit descriptions of their intent along with their queries to guide a retrieval system. Our solution is a general-purpose task-aware retrieval system, trained using multi-task instruction tuning and can follow human-written instructions to find relevant documents to a given query. We introduce the first large-scale collection of 37 retrieval datasets with instructions, BERRI, and present TART, a single multi-task retrieval system trained on BERRI with instructions that can adapt to a new task without any parameter updates. TART advances the state of the art on two zero-shot retrieval benchmarks, BEIR and LOTTE, outperforming models up to three times larger. We further introduce a new evaluation setup, X2-Retrieval, to better reflect real-world scenarios in which diverse domains and tasks are pooled. TART significantly outperforms competitive baselines in this setup, further highlighting the effectiveness of guiding retrieval with instructions.</abstract>
@@ -11104,7 +11104,7 @@
       <title>Data-Efficient Finetuning Using Cross-Task Nearest Neighbors</title>
       <author id="hamish-ivison" orcid="0000-0002-0069-7659"><first>Hamish</first><last>Ivison</last><affiliation>Allen Institute for AI</affiliation></author>
       <author id="noah-a-smith" orcid="0000-0002-2310-6380"><first>Noah A.</first><last>Smith</last><affiliation>University of Washington</affiliation></author>
-      <author><first>Hannaneh</first><last>Hajishirzi</last><affiliation>University of Washington</affiliation></author>
+      <author id="hannaneh-hajishirzi"><first>Hannaneh</first><last>Hajishirzi</last><affiliation>University of Washington</affiliation></author>
       <author id="pradeep-dasigi" orcid="0000-0001-7127-1316"><first>Pradeep</first><last>Dasigi</last><affiliation>Allen Institute for Artificial Intelligence</affiliation></author>
       <pages>9036-9061</pages>
       <abstract>Obtaining labeled data to train a model for a task of interest is often expensive. Prior work shows training models on multitask data augmented with task descriptions (prompts) effectively transfers knowledge to new tasks. Towards efficiently building task-specific models, we assume access to a small number (32-1000) of unlabeled target-task examples and use those to retrieve the most similar labeled examples from a large pool of multitask data augmented with prompts. Compared to the current practice of finetuning models on uniformly sampled prompted multitask data (e.g.: FLAN, T0), our approach of finetuning on cross-task nearest neighbors is significantly more data-efficient. Using only 2% of the data from the P3 pool without any labeled target-task data, our models outperform strong baselines trained on all available data by 3-30% on 12 out of 14 datasets representing held-out tasks including legal and scientific document QA. Similarly, models trained on cross-task nearest neighbors from SuperNaturalInstructions, representing about 5% of the pool, obtain comparable performance to state-of-the-art models on 12 held-out tasks from that pool. Moreover, the models produced by our approach also provide a better initialization than single multitask finetuned models for few-shot finetuning on target-task data, as shown by a 2-23% relative improvement over few-shot finetuned T0-3B models on 8 datasets.</abstract>
@@ -23793,7 +23793,7 @@
       <author><first>Wenlong</first><last>Zhao</last></author>
       <author><first>Rajarshi</first><last>Das</last></author>
       <author><first>Jay-Yoon</first><last>Lee</last></author>
-      <author><first>Hannaneh</first><last>Hajishirzi</last></author>
+      <author id="hannaneh-hajishirzi"><first>Hannaneh</first><last>Hajishirzi</last></author>
       <author><first>Manzil</first><last>Zaheer</last></author>
       <author><first>Andrew</first><last>McCallum</last></author>
       <pages>8414-8428</pages>
@@ -25749,7 +25749,7 @@
       <author><first>Sachin</first><last>Mehta</last></author>
       <author><first>Aditya</first><last>Kusupati</last></author>
       <author><first>Ali</first><last>Farhadi</last></author>
-      <author><first>Hannaneh</first><last>Hajishirzi</last></author>
+      <author id="hannaneh-hajishirzi"><first>Hannaneh</first><last>Hajishirzi</last></author>
       <pages>10519-10532</pages>
       <abstract>We introduce SHARCS for adaptive inference that takes into account the hardness of input samples. SHARCS can train a router on any transformer network, enabling the model to direct different samples to sub-networks with varying widths. Our experiments demonstrate that: (1) SHARCS outperforms or complements existing per-sample adaptive inference methods across various classification tasks in terms of accuracy vs. FLOPs; (2) SHARCS generalizes across different architectures and can be even applied to compressed and efficient transformer encoders to further improve their efficiency; (3) SHARCS can provide a 2 times inference speed up at an insignificant drop in accuracy.</abstract>
       <pdf hash="99931aa3"/>

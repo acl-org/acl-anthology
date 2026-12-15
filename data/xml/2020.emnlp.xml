@@ -1258,7 +1258,7 @@
       <title><fixed-case>IIRC</fixed-case>: A Dataset of Incomplete Information Reading Comprehension Questions</title>
       <author><first>James</first><last>Ferguson</last></author>
       <author><first>Matt</first><last>Gardner</last></author>
-      <author><first>Hannaneh</first><last>Hajishirzi</last></author>
+      <author id="hannaneh-hajishirzi"><first>Hannaneh</first><last>Hajishirzi</last></author>
       <author><first>Tushar</first><last>Khot</last></author>
       <author><first>Pradeep</first><last>Dasigi</last></author>
       <pages>1137–1147</pages>
@@ -2235,7 +2235,7 @@
       <author><first>Bhargavi</first><last>Paranjape</last></author>
       <author><first>Mandar</first><last>Joshi</last></author>
       <author><first>John</first><last>Thickstun</last></author>
-      <author><first>Hannaneh</first><last>Hajishirzi</last></author>
+      <author id="hannaneh-hajishirzi"><first>Hannaneh</first><last>Hajishirzi</last></author>
       <author id="luke-zettlemoyer"><first>Luke</first><last>Zettlemoyer</last></author>
       <pages>1938–1952</pages>
       <abstract>Decisions of complex models for language understanding can be explained by limiting the inputs they are provided to a relevant subsequence of the original text — a rationale. Models that condition predictions on a concise rationale, while being more interpretable, tend to be less accurate than models that are able to use the entire context. In this paper, we show that it is possible to better manage the trade-off between concise explanations and high task accuracy by optimizing a bound on the Information Bottleneck (IB) objective. Our approach jointly learns an explainer that predicts sparse binary masks over input sentences without explicit supervision, and an end-task predictor that considers only the residual sentences. Using IB, we derive a learning objective that allows direct control of mask sparsity levels through a tunable sparse prior. Experiments on the ERASER benchmark demonstrate significant gains over previous work for both task performance and agreement with human rationales. Furthermore, we find that in the semi-supervised setting, a modest amount of gold rationales (25% of training examples with gold masks) can close the performance gap with a model that uses the full input.</abstract>
@@ -6729,7 +6729,7 @@
       <title><fixed-case>A</fixed-case>mbig<fixed-case>QA</fixed-case>: Answering Ambiguous Open-domain Questions</title>
       <author><first>Sewon</first><last>Min</last></author>
       <author><first>Julian</first><last>Michael</last></author>
-      <author><first>Hannaneh</first><last>Hajishirzi</last></author>
+      <author id="hannaneh-hajishirzi"><first>Hannaneh</first><last>Hajishirzi</last></author>
       <author id="luke-zettlemoyer"><first>Luke</first><last>Zettlemoyer</last></author>
       <pages>5783–5797</pages>
       <abstract>Ambiguity is inherent to open-domain question answering; especially when exploring new topics, it can be difficult to ask questions that have a single, unambiguous answer. In this paper, we introduce AmbigQA, a new open-domain question answering task which involves finding every plausible answer, and then rewriting the question for each one to resolve the ambiguity. To study this task, we construct AmbigNQ, a dataset covering 14,042 questions from NQ-open, an existing open-domain QA benchmark. We find that over half of the questions in NQ-open are ambiguous, with diverse sources of ambiguity such as event and entity references. We also present strong baseline models for AmbigQA which we show benefit from weakly supervised learning that incorporates NQ-open, strongly suggesting our new task and data will support significant future research effort. Our data and baselines are available at <url>https://nlp.cs.washington.edu/ambigqa</url>.</abstract>
@@ -8845,7 +8845,7 @@
       <author id="lucy-lu-wang"><first>Lucy Lu</first><last>Wang</last></author>
       <author><first>Madeleine</first><last>van Zuylen</last></author>
       <author><first>Arman</first><last>Cohan</last></author>
-      <author><first>Hannaneh</first><last>Hajishirzi</last></author>
+      <author id="hannaneh-hajishirzi"><first>Hannaneh</first><last>Hajishirzi</last></author>
       <pages>7534–7550</pages>
       <abstract>We introduce scientific claim verification, a new task to select abstracts from the research literature containing evidence that SUPPORTS or REFUTES a given scientific claim, and to identify rationales justifying each decision. To study this task, we construct SciFact, a dataset of 1.4K expert-written scientific claims paired with evidence-containing abstracts annotated with labels and rationales. We develop baseline models for SciFact, and demonstrate that simple domain adaptation techniques substantially improve performance compared to models trained on Wikipedia or political news. We show that our system is able to verify claims related to COVID-19 by identifying evidence from the CORD-19 corpus. Our experiments indicate that SciFact will provide a challenging testbed for the development of new systems designed to retrieve and reason over corpora containing specialized domain knowledge. Data and code for this new task are publicly available at <url>https://github.com/allenai/scifact</url>. A leaderboard and COVID-19 fact-checking demo are available at <url>https://scifact.apps.allenai.org</url>.</abstract>
       <pdf hash="f9041c2a"/>
@@ -10253,7 +10253,7 @@
       <author><first>Jaemin</first><last>Cho</last></author>
       <author><first>Jiasen</first><last>Lu</last></author>
       <author><first>Dustin</first><last>Schwenk</last></author>
-      <author><first>Hannaneh</first><last>Hajishirzi</last></author>
+      <author id="hannaneh-hajishirzi"><first>Hannaneh</first><last>Hajishirzi</last></author>
       <author><first>Aniruddha</first><last>Kembhavi</last></author>
       <pages>8785–8805</pages>
       <abstract>Mirroring the success of masked language models, vision-and-language counterparts like VILBERT, LXMERT and UNITER have achieved state of the art performance on a variety of multimodal discriminative tasks like visual question answering and visual grounding. Recent work has also successfully adapted such models towards the generative task of image captioning. This begs the question: Can these models go the other way and generate images from pieces of text? Our analysis of a popular representative from this model family – LXMERT – finds that it is unable to generate rich and semantically meaningful imagery with its current training setup. We introduce X-LXMERT, an extension to LXMERT with training refinements including: discretizing visual representations, using uniform masking with a large range of masking ratios and aligning the right pre-training datasets to the right objectives which enables it to paint. X-LXMERT’s image generation capabilities rival state of the art generative models while its question answering and captioning abilities remains comparable to LXMERT. Finally, we demonstrate the generality of these training refinements by adding image generation capabilities into UNITER to produce X-UNITER.</abstract>
@@ -10838,7 +10838,7 @@
       <author><first>Roy</first><last>Schwartz</last></author>
       <author><first>Nicholas</first><last>Lourie</last></author>
       <author><first>Yizhong</first><last>Wang</last></author>
-      <author><first>Hannaneh</first><last>Hajishirzi</last></author>
+      <author id="hannaneh-hajishirzi"><first>Hannaneh</first><last>Hajishirzi</last></author>
       <author id="noah-a-smith"><first>Noah A.</first><last>Smith</last></author>
       <author><first>Yejin</first><last>Choi</last></author>
       <pages>9275–9293</pages>
