@@ -7,7 +7,7 @@ description: "Process ACL Anthology paper revision and erratum requests from Git
 
 Use [add_revision.py](../../../bin/add_revision.py) for revisions and errata.
 Process requests **one at a time**, normally oldest first. Pause for the user
-when a request is ambiguous or a substantive problem needs a decision.
+when a request is ambiguous or a specific problem needs a decision.
 
 When reporting a problem, a blocked request, or a decision needed from the user,
 include the full GitHub issue URL, not just its issue number.
@@ -82,12 +82,14 @@ Call `anthology.people.ingest_namespec()` for added name specifications and
 
 ### When to ask
 
+Normally process a revision requested by the original authors after verifying
+the replacement PDF. Changed or withdrawn results, unreproducible findings,
+and changed conclusions are not reasons to pause by themselves; state them
+explicitly in the revision description.
+
 - A request says **erratum**, but supplies a complete replacement paper.
   Revisions replace the paper; errata are separate documents and do not replace
   the canonical PDF. Ask before overriding the submitted type.
-- Results or conclusions change substantially, results are withdrawn, or
-  published results cannot be reproduced. Summarize the concern and propose a
-  neutral description for approval; do not silently reject or accept it.
 - The ID, attachment, requested change, or author identity is inconsistent,
   the PDF is inaccessible or invalid, or it duplicates existing history.
 - Concurrent changes affect the same paper or collection.
