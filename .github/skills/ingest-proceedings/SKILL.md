@@ -23,7 +23,9 @@ and venue rules are identical; only the run flags and event handling differ
 Fill in the template variables:
 
 - `{{REPO}}` — the acl-anthology checkout (e.g. `/Users/you/code/acl-anthology`)
-- `{{WS}}` — directory holding the proceedings tarballs/clones (e.g. `.../ws`)
+- `{{WS}}` — archive-ready source directory
+  `{{REPO}}/ingestion/YYYY-MM-DD-VENUE`, using the ingestion date and venue
+  identifier (e.g. `ingestion/2026-12-14-cleartext`)
 - `{{PARENT_EVENT}}` — *workshops only*: parent event id to colocate under
   (e.g. `acl-2026`). Omit for a main/standalone event.
 - `{{PY}}` — the project interpreter, usually `{{REPO}}/.venv/bin/python`
@@ -40,7 +42,14 @@ Fill in the template variables:
   `bin/ingest.py` calls `save_all()` only at the very end, so a failed run saves
   nothing — but PDFs may already be copied to `~/anthology-files` (harmless).
 
-## 1. Find each ingestion root
+## 1. Save sources and find each ingestion root
+
+Download or clone the supplied proceedings into `{{WS}}`, not a temporary
+directory, so they remain available for archiving after the PR merges. Keep the
+original downloads intact and extract or make any ingestion adjustments in a
+separate working copy under `{{WS}}`. Do not overwrite an existing directory or
+remove the sources during cleanup. The `ingestion/` directory is git-ignored;
+do not commit the source materials.
 
 The root is the directory passed to `bin/ingest.py`. Detection (`detect_ingestion_format`):
 - **aclpub** = `meta` file + `cdrom/` dir
@@ -272,5 +281,16 @@ venue file from a failed run), is reproducible — but keep the pre-flight fixes
 ## 6. Wrap-up
 
 - Cross-check against `.github/ingestion-review-checklist.md`.
+- When opening the ingestion PR, include `Closes #<issue-number>` in the PR
+  description for the citing ingestion issue. This makes GitHub close the issue
+  when the PR merges; a plain issue reference such as `Refs #<issue-number>`
+  does not. Do not close the issue manually before the merge.
+- When the ingestion is ready for PR, ensure the issue has `pending` and not
+  `waiting`: remove `waiting` if present and add `pending` if absent. Keep
+  category labels such as `ingestion`.
+- After the PR merges, archive the retained sources with
+  `make archive DIR={{WS}}`; do not remove them before archiving. To archive
+  every directory under `ingestion/`, run `make archive` without `DIR` only when
+  all of those sources are ready to archive.
 - Report per-volume status (DONE / FAIL+reason) and every venue/volume/name
   decision you made, so a human can review.
