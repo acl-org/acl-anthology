@@ -582,7 +582,7 @@
       <title>Multi-Adversarial Learning for Cross-Lingual Word Embeddings</title>
       <author><first>Haozhou</first><last>Wang</last></author>
       <author id="james-henderson"><first>James</first><last>Henderson</last></author>
-      <author><first>Paola</first><last>Merlo</last></author>
+      <author id="paola-merlo"><first>Paola</first><last>Merlo</last></author>
       <pages>463–472</pages>
       <abstract>Generative adversarial networks (GANs) have succeeded in inducing cross-lingual word embeddings - maps of matching words across languages - without supervision. Despite these successes, GANs’ performance for the difficult case of distant languages is still not satisfactory. These limitations have been explained by GANs’ incorrect assumption that source and target embedding spaces are related by a single linear mapping and are approximately isomorphic. We assume instead that, especially across distant languages, the mapping is only piece-wise linear, and propose a multi-adversarial learning method. This novel method induces the seed cross-lingual dictionary through multiple mappings, each induced to fit the mapping for one subspace. Our experiments on unsupervised bilingual lexicon induction and cross-lingual document classification show that this method improves performance over previous single-mapping methods, especially for distant languages.</abstract>
       <pdf hash="add22690"/>
@@ -690,7 +690,7 @@
       <author id="jonathan-h-clark"><first>Jonathan</first><last>Clark</last></author>
       <author><first>Kenton</first><last>Lee</last></author>
       <author><first>Eunsol</first><last>Choi</last></author>
-      <author><first>Hannaneh</first><last>Hajishirzi</last></author>
+      <author id="hannaneh-hajishirzi"><first>Hannaneh</first><last>Hajishirzi</last></author>
       <pages>547–564</pages>
       <abstract>Multilingual question answering tasks typically assume that answers exist in the same language as the question. Yet in practice, many languages face both information scarcity—where languages have few reference articles—and information asymmetry—where questions reference concepts from other cultures. This work extends open-retrieval question answering to a cross-lingual setting enabling questions from one language to be answered via answer content from another language. We construct a large-scale dataset built on 40K information-seeking questions across 7 diverse non-English languages that TyDi QA could not find same-language answers for. Based on this dataset, we introduce a task framework, called Cross-lingual Open-Retrieval Question Answering (XOR QA), that consists of three new tasks involving cross-lingual document retrieval from multilingual and English resources. We establish baselines with state-of-the-art machine translation systems and cross-lingual pretrained models. Experimental results suggest that XOR QA is a challenging task that will facilitate the development of novel techniques for multilingual question answering. Our data and code are available at <url>https://nlp.cs.washington.edu/xorqa/</url>.</abstract>
       <pdf hash="010faf33"/>
@@ -768,7 +768,7 @@
       <title>Get Your Vitamin <fixed-case>C</fixed-case>! Robust Fact Verification with Contrastive Evidence</title>
       <author><first>Tal</first><last>Schuster</last></author>
       <author><first>Adam</first><last>Fisch</last></author>
-      <author><first>Regina</first><last>Barzilay</last></author>
+      <author id="regina-barzilay"><first>Regina</first><last>Barzilay</last></author>
       <pages>624–643</pages>
       <abstract>Typical fact verification models use retrieved written evidence to verify claims. Evidence sources, however, often change over time as more information is gathered and revised. In order to adapt, models must be sensitive to subtle differences in supporting evidence. We present VitaminC, a benchmark infused with challenging cases that require fact verification models to discern and adjust to slight factual changes. We collect over 100,000 Wikipedia revisions that modify an underlying fact, and leverage these revisions, together with additional synthetically constructed ones, to create a total of over 400,000 claim-evidence pairs. Unlike previous resources, the examples in VitaminC are contrastive, i.e., they contain evidence pairs that are nearly identical in language and content, with the exception that one supports a given claim while the other does not. We show that training using this design increases robustness—improving accuracy by 10% on adversarial fact verification and 6% on adversarial natural language inference (NLI). Moreover, the structure of VitaminC leads us to define additional tasks for fact-checking resources: tagging relevant words in the evidence for verifying the claim, identifying factual revisions, and providing automatic edits via factually consistent text generation.</abstract>
       <pdf hash="1d86e42f"/>
@@ -5169,7 +5169,7 @@
       <author><first>Eric</first><last>Horvitz</last></author>
       <author id="daniel-s-weld"><first>Daniel</first><last>Weld</last></author>
       <author><first>Roy</first><last>Schwartz</last></author>
-      <author><first>Hannaneh</first><last>Hajishirzi</last></author>
+      <author id="hannaneh-hajishirzi"><first>Hannaneh</first><last>Hajishirzi</last></author>
       <pages>4489–4503</pages>
       <abstract>The COVID-19 pandemic has spawned a diverse body of scientific literature that is challenging to navigate, stimulating interest in automated tools to help find useful knowledge. We pursue the construction of a knowledge base (KB) of mechanisms—a fundamental concept across the sciences, which encompasses activities, functions and causal relations, ranging from cellular processes to economic impacts. We extract this information from the natural language of scientific papers by developing a broad, unified schema that strikes a balance between relevance and breadth. We annotate a dataset of mechanisms with our schema and train a model to extract mechanism relations from papers. Our experiments demonstrate the utility of our KB in supporting interdisciplinary scientific search over COVID-19 literature, outperforming the prominent PubMed search in a study with clinical experts. Our search engine, dataset and code are publicly available.</abstract>
       <pdf hash="d9e9c175"/>
@@ -5957,7 +5957,7 @@
       <author><first>Darsh</first><last>Shah</last></author>
       <author><first>Lili</first><last>Yu</last></author>
       <author><first>Tao</first><last>Lei</last></author>
-      <author><first>Regina</first><last>Barzilay</last></author>
+      <author id="regina-barzilay"><first>Regina</first><last>Barzilay</last></author>
       <pages>5213–5222</pages>
       <abstract>We present a method for generating comparative summaries that highlight similarities and contradictions in input documents. The key challenge in creating such summaries is the lack of large parallel training data required for training typical summarization systems. To this end, we introduce a hybrid generation approach inspired by traditional concept-to-text systems. To enable accurate comparison between different sources, the model first learns to extract pertinent relations from input documents. The content planning component uses deterministic operators to aggregate these relations after identifying a subset for inclusion into a summary. The surface realization component lexicalizes this information using a text-infilling language model. By separately modeling content selection and realization, we can effectively train them with limited annotations. We implemented and tested the model in the domain of nutrition and health – rife with inconsistencies. Compared to conventional methods, our framework leads to more faithful, relevant and aggregation-sensitive summarization – while being equally fluent.</abstract>
       <pdf hash="b96b7717"/>
@@ -6128,7 +6128,7 @@
       <author><first>Gabriel</first><last>Ilharco</last></author>
       <author><first>Rowan</first><last>Zellers</last></author>
       <author><first>Ali</first><last>Farhadi</last></author>
-      <author><first>Hannaneh</first><last>Hajishirzi</last></author>
+      <author id="hannaneh-hajishirzi"><first>Hannaneh</first><last>Hajishirzi</last></author>
       <pages>5367–5377</pages>
       <abstract>The success of large-scale contextual language models has attracted great interest in probing what is encoded in their representations. In this work, we consider a new question: to what extent contextual representations of concrete nouns are aligned with corresponding visual representations? We design a probing model that evaluates how effective are text-only representations in distinguishing between matching and non-matching visual representations. Our findings show that language representations alone provide a strong signal for retrieving image patches from the correct object categories. Moreover, they are effective in retrieving specific instances of image patches; textual context plays an important role in this process. Visually grounded language models slightly outperform text-only language models in instance retrieval, but greatly under-perform humans. We hope our analyses inspire future research in understanding and improving the visual capabilities of language models.</abstract>
       <pdf hash="81ce6752"/>
@@ -7685,7 +7685,7 @@
       <title>Beyond Paragraphs: <fixed-case>NLP</fixed-case> for Long Sequences</title>
       <author><first>Iz</first><last>Beltagy</last></author>
       <author><first>Arman</first><last>Cohan</last></author>
-      <author><first>Hannaneh</first><last>Hajishirzi</last></author>
+      <author id="hannaneh-hajishirzi"><first>Hannaneh</first><last>Hajishirzi</last></author>
       <author><first>Sewon</first><last>Min</last></author>
       <author id="matthew-e-peters"><first>Matthew E.</first><last>Peters</last></author>
       <pages>20–24</pages>
