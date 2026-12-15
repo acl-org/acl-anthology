@@ -331,7 +331,7 @@ class PersonIndex(SlottedDict[Person]):
         raised_exceptions = []
         for collection in iterator:
             for volume in collection.volumes():
-                context: CollectionItem = volume
+                context: CollectionItem[Any] = volume
                 try:
                     self._add_to_index(
                         volume.editors, volume.full_id_tuple, during_build=True

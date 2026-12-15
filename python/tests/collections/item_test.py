@@ -12,10 +12,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import attrs
 import pytest
 
 from acl_anthology import Anthology
 from acl_anthology.collections import (
+    AuthoredRecord,
     CollectionItem,
     Frontmatter,
     Media,
@@ -65,6 +67,30 @@ def test_identified_items_share_an_interface_not_a_paper_type(anthology, volume)
     assert anthology.get_frontmatter(frontmatter.full_id) is frontmatter
     assert anthology.get_record_by_bibkey(media.bibkey) is media
     assert anthology.get_paper_by_bibkey(media.bibkey) is None
+
+
+def test_shared_item_fields_are_declared_once_on_the_base(volume):
+    volume.ingest_date = "2026-05-01"
+    items = (
+        volume,
+        volume.create_paper(title="A paper", doi="10.0/paper"),
+        volume.create_frontmatter(),
+        volume.create_media(title="A keynote", type=MediaType.KEYNOTE),
+    )
+    for item in items:
+        fields = attrs.fields_dict(type(item))
+        for name in ("parent", "doi", "urls", "_ingest_date"):
+            assert fields[name].inherited, (type(item).__name__, name)
+        # Frontmatter narrows `id` to the fixed value "0"
+        assert fields["id"].inherited != isinstance(item, Frontmatter)
+        # Generic code can rely on these without hasattr() checks
+        assert item.urls == ()
+        assert item.ingest_date.isoformat() == "2026-05-01"
+    assert [item.doi for item in items] == [None, "10.0/paper", None, None]
+    for cls in (Paper, Media):
+        assert attrs.fields_dict(cls)["title"].inherited
+        assert issubclass(cls, AuthoredRecord)
+    assert len(volume) == 3 and set(volume) == {"0", "1", "2"}
 
 
 def test_media_has_its_own_xml_and_roundtrips(anthology, volume):

@@ -24,6 +24,7 @@ from pathlib import Path
 from rich.progress import track
 from slugify import slugify
 from typing import (
+    Any,
     cast,
     overload,
     Iterable,
@@ -328,7 +329,9 @@ class Anthology:
             for collection in self.collections.values():
                 yield from collection.records()
 
-    def items(self, full_id: Optional[AnthologyID] = None) -> Iterator[CollectionItem]:
+    def items(
+        self, full_id: Optional[AnthologyID] = None
+    ) -> Iterator[CollectionItem[Any]]:
         """Iterate over all identified collection items, including volumes."""
         if full_id is not None:
             item = self.get(full_id)
@@ -356,7 +359,7 @@ class Anthology:
         """Iterate over standalone media, optionally restricted to an Anthology ID."""
         yield from (item for item in self.records(full_id) if isinstance(item, Media))
 
-    def get(self, full_id: AnthologyID) -> Optional[Collection | CollectionItem]:
+    def get(self, full_id: AnthologyID) -> Optional[Collection | CollectionItem[Any]]:
         """Access collections, volumes, and papers, depending on the provided ID.
 
         Parameters:

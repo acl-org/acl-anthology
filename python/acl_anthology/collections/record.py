@@ -16,15 +16,15 @@ from __future__ import annotations
 
 from abc import abstractmethod
 import datetime
-from typing import Any, Iterable, Optional, TYPE_CHECKING, cast
+from typing import Any, ClassVar, Iterable, Optional, TYPE_CHECKING, cast
 
 import attrs
-from attrs import define, field, validators as v
+from attrs import converters, define, field, setters, validators as v
 import langcodes
 from lxml import etree
 from lxml.builder import E
 
-from .item import CollectionItem
+from .item import CollectionItem, update_person_itemids
 from .types import MediaType, PaperDeletionType, PaperType, VolumeType
 from .. import constants
 from ..config import config
@@ -33,14 +33,17 @@ from ..files import (
     AudioReference,
     PDFReference,
     PDFThumbnailReference,
-    URLReference,
     VideoReference,
 )
+from ..people import NameSpecification
+from ..text import MarkupText, to_markuptext
 from ..utils.attrs import (
-    ConvertableIntoDate,
     attach_custom_repr,
+    attach_parent,
     auto_validate_types,
     date_to_str,
+    into_namespec_tuple,
+    track_modifications,
 )
 from ..utils.citation import citeproc_render_html, render_acl_citation
 from ..utils.ids import AnthologyIDTuple
@@ -48,13 +51,11 @@ from ..utils.latex import make_bibtex_entry
 
 if TYPE_CHECKING:
     from ..anthology import Anthology
-    from ..people import NameSpecification
-    from ..text import MarkupText
     from ..utils.latex import SerializableAsBibTeX
     from .collection import Collection
     from .event import Event
+    from .volume import Volume  # noqa: F401 (used in a string base-class subscript)
     from .paper import Award, PaperEditorialNote, PaperErratum, PaperRevision
-    from .volume import Volume
 
 
 @attach_custom_repr
@@ -99,32 +100,36 @@ def validate_attachment(_: Record, __: Any, value: Any) -> None:
         )
 
 
-class Record(CollectionItem):
-    """Shared identity, metadata views, and citation behavior for volume children.
+@define(
+    field_transformer=auto_validate_types,
+    on_setattr=[setters.convert, setters.validate, track_modifications],
+)
+class Record(CollectionItem["Volume"]):
+    """Base class for citable items contained in a volume.
 
-    Concrete record types own their fields and XML serializers. This class
-    does not make media or frontmatter instances of Paper.
+    Provides the fields, metadata defaults, and citation behavior shared by
+    papers, frontmatter, and media.  Concrete record types add their own fields
+    and XML serializers; this class does not make media or frontmatter
+    instances of `Paper`.
+
+    Attributes:
+        bibkey: Bibliography key, e.g. for BibTeX.  Must be unique across all records in the Anthology.
+        attachments: File attachments of this record, as tuples of the format `(type_of_attachment, attachment_file)`; can be empty.
     """
 
-    __slots__ = ()
-    parent: Volume
-
-    @property
-    @abstractmethod
-    def bibkey(self) -> str:
-        """The record's unique citation key."""
-
-    @bibkey.setter
-    @abstractmethod
-    def bibkey(self, value: str) -> None: ...
-
-    @property
-    @abstractmethod
-    def _ingest_date(self) -> Optional[str]: ...
-
-    @_ingest_date.setter
-    @abstractmethod
-    def _ingest_date(self, value: Optional[str]) -> None: ...
+    bibkey: str = field(
+        validator=v.matches_re(constants.RE_BIBKEY),
+        on_setattr=[setters.validate, track_modifications, update_bibkey],
+    )
+    attachments: tuple[tuple[str, AttachmentReference], ...] = field(
+        default=(),
+        converter=tuple,
+        validator=v.deep_iterable(
+            member_validator=validate_attachment,
+            iterable_validator=v.instance_of(tuple),
+        ),
+        kw_only=True,
+    )
 
     @property
     @abstractmethod
@@ -146,6 +151,9 @@ class Record(CollectionItem):
     @property
     def full_id_tuple(self) -> AnthologyIDTuple:
         return (self.parent.parent.id, self.parent.id, self.id)
+
+    def _fallback_ingest_date(self) -> datetime.date:
+        return self.parent.ingest_date
 
     @property
     def web_url(self) -> str:
@@ -176,10 +184,6 @@ class Record(CollectionItem):
         return self.deletion is not None
 
     @property
-    def doi(self) -> Optional[str]:
-        return None
-
-    @property
     def pages(self) -> Optional[str]:
         return None
 
@@ -198,14 +202,6 @@ class Record(CollectionItem):
     @property
     def note(self) -> Optional[str]:
         return None
-
-    @property
-    def attachments(self) -> tuple[tuple[str, AttachmentReference], ...]:
-        return ()
-
-    @property
-    def urls(self) -> tuple[tuple[str, URLReference], ...]:
-        return ()
 
     @property
     def videos(self) -> tuple[VideoReference, ...]:
@@ -266,16 +262,6 @@ class Record(CollectionItem):
     @property
     def venue_ids(self) -> tuple[str, ...]:
         return self.parent.venue_ids
-
-    @property
-    def ingest_date(self) -> datetime.date:
-        if self._ingest_date is None:
-            return self.parent.ingest_date
-        return datetime.date.fromisoformat(self._ingest_date)
-
-    @ingest_date.setter
-    def ingest_date(self, value: ConvertableIntoDate) -> None:
-        self._ingest_date = date_to_str(value)
 
     @property
     @abstractmethod
@@ -385,26 +371,104 @@ class Record(CollectionItem):
         return f"[{self.title.as_text()}]({self.web_url}) ({suffix})"
 
 
+@define(
+    field_transformer=auto_validate_types,
+    on_setattr=[setters.convert, setters.validate, track_modifications],
+)
+class AuthoredRecord(Record):
+    """Base class for records with their own title, contributors, and descriptive metadata.
+
+    Shared by papers and media; frontmatter instead derives its title and
+    contributors from its volume.
+
+    Attributes:
+        title: The title of the record.
+        authors: Names of authors associated with this record; can be empty.
+        editors: Names of editors associated with this record.  If empty, these are inherited from the parent volume.
+        videos: Zero or more references to video recordings.
+        audios: Zero or more references to audio recordings.
+        abstract: The full abstract.
+        deletion: A notice of the record's retraction or removal, if applicable.
+        language: The language this record is (mainly) in.  When given, this should be a ISO 639-2 code (e.g. "eng"), though occasionally IETF is used (e.g. "pt-BR").
+        month: The month of publication.  If not set on the record, this is inherited from the parent volume.
+        note: A note attached to this record.  Used very sparingly.
+    """
+
+    _namespec_fields: ClassVar[tuple[str, ...]] = ("authors", "_editors")
+
+    title: MarkupText = field(converter=to_markuptext)
+    authors: tuple[NameSpecification, ...] = field(
+        default=(),
+        converter=into_namespec_tuple,
+        on_setattr=[
+            setters.convert,
+            setters.validate,
+            attach_parent,
+            update_person_itemids,
+            track_modifications,
+        ],
+    )
+    _editors: tuple[NameSpecification, ...] = field(
+        default=(),
+        converter=into_namespec_tuple,
+        on_setattr=[
+            setters.convert,
+            setters.validate,
+            attach_parent,
+            update_person_itemids,
+            track_modifications,
+        ],
+    )
+    videos: tuple[VideoReference, ...] = field(
+        default=(), converter=tuple
+    )  # auto_validate_types covers this, so no validator necessary
+    audios: tuple[AudioReference, ...] = field(default=(), converter=tuple)
+    abstract: Optional[MarkupText] = field(
+        default=None, converter=converters.optional(to_markuptext)
+    )
+    deletion: Optional[DeletionNotice] = field(
+        default=None, validator=v.optional(v.instance_of(DeletionNotice))
+    )
+    language: Optional[str] = field(default=None)
+    _month: Optional[str] = field(default=None)
+    note: Optional[str] = field(default=None)
+
+    def __attrs_post_init__(self) -> None:
+        for namespec in self.namespecs:
+            namespec.parent = self
+
+    @property
+    def editors(self) -> tuple[NameSpecification, ...]:
+        """The editors for this record. Uses the record's own editor list if set, otherwise inherited from the parent Volume."""
+        return self._editors or self.parent.editors
+
+    @editors.setter
+    def editors(self, value: Iterable[NameSpecification]) -> None:
+        self._editors = into_namespec_tuple(value)
+
+    @property
+    def month(self) -> Optional[str]:
+        """The month of publication. Uses the record's own month if set, otherwise inherited from the parent Volume."""
+        if self._month is None:
+            return self.parent.month
+        return self._month
+
+    @month.setter
+    def month(self, value: Optional[str]) -> None:
+        self._month = value
+
+
 class PDFRecord(Record):
-    """Shared PDF/revision access for papers and frontmatter, not media."""
+    """Mixin providing PDF and revision access for papers and frontmatter, not media.
+
+    This class has no instance layout of its own, so it can be combined with
+    [AuthoredRecord][acl_anthology.collections.record.AuthoredRecord].  Classes
+    using it must define `_pdf` and `_revisions` fields.
+    """
 
     __slots__ = ()
-
-    @property
-    @abstractmethod
-    def _pdf(self) -> Optional[PDFReference]: ...
-
-    @_pdf.setter
-    @abstractmethod
-    def _pdf(self, value: Optional[PDFReference]) -> None: ...
-
-    @property
-    @abstractmethod
-    def _revisions(self) -> tuple[PaperRevision, ...]: ...
-
-    @_revisions.setter
-    @abstractmethod
-    def _revisions(self, value: tuple[PaperRevision, ...]) -> None: ...
+    _pdf: Optional[PDFReference]
+    _revisions: tuple[PaperRevision, ...]
 
     @property
     def pdf(self) -> Optional[PDFReference]:

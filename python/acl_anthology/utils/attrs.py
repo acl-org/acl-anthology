@@ -57,7 +57,7 @@ def track_namespec_modifications(
 
 
 def track_modifications(
-    obj: CollectionItem | Event | Talk, attr: attrs.Attribute[Any], value: T
+    obj: CollectionItem[Any] | Event | Talk, attr: attrs.Attribute[Any], value: T
 ) -> T:
     if attr.name != "parent":
         obj.collection.is_modified = True
@@ -256,7 +256,7 @@ def into_str_tuple(value: Iterable[str]) -> tuple[str, ...]:
 
 
 def attach_parent(
-    item: CollectionItem | Talk,
+    item: CollectionItem[Any] | Talk,
     attr: attrs.Attribute[Any],
     value: tuple[NameSpecification, ...],
 ) -> tuple[NameSpecification, ...]:

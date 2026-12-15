@@ -10,7 +10,7 @@
 {{ $papers := slice }}
 {{ $has_unlinked := false }}
 {{ range $person.papers }}
-  {{ $paper := index (index hugo.Data.papers (index (split . "-") 0)) . }}
+  {{ $paper := index (index hugo.Data.records (index (split . "-") 0)) . }}
   {{ if and (not $paper.retracted) (not $paper.removed) }}
     {{ $name := $canonical_name }}{{ $first := $person.first | default "" }}{{ $last := $person.last }}
     {{ $linked := false }}

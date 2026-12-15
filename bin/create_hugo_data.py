@@ -867,6 +867,9 @@ def export_people(anthology: Anthology, builddir, dryrun):
                 "slug": person_id,
                 "papers": [paper.full_id for paper in papers],
                 "media": [item.full_id for item in media],
+                # Papers (incl. frontmatter of edited volumes) and media in one
+                # chronological list for the author page
+                "items": [item.full_id for item in items],
                 "volumes": [volume.full_id for volume in edited_volumes],
                 "coauthors": sorted(
                     anthology.people.find_coauthors_counter(

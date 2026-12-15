@@ -28,11 +28,12 @@ from .types import (
 )
 from .paper import Award, Paper
 from .item import CollectionItem
-from .record import DeletionNotice, Record
+from .record import AuthoredRecord, DeletionNotice, PDFRecord, Record
 from .frontmatter import Frontmatter
 from .media import Media
 
 __all__ = [
+    "AuthoredRecord",
     "Award",
     "BibkeyIndex",
     "Collection",
@@ -49,6 +50,7 @@ __all__ = [
     "Paper",
     "PaperDeletionType",
     "PaperType",
+    "PDFRecord",
     "Record",
     "Talk",
     "Volume",

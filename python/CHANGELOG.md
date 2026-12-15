@@ -6,7 +6,8 @@
 
 - Support for Python 3.15.
 - `MarkupText.as_html()` now takes a `render_paragraphs` argument; if True, the text is wrapped in `<p>` tags, with `<par/>` starting a new paragraph.
-- `CollectionItem` provides the shared identity/contributor interface; distinct `Paper`, `Frontmatter`, and `Media` records share bibliography behavior without sharing paper identity or XML tags.
+- `CollectionItem` is the common base of volumes, papers, frontmatter, and media, and declares their shared fields (`id`, `parent`, `doi`, `urls`, `ingest_date`) once. `Record` adds citation keys, attachments, and bibliography behavior; `AuthoredRecord` adds the title, contributor, and descriptive fields shared by `Paper` and `Media`; the `PDFRecord` mixin adds PDF handling to `Paper` and `Frontmatter`. These records do not share paper identity or XML tags.
+- `containers.DictMixin` provides the dictionary behavior of `SlottedDict` without declaring any fields, so classes such as `Volume` can combine it with another slotted base.
 - Generic `items()`, `records()`, `get_record()`, and citation-key lookups, plus `get_media()`, `get_frontmatter()`, and `create_frontmatter()`.
 - Citable media volumes and recording genres (talks, meetings, podcasts, panels, tutorials, interviews, lectures, and ceremonies), `Volume.create_media()`, and media iterators on Anthology, volumes, events, and people.
 - Audio references with independent publication-permission and availability flags, exact release dates, duration, episode identifiers, and licenses; media-aware BibTeX, CSL-JSON, and ACL citations.

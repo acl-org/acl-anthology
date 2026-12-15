@@ -15,13 +15,12 @@
 from __future__ import annotations
 
 import attrs
-from attrs import define, field, converters, setters, validators as v
+from attrs import define, field, setters, validators as v
 import datetime
-import itertools as it
 from lxml import etree
 from lxml.builder import E
 import sys
-from typing import Any, ClassVar, Iterable, Optional, TYPE_CHECKING
+from typing import Any, Iterable, Optional, TYPE_CHECKING
 
 if sys.version_info >= (3, 13):
     from warnings import deprecated
@@ -29,36 +28,31 @@ else:
     from typing_extensions import deprecated
 
 from .. import constants
-from ..exceptions import AnthologyInvalidIDError, AnthologyXMLError
+from ..exceptions import AnthologyXMLError
 from ..files import (
     AttachmentReference,
     AudioReference,
     PDFReference,
     URLReference,
     VideoReference,
-    validate_url_tuple,
 )
 from ..people import NameSpecification
 from ..text import MarkupText, to_markuptext
 from ..utils.attrs import (
     attach_custom_repr,
-    attach_parent,
     auto_validate_types,
     date_to_str,
     int_to_str,
-    into_namespec_tuple,
     track_modifications,
 )
-from ..utils.ids import is_valid_item_id
 from ..utils.logging import get_logger
 from .types import EditorialNoteType, PaperType, VolumeType
 from .types import PaperDeletionType as PaperDeletionType
-from .item import update_person_itemids, validate_pdf
+from .item import validate_pdf
 from .record import (
+    AuthoredRecord,
     DeletionNotice as PaperDeletionNotice,
     PDFRecord,
-    update_bibkey,
-    validate_attachment,
 )
 
 if TYPE_CHECKING:
@@ -275,6 +269,26 @@ def _check_revisions_pdf_names(
     _check_pdf_names(paper, "v", value)
 
 
+def pdf_field() -> Any:
+    """Define the `_pdf` field of a [PDFRecord][acl_anthology.collections.record.PDFRecord]."""
+    return field(default=None, validator=validate_pdf)
+
+
+def revisions_field() -> Any:
+    """Define the `_revisions` field of a [PDFRecord][acl_anthology.collections.record.PDFRecord]."""
+    return field(
+        default=(),
+        converter=tuple,
+        validator=[
+            v.deep_iterable(
+                member_validator=v.instance_of(PaperRevision),
+                iterable_validator=v.instance_of(tuple),
+            ),  # necessary because auto_validate_types cannot cover this
+            _check_revisions_pdf_names,
+        ],
+    )
+
+
 def _into_award_tuple(value: Iterable[str | Award]) -> tuple[Award, ...]:
     if isinstance(value, str):
         raise TypeError(
@@ -290,7 +304,7 @@ def _into_award_tuple(value: Iterable[str | Award]) -> tuple[Award, ...]:
     field_transformer=auto_validate_types,
     on_setattr=[setters.convert, setters.validate, track_modifications],
 )
-class Paper(PDFRecord):
+class Paper(AuthoredRecord, PDFRecord):
     """A printed paper, distinct from frontmatter and standalone media.
 
     Info:
@@ -325,46 +339,7 @@ class Paper(PDFRecord):
         type: Whether this is a regular paper or backmatter.
     """
 
-    _namespec_fields: ClassVar[tuple[str, ...]] = ("authors", "_editors")
-    id: str = field(converter=int_to_str)  # validator defined below
-    parent: Volume = field(repr=False, eq=False)
-    bibkey: str = field(
-        validator=v.matches_re(constants.RE_BIBKEY),
-        on_setattr=[setters.validate, track_modifications, update_bibkey],
-    )
-    title: MarkupText = field(converter=to_markuptext)
-
-    attachments: tuple[tuple[str, AttachmentReference], ...] = field(
-        default=(),
-        converter=tuple,
-        validator=v.deep_iterable(
-            member_validator=validate_attachment,
-            iterable_validator=v.instance_of(tuple),
-        ),
-    )
-    authors: tuple[NameSpecification, ...] = field(
-        default=(),
-        converter=into_namespec_tuple,
-        on_setattr=[
-            setters.convert,
-            setters.validate,
-            attach_parent,
-            update_person_itemids,
-            track_modifications,
-        ],
-    )
     awards: tuple[Award, ...] = field(default=(), converter=_into_award_tuple)
-    _editors: tuple[NameSpecification, ...] = field(
-        default=(),
-        converter=into_namespec_tuple,
-        on_setattr=[
-            setters.convert,
-            setters.validate,
-            attach_parent,
-            update_person_itemids,
-            track_modifications,
-        ],
-    )
     _errata: tuple[PaperErratum, ...] = field(
         default=(),
         converter=tuple,
@@ -376,57 +351,15 @@ class Paper(PDFRecord):
             _check_errata_pdf_names,
         ],
     )
-    _revisions: tuple[PaperRevision, ...] = field(
-        default=(),
-        converter=tuple,
-        validator=[
-            v.deep_iterable(
-                member_validator=v.instance_of(PaperRevision),
-                iterable_validator=v.instance_of(tuple),
-            ),  # necessary because auto_validate_types cannot cover this
-            _check_revisions_pdf_names,
-        ],
-    )
-    videos: tuple[VideoReference, ...] = field(
-        default=(), converter=tuple
-    )  # auto_validate_types covers this, so no validator necessary
-    audios: tuple[AudioReference, ...] = field(default=(), converter=tuple)
-    urls: tuple[tuple[str, URLReference], ...] = field(
-        default=(),
-        converter=tuple,
-        validator=v.deep_iterable(
-            member_validator=validate_url_tuple,
-            iterable_validator=v.instance_of(tuple),
-        ),  # necessary because auto_validate_types cannot cover this
-    )
-
-    abstract: Optional[MarkupText] = field(
-        default=None, converter=converters.optional(to_markuptext)
-    )
-    deletion: Optional[PaperDeletionNotice] = field(
-        default=None, validator=v.optional(v.instance_of(PaperDeletionNotice))
-    )
-    doi: Optional[str] = field(default=None)
+    _revisions: tuple[PaperRevision, ...] = revisions_field()
     editorial_note: Optional[PaperEditorialNote] = field(
         default=None, validator=v.optional(v.instance_of(PaperEditorialNote))
     )
-    _ingest_date: Optional[str] = field(
-        default=None,
-        converter=date_to_str,
-        validator=v.optional(v.matches_re(constants.RE_ISO_DATE)),
-    )
     _journal_issue: Optional[str] = field(default=None, alias="issue")
     _journal_title: Optional[str] = field(default=None, alias="journal")
-    language: Optional[str] = field(default=None)
-    _month: Optional[str] = field(default=None)
-    note: Optional[str] = field(default=None)
     pages: Optional[str] = field(default=None)
-    _pdf: Optional[PDFReference] = field(default=None)
+    _pdf: Optional[PDFReference] = pdf_field()
     type: PaperType = field(default=PaperType.PAPER, converter=PaperType)
-
-    def __attrs_post_init__(self) -> None:
-        for namespec in it.chain(self.authors, self._editors):
-            namespec.parent = self
 
     @type.validator
     def _check_type(self, _: Any, value: PaperType) -> None:
@@ -434,15 +367,6 @@ class Paper(PDFRecord):
             raise ValueError(
                 "Frontmatter is a separate record; use Volume.create_frontmatter()"
             )
-
-    @id.validator
-    def _check_id(self, _: Any, value: str) -> None:
-        if not is_valid_item_id(value):
-            raise AnthologyInvalidIDError(value, "not a valid paper ID")
-
-    @_pdf.validator
-    def _check_pdf(self, _: Any, value: Any) -> None:
-        validate_pdf(self, _, value)
 
     @property
     def bibtype(self) -> str:
@@ -462,28 +386,6 @@ class Paper(PDFRecord):
             return "article-journal"
         # else:
         return "paper-conference"
-
-    @property
-    def month(self) -> Optional[str]:
-        """The month of publication. Uses the paper's own month if set, otherwise inherited from the parent Volume."""
-        if self._month is None:
-            return self.parent.month
-        return self._month
-
-    @month.setter
-    def month(self, value: Optional[str]) -> None:
-        self._month = value
-
-    @property
-    def editors(self) -> tuple[NameSpecification, ...]:
-        """The editors for this paper. Uses the paper's own editor list if set, otherwise inherited from the parent Volume."""
-        if self._editors:
-            return self._editors
-        return self.parent.editors
-
-    @editors.setter
-    def editors(self, value: Iterable[NameSpecification]) -> None:
-        self._editors = into_namespec_tuple(value)
 
     @property
     def journal_issue(self) -> Optional[str]:
