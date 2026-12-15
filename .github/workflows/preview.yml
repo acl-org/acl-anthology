@@ -10,6 +10,9 @@
 # PRs). For anything else, add the "preview" label to the PR manually to request
 # a build.
 #
+# Successful builds link the current PR checklist and notify linked ingestion
+# issues once.
+#
 # PRs coming from forks never get preview builds for security reasons – this
 # workflow will post a notice on the PR to clarify this if a preview would
 # otherwise be expected.
@@ -21,11 +24,6 @@ on:
     types: [opened, edited, synchronize, labeled]
     branches:
     - master
-
-# only run one at a time per PR
-concurrency:
-  group: preview-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -102,6 +100,10 @@ jobs:
 
   preview:
     needs: decide
+    # Non-building PR edits must not cancel an active preview.
+    concurrency:
+      group: preview-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
     # IMPORTANT: `head.repo.full_name == github.repository` restricts this to
     # PRs from branches within our own repo. Do not remove this check: this job
     # runs arbitrary repo code (`make check site preview`) and publishes with a
@@ -118,8 +120,11 @@ jobs:
       with:
         # Check out the PR's actual head commit (not the ephemeral merge
         # commit that `pull_request` checks out by default), so the preview
-        # reflects exactly what's on the branch.
+        # reflects exactly what's on the branch. Full history is needed so
+        # `get_changes_from_git_diff.py` can compute the merge-base against the
+        # PR base branch.
         ref: ${{ github.event.pull_request.head.sha }}
+        fetch-depth: 0
 
     - id: prerequisites
       uses: ./.github/actions/install-build-prerequisites
@@ -145,17 +150,19 @@ jobs:
     - name: List changes
       shell: bash
       env:
+        BASE_REF: ${{ github.event.pull_request.base.sha || 'origin/master' }}
         PREVIEW_URL: https://preview.aclanthology.org/${{ steps.extract_branch.outputs.branch }}
       run: |
-        set -euo pipefail
-        changes=$(git diff --name-only HEAD origin/master | uv run python ./bin/get_changes_from_git_diff.py "$PREVIEW_URL")
-        echo "changes=$changes" >> "$GITHUB_OUTPUT"
+        changes=$(uv run --frozen python ./bin/get_changes_from_git_diff.py --base "${BASE_REF}" "${PREVIEW_URL}")
+        {
+          echo "changes<<EOF_CHANGES"
+          if [ -n "${changes}" ]; then
+            echo "* Potential changes of interest:"
+            echo "${changes}"
+          fi
+          echo "EOF_CHANGES"
+        } >> "$GITHUB_OUTPUT"
       id: list_changes
-#    - name: list volumes debug
-#      shell: bash
-#      run: |
-#        git diff --name-only HEAD origin/master
-#        git diff --name-only HEAD origin/master | python ./bin/volumes_from_diff.py https://preview.aclanthology.org/${{ steps.extract_branch.outputs.branch }}
     - name: Build website preview
       shell: bash
       env:
@@ -170,7 +177,7 @@ jobs:
         message: |
           Build successful. Some useful links:
           * Complete site preview: https://preview.aclanthology.org/${{ steps.extract_branch.outputs.branch }}
-          * Potential changes of interest: ${{ steps.list_changes.outputs.changes }}
+          ${{ steps.list_changes.outputs.changes }}
 
           This preview will be removed when the branch is merged.
         repo-token: ${{ secrets.GITHUB_TOKEN }}
@@ -179,7 +186,11 @@ jobs:
       uses: actions/github-script@v9
       with:
         script: |
-          const pr = context.payload.pull_request;
+          const { data: pr } = await github.rest.pulls.get({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            pull_number: context.payload.pull_request.number,
+          });
           if (!/^ingest\b/i.test(pr.title)) return;
 
           const body = pr.body || '';
@@ -201,7 +212,10 @@ jobs:
 
           const lines = updated.split(/\r?\n/);
           const blockStart = lines.findIndex(line => line.trim() === linkedPreviewHeading);
-          if (blockStart === -1) return;
+          if (blockStart === -1) {
+            core.warning('No preview checklist found in the current PR body; ingestion reviewers were not notified.');
+            return;
+          }
 
           let blockEnd = blockStart + 1;
           while (blockEnd < lines.length && lines[blockEnd].trim() !== '') {

@@ -71,9 +71,7 @@ def manifest():
                 "duration": 3600,
                 "abstract": "An entirely fabricated episode for testing.",
                 "license": "https://creativecommons.org/licenses/by/4.0/",
-                "links": [
-                    {"type": "transcript", "url": "https://example.org/transcript"}
-                ],
+                "links": [{"type": "slides", "url": "https://example.org/slides"}],
             }
         ],
     }
@@ -92,7 +90,7 @@ def test_ingest_media_persists_ids_and_metadata(anthology, manifest):
     assert item.publication_date == "2026-03-21"
     assert item.duration == 3600
     assert item.episode == "7"
-    assert item.urls[0][0] == "transcript"
+    assert item.urls[0][0] == "slides"
     assert item.authors[0].resolve().id == "rhea-example/unverified"
     assert not list((anthology.datadir / "xml").glob("*.xml"))
     anthology.save_all()

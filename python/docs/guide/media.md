@@ -86,7 +86,7 @@ Optional metadata includes:
 | `license` | URL describing a known license. Absence does not imply an open license. |
 | `language` | Recording language, using the existing language-code convention. |
 | `abstract` | Reviewed description or summary, not an automatically generated transcript. |
-| `urls` | Typed links, e.g. `slides`, `transcript`, `captions`, `paper`, `source`, or `website`. |
+| `urls` | Typed links using the types allowed by the XML schema, e.g. `slides`, `presentation`, `handbook`, or `website`. |
 | `doi` | An already assigned DOI, if applicable. Conference DOI automation deliberately skips media. |
 
 ### Recording references and permissions

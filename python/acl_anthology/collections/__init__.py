@@ -18,7 +18,14 @@ from .bibkeys import BibkeyIndex
 from .eventindex import EventIndex
 from .event import Event, Talk
 from .volume import Volume
-from .types import EventLink, MediaType, PaperDeletionType, PaperType, VolumeType
+from .types import (
+    EditorialNoteType,
+    EventLink,
+    MediaType,
+    PaperDeletionType,
+    PaperType,
+    VolumeType,
+)
 from .paper import Award, Paper
 from .item import CollectionItem
 from .record import DeletionNotice, Record
@@ -32,6 +39,7 @@ __all__ = [
     "CollectionIndex",
     "CollectionItem",
     "DeletionNotice",
+    "EditorialNoteType",
     "Event",
     "EventIndex",
     "EventLink",

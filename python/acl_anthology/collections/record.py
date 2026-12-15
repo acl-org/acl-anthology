@@ -53,7 +53,7 @@ if TYPE_CHECKING:
     from ..utils.latex import SerializableAsBibTeX
     from .collection import Collection
     from .event import Event
-    from .paper import Award, PaperErratum, PaperRevision
+    from .paper import Award, PaperEditorialNote, PaperErratum, PaperRevision
     from .volume import Volume
 
 
@@ -165,6 +165,10 @@ class Record(CollectionItem):
 
     @property
     def deletion(self) -> Optional[DeletionNotice]:
+        return None
+
+    @property
+    def editorial_note(self) -> Optional[PaperEditorialNote]:
         return None
 
     @property

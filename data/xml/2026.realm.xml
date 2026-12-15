@@ -36,6 +36,7 @@
       <pdf hash="0095e2a1"/>
       <bibkey>pedada-etal-2026-shared</bibkey>
       <doi>10.18653/2026.realm-1.1</doi>
+      <video href="2026.realm-1.1.mp4"/>
     </paper>
     <paper id="2">
       <!-- https://aclanthology.org/2026.realm-1.2/ -->
@@ -56,10 +57,11 @@
       <title>Silent Locale Corruption: Diagnosing and Mitigating <fixed-case>C</fixed-case>hinese-Locale Semantic Failures in <fixed-case>LLM</fixed-case> Tool Calling</title>
       <author id="ruiyang-zhang-0890" orcid="0009-0006-5976-0890" openreview="~Ruiyang_Zhang7"><first>Ruiyang</first><last>Zhang</last><affiliation>Ryonix Labs</affiliation></author>
       <pages>27-37</pages>
-      <abstract>When a language-model agent fills tool-call arguments, the argument value is the action: 转一万二 ("transfer twelve thousand") must become transfer(12000), and 两斤苹果 ("two jin of apples") must become order(weight_kg=1.0). We show that today’s LLMs silently corrupt such values when Chinese locale semantics must be converted into canonical arguments — producing schema-valid, confidently wrong actions that no validator catches. We introduce ZhToolLocale, a diagnostic benchmark with machine-computed gold values (lunar-calendar libraries, deterministic numeral and unit parsers), paraphrase triplets, and a pre-registered audit protocol; we report 95% bootstrap confidence intervals and significance tests for every headline claim. Across six models from five families — including two Chinese-trained — we find: (1) lunar-calendar conversion degrades significantly in every model (all p ≤ .031) and catastrophically in five of six (0–28%, vs. ~100% on fixed-date controls); a pre-registered matched-pair control refuted our initial memorization hypothesis — explicit lunar dates are, if anything, easier than festival names — indicating genuine conversion difficulty rather than recall; (2) Chinese-centric training confers a sizable advantage at the large tier (deepseek-chat: 93.3% overall, 81% lunar — the strongest model tested) but does not rescue the 7B tier (qwen2.5: lunar 3%); (3) paraphrase disagreement detects scattered errors (precision up to 0.92) but is structurally blind to consistent mis-conversion, which we quantify; (4) a deterministic converter restores 94.8–100% accuracy with significant gains for three models (all p ≤ .0012), but routing is tier-governed: frontier models route voluntarily (93–99%), a mid-tier model improves only under an explicit mandate, and two 7–8B models cannot be made to route at all (gains non-significant) — implying that deployable-tier safety must be architectural rather than prompted. We release the benchmark as a generator whose golds are computed on demand, with a per-category deployment card.</abstract>
+      <abstract>When a language-model agent fills tool-call arguments, the argument value is the action: 转一万二 (“transfer twelve thousand”) must become transfer(12000), and 两斤苹果 (“two jin of apples”) must become order(weight_kg=1.0). We show that today’s LLMs silently corrupt such values when Chinese locale semantics must be converted into canonical arguments — producing schema-valid, confidently wrong actions that no validator catches. We introduce ZhToolLocale, a diagnostic benchmark with machine-computed gold values (lunar-calendar libraries, deterministic numeral and unit parsers), paraphrase triplets, and a pre-registered audit protocol; we report 95% bootstrap confidence intervals and significance tests for every headline claim. Across six models from five families — including two Chinese-trained — we find: (1) lunar-calendar conversion degrades significantly in every model (all p ≤ .031) and catastrophically in five of six (0–28%, vs. ~100% on fixed-date controls); a pre-registered matched-pair control refuted our initial memorization hypothesis — explicit lunar dates are, if anything, easier than festival names — indicating genuine conversion difficulty rather than recall; (2) Chinese-centric training confers a sizable advantage at the large tier (deepseek-chat: 93.3% overall, 81% lunar — the strongest model tested) but does not rescue the 7B tier (qwen2.5: lunar 3%); (3) paraphrase disagreement detects scattered errors (precision up to 0.92) but is structurally blind to consistent mis-conversion, which we quantify; (4) a deterministic converter restores 94.8–100% accuracy with significant gains for three models (all p ≤ .0012), but routing is tier-governed: frontier models route voluntarily (93–99%), a mid-tier model improves only under an explicit mandate, and two 7–8B models cannot be made to route at all (gains non-significant) — implying that deployable-tier safety must be architectural rather than prompted. We release the benchmark as a generator whose golds are computed on demand, with a per-category deployment card.</abstract>
       <pdf hash="bfc25ec4"/>
       <bibkey>zhang-2026-silent-locale</bibkey>
       <doi>10.18653/2026.realm-1.3</doi>
+      <video href="2026.realm-1.3.mp4"/>
     </paper>
     <paper id="4">
       <!-- https://aclanthology.org/2026.realm-1.4/ -->
@@ -78,12 +80,13 @@
     <paper id="5">
       <!-- https://aclanthology.org/2026.realm-1.5/ -->
       <title>Do Context Files Help Coding Agents? A Two-Agent Ablation Study on Real Repositories</title>
-      <author openreview="~Prakhar_Khatri1"><first>Prakhar</first><last>Khatri</last><affiliation>Indian Institute of Technology, Roorkee</affiliation></author>
+      <author id="prakhar-khatri" orcid="0009-0003-4921-6275" openreview="~Prakhar_Khatri1"><first>Prakhar</first><last>Khatri</last><affiliation>Indian Institute of Technology, Roorkee</affiliation></author>
       <pages>57-67</pages>
       <abstract>Persistent context files (AGENTS.md, CLAUDE.md) are standard practice for guiding AI coding agents, yet evidence for their effectiveness is contradictory. We present a controlled ablation of context-injection strategy across two frontier agents (Claude Code and Codex), 17 real tasks from 3 repositories, and 288 evaluated runs with gold-test evaluation. Context strategy does not measurably move correctness on either agent (bounded to <tex-math>\leq</tex-math>10–15pp via equivalence testing). A failure-mode triage reveals why: agents fail on implementation skill—feature design, pattern selection, exact wiring—not missing repository knowledge that a context file could supply; a manipulation probe confirms the real AGENTS.md never converts a near-miss to a pass on either agent. We further show that borderline task difficulty is agent-specific (Spearman <tex-math>\rho=0.75</tex-math>), offering a candidate explanation for prior contradictions: single-agent studies draw tasks from different agents’ informative bands. We release all code, data, and analysis.</abstract>
       <pdf hash="e0581a82"/>
       <bibkey>khatri-2026-context</bibkey>
       <doi>10.18653/2026.realm-1.5</doi>
+      <video href="2026.realm-1.5.mp4"/>
     </paper>
     <paper id="6">
       <!-- https://aclanthology.org/2026.realm-1.6/ -->
@@ -98,17 +101,19 @@
       <pdf hash="b0b57f4e"/>
       <bibkey>jia-etal-2026-causal</bibkey>
       <doi>10.18653/2026.realm-1.6</doi>
+      <video href="2026.realm-1.6.mp4"/>
     </paper>
     <paper id="7">
       <!-- https://aclanthology.org/2026.realm-1.7/ -->
       <title>Measuring the Serving Stack Instead of the Model: Hidden Confounds in Local Tool-Use Evaluation</title>
-      <author openreview="~Lijuan_Tang2"><first>Lijuan</first><last>Tang</last></author>
+      <author id="lijuan-tang" orcid="0009-0001-2855-6129" openreview="~Lijuan_Tang2"><first>Lijuan</first><last>Tang</last></author>
       <author openreview="~Yuemeng_Zheng1"><first>Yuemeng</first><last>Zheng</last></author>
       <pages>86-94</pages>
       <abstract>A coding agent must emit a valid tool call—a parseable invocation of a tool in the provided schema—before the harness can execute its chosen action. We study how local serving stacks affect this protocol step and show that measured outcomes can depend on the serving layer rather than model behavior alone. In Ollama, the default tools= request is gated per model by a static template flag: some models are accepted and return calls as text, some return native tool_calls, while Phi-3 and Gemma-3 are rejected before inference. In our harness, rejection and retry exhaustion are not preserved as structured failure metadata, so downstream analysis can misclassify them as model non-calls and naively report 0% fidelity. Adding a text tool list while retaining the native channel recovers much of the measured fidelity for accepted models, whereas a uniform text protocol reduces fidelity for Llama-3.2, which has native tool-call support. Cross-stack probes on Ollama, llama.cpp, vLLM, and SGLang show different handling of the same request. Constrained decoding removes parse failures but can induce non-termination, and turn-pooled versus per-instance estimates differ by up to about 55 points. We conclude with a checklist for treating serving behavior as part of the evaluation protocol.</abstract>
       <pdf hash="ae5bf578"/>
       <bibkey>tang-zheng-2026-measuring</bibkey>
       <doi>10.18653/2026.realm-1.7</doi>
+      <video href="2026.realm-1.7.mp4"/>
     </paper>
     <paper id="8">
       <!-- https://aclanthology.org/2026.realm-1.8/ -->
@@ -121,6 +126,7 @@
       <pdf hash="1a771c77"/>
       <bibkey>li-etal-2026-authentic</bibkey>
       <doi>10.18653/2026.realm-1.8</doi>
+      <video href="2026.realm-1.8.mp4"/>
     </paper>
     <paper id="9">
       <!-- https://aclanthology.org/2026.realm-1.9/ -->
@@ -134,6 +140,7 @@
       <pdf hash="1deabea7"/>
       <bibkey>srivastava-etal-2026-grasp</bibkey>
       <doi>10.18653/2026.realm-1.9</doi>
+      <video href="2026.realm-1.9.mp4"/>
     </paper>
     <paper id="10">
       <!-- https://aclanthology.org/2026.realm-1.10/ -->
@@ -144,6 +151,7 @@
       <pdf hash="c3ca8c88"/>
       <bibkey>liu-2026-answer</bibkey>
       <doi>10.18653/2026.realm-1.10</doi>
+      <video href="2026.realm-1.10.mp4"/>
     </paper>
     <paper id="11">
       <!-- https://aclanthology.org/2026.realm-1.11/ -->
@@ -168,6 +176,7 @@
       <pdf hash="23eb3092"/>
       <bibkey>zhang-li-2026-agent</bibkey>
       <doi>10.18653/2026.realm-1.12</doi>
+      <video href="2026.realm-1.12.mp4"/>
     </paper>
     <paper id="13">
       <!-- https://aclanthology.org/2026.realm-1.13/ -->
@@ -204,6 +213,7 @@
       <pdf hash="a555ecc9"/>
       <bibkey>qiao-2026-credit</bibkey>
       <doi>10.18653/2026.realm-1.15</doi>
+      <video href="2026.realm-1.15.mp4"/>
     </paper>
     <paper id="16">
       <!-- https://aclanthology.org/2026.realm-1.16/ -->
@@ -232,6 +242,8 @@
       <pdf hash="44b5b5a9"/>
       <bibkey>li-etal-2026-stac</bibkey>
       <doi>10.18653/2026.realm-1.17</doi>
+      <url type="resource">https://github.com/amazon-science/MultiTurnAgentAttack</url>
+      <video href="2026.realm-1.17.mp4"/>
     </paper>
     <paper id="18">
       <!-- https://aclanthology.org/2026.realm-1.18/ -->
@@ -243,6 +255,7 @@
       <pdf hash="bb70a81c"/>
       <bibkey>maraj-sethi-2026-query</bibkey>
       <doi>10.18653/2026.realm-1.18</doi>
+      <video href="2026.realm-1.18.mp4"/>
     </paper>
     <paper id="19">
       <!-- https://aclanthology.org/2026.realm-1.19/ -->
@@ -259,6 +272,7 @@
       <pdf hash="ea91fd26"/>
       <bibkey>chen-etal-2026-explicit</bibkey>
       <doi>10.18653/2026.realm-1.19</doi>
+      <video href="2026.realm-1.19.mp4"/>
     </paper>
     <paper id="20">
       <!-- https://aclanthology.org/2026.realm-1.20/ -->
@@ -313,12 +327,13 @@
     <paper id="24">
       <!-- https://aclanthology.org/2026.realm-1.24/ -->
       <title>Where the Tokens Go: A Measured Anatomy of <fixed-case>LLM</fixed-case> Agent Trajectory Costs</title>
-      <author openreview="~Tommy_Tran1"><first>Tommy</first><last>Tran</last></author>
+      <author id="tommy-tran" orcid="0009-0001-3592-5252" openreview="~Tommy_Tran1"><first>Tommy</first><last>Tran</last></author>
       <pages>365-373</pages>
       <abstract>Tool-using agents repeatedly transmit prompts and conversation history, but aggregate token counts obscure which components drive cost. We introduce a five-component accounting convention for append-only agent loops, using provider usage records and fixed-prefix token-count probes without a local tokenizer. With prompt caching disabled, in 954 episodes (4891 requests) from one claude-haiku-4-5-20251001 model across three synthetic task families, the recurring fixed prefix accounts for 76.6% of baseline input tokens. Tool schemas contribute 69.1%, echoed assistant output 6.5%, and the tool-result residual, including framing, 16.9%. A descriptive fit to continuing episodes gives per-step input growth of about 363 tokens; longer-horizon cost ratios are extrapolations. Across the same 144 tasks, family-informed tool pruning reduces mean cost by 24.1% with a success difference of -1.4 percentage points (paired 95% CI [-3.5, 0.0]). A rolling history window saves 2.0% with identical observed outcomes. Truncating results at 600 characters reduces success from 98.6% to 47.2% while more than doubling mean cost alongside longer unsuccessful episodes. These findings apply to the tested model, mock tools, and short horizons. The accompanying package reproduces the analysis from frozen usage logs and prefix counts.</abstract>
       <pdf hash="3d13e242"/>
       <bibkey>tran-2026-tokens</bibkey>
       <doi>10.18653/2026.realm-1.24</doi>
+      <video href="2026.realm-1.24.mp4"/>
     </paper>
     <paper id="25">
       <!-- https://aclanthology.org/2026.realm-1.25/ -->
@@ -345,6 +360,7 @@
       <pdf hash="7e23e720"/>
       <bibkey>schewior-etal-2026-tool</bibkey>
       <doi>10.18653/2026.realm-1.26</doi>
+      <video href="2026.realm-1.26.mp4"/>
     </paper>
     <paper id="27">
       <!-- https://aclanthology.org/2026.realm-1.27/ -->
@@ -357,6 +373,7 @@
       <pdf hash="55cde498"/>
       <bibkey>dhanyamraju-etal-2026-autonomous</bibkey>
       <doi>10.18653/2026.realm-1.27</doi>
+      <video href="2026.realm-1.27.mp4"/>
     </paper>
     <paper id="28">
       <!-- https://aclanthology.org/2026.realm-1.28/ -->
@@ -368,6 +385,7 @@
       <pdf hash="f6283d3c"/>
       <bibkey>baral-sigdel-2026-toolmisusebench</bibkey>
       <doi>10.18653/2026.realm-1.28</doi>
+      <video href="2026.realm-1.28.mp4"/>
     </paper>
     <paper id="29">
       <!-- https://aclanthology.org/2026.realm-1.29/ -->
@@ -390,6 +408,7 @@
       <pdf hash="142315ef"/>
       <bibkey>tao-ishikawa-2026-externalizing</bibkey>
       <doi>10.18653/2026.realm-1.30</doi>
+      <video href="2026.realm-1.30.mp4"/>
     </paper>
     <paper id="31">
       <!-- https://aclanthology.org/2026.realm-1.31/ -->
@@ -427,6 +446,7 @@
       <pdf hash="95843762"/>
       <bibkey>marjanovic-etal-2026-mo</bibkey>
       <doi>10.18653/2026.realm-1.33</doi>
+      <video href="2026.realm-1.33.mp4"/>
     </paper>
     <paper id="34">
       <!-- https://aclanthology.org/2026.realm-1.34/ -->
@@ -441,6 +461,7 @@
       <pdf hash="7f9282bd"/>
       <bibkey>liu-etal-2026-careful</bibkey>
       <doi>10.18653/2026.realm-1.34</doi>
+      <video href="2026.realm-1.34.mp4"/>
     </paper>
     <paper id="35">
       <!-- https://aclanthology.org/2026.realm-1.35/ -->
@@ -453,6 +474,7 @@
       <pdf hash="3ec97203"/>
       <bibkey>dao-etal-2026-weighted</bibkey>
       <doi>10.18653/2026.realm-1.35</doi>
+      <video href="2026.realm-1.35.mp4"/>
     </paper>
     <paper id="36">
       <!-- https://aclanthology.org/2026.realm-1.36/ -->
@@ -467,6 +489,7 @@
       <pdf hash="1be9a3d4"/>
       <bibkey>xiao-etal-2026-acies</bibkey>
       <doi>10.18653/2026.realm-1.36</doi>
+      <video href="2026.realm-1.36.mp4"/>
     </paper>
     <paper id="37">
       <!-- https://aclanthology.org/2026.realm-1.37/ -->
@@ -477,6 +500,7 @@
       <pdf hash="8896d91a"/>
       <bibkey>simhadri-2026-capability</bibkey>
       <doi>10.18653/2026.realm-1.37</doi>
+      <video href="2026.realm-1.37.mp4"/>
     </paper>
     <paper id="38">
       <!-- https://aclanthology.org/2026.realm-1.38/ -->
@@ -504,6 +528,7 @@
       <pdf hash="e595db24"/>
       <bibkey>harish-2026-two</bibkey>
       <doi>10.18653/2026.realm-1.39</doi>
+      <video href="2026.realm-1.39.mp4"/>
     </paper>
     <paper id="40">
       <!-- https://aclanthology.org/2026.realm-1.40/ -->
@@ -529,6 +554,7 @@
       <pdf hash="fc419a6c"/>
       <bibkey>bose-etal-2026-v</bibkey>
       <doi>10.18653/2026.realm-1.41</doi>
+      <video href="2026.realm-1.41.mp4"/>
     </paper>
     <paper id="42">
       <!-- https://aclanthology.org/2026.realm-1.42/ -->
@@ -542,6 +568,7 @@
       <pdf hash="cff5b497"/>
       <bibkey>schewior-etal-2026-agenticloci</bibkey>
       <doi>10.18653/2026.realm-1.42</doi>
+      <video href="2026.realm-1.42.mp4"/>
     </paper>
     <paper id="43">
       <!-- https://aclanthology.org/2026.realm-1.43/ -->
@@ -554,6 +581,7 @@
       <pdf hash="2f44ea58"/>
       <bibkey>bilgin-etal-2026-capture</bibkey>
       <doi>10.18653/2026.realm-1.43</doi>
+      <video href="2026.realm-1.43.mp4"/>
     </paper>
     <paper id="44">
       <!-- https://aclanthology.org/2026.realm-1.44/ -->
@@ -565,6 +593,7 @@
       <pdf hash="84858167"/>
       <bibkey>gao-jiang-2026-hiring</bibkey>
       <doi>10.18653/2026.realm-1.44</doi>
+      <video href="2026.realm-1.44.mp4"/>
     </paper>
     <paper id="45">
       <!-- https://aclanthology.org/2026.realm-1.45/ -->
@@ -576,6 +605,7 @@
       <pdf hash="7c792f87"/>
       <bibkey>vohra-xu-2026-research</bibkey>
       <doi>10.18653/2026.realm-1.45</doi>
+      <video href="2026.realm-1.45.mp4"/>
     </paper>
     <paper id="46">
       <!-- https://aclanthology.org/2026.realm-1.46/ -->
@@ -586,6 +616,7 @@
       <pdf hash="c9d38e46"/>
       <bibkey>pothuru-2026-failures</bibkey>
       <doi>10.18653/2026.realm-1.46</doi>
+      <video href="2026.realm-1.46.mp4"/>
     </paper>
     <paper id="47">
       <!-- https://aclanthology.org/2026.realm-1.47/ -->
@@ -598,6 +629,7 @@
       <pdf hash="0c20bb1d"/>
       <bibkey>rallabandi-etal-2026-agent</bibkey>
       <doi>10.18653/2026.realm-1.47</doi>
+      <video href="2026.realm-1.47.mp4"/>
     </paper>
     <paper id="48">
       <!-- https://aclanthology.org/2026.realm-1.48/ -->
@@ -612,6 +644,7 @@
       <pdf hash="1028f1ef"/>
       <bibkey>chauhan-etal-2026-api</bibkey>
       <doi>10.18653/2026.realm-1.48</doi>
+      <video href="2026.realm-1.48.mp4"/>
     </paper>
     <paper id="49">
       <!-- https://aclanthology.org/2026.realm-1.49/ -->
@@ -622,6 +655,7 @@
       <pdf hash="6e88e8d0"/>
       <bibkey>aluguvelly-2026-beating</bibkey>
       <doi>10.18653/2026.realm-1.49</doi>
+      <video href="2026.realm-1.49.mp4"/>
     </paper>
     <paper id="50">
       <!-- https://aclanthology.org/2026.realm-1.50/ -->
@@ -644,12 +678,14 @@
       <author openreview="~Lei_Yu33"><first>Lei</first><last>Yu</last></author>
       <author id="tong-yang" orcid="0000-0003-2402-5854" openreview="~Tong_Yang6"><first>Tong</first><last>Yang</last><affiliation>Peking University</affiliation></author>
       <author id="yinjun-han" orcid="0000-0001-5578-2351" openreview="~Yinjun_Han1"><first>Yinjun</first><last>Han</last></author>
-      <author openreview="~Hong_Gao6"><first>Hong</first><last>Gao</last><affiliation>ZTE Corporation</affiliation></author>
+      <author id="hong-gao" orcid="0009-0002-5677-0947" openreview="~Hong_Gao6"><first>Hong</first><last>Gao</last><affiliation>ZTE Corporation</affiliation></author>
       <pages>764-773</pages>
-      <abstract>Large Language Models (LLMs) are increasingly serving as autonomous agents, and their utilization of external tools via the Model Context Protocol (MCP) is considered a future trend. Current MCP evaluation sets suffer from issues such as reliance on external MCP services and a lack of difficulty awareness. To address these limitations, we propose MCPAgentBench, a benchmark based on real-world MCP definitions designed to evaluate the tool-use capabilities of agents. We construct a dataset containing authentic tasks and simulated MCP tools. The evaluation employs a dynamic sandbox environment that presents agents with candidate tool lists containing distractors, thereby testing their tool selection and discrimination abilities. Furthermore, we introduce comprehensive metrics to measure both task completion rates and execution efficiency. Experiments conducted on state-of-the-art LLMs reveal significant performance differences in handling complex, multi-step tool invocations. All code is open-source at https://github.com/Brunestuder/MCPAgentBench.</abstract>
+      <abstract>Large Language Models (LLMs) are increasingly serving as autonomous agents, and their utilization of external tools via the Model Context Protocol (MCP) is considered a future trend. Current MCP evaluation sets suffer from issues such as reliance on external MCP services and a lack of difficulty awareness. To address these limitations, we propose MCPAgentBench, a benchmark based on real-world MCP definitions designed to evaluate the tool-use capabilities of agents. We construct a dataset containing authentic tasks and simulated MCP tools. The evaluation employs a dynamic sandbox environment that presents agents with candidate tool lists containing distractors, thereby testing their tool selection and discrimination abilities. Furthermore, we introduce comprehensive metrics to measure both task completion rates and execution efficiency. Experiments conducted on state-of-the-art LLMs reveal significant performance differences in handling complex, multi-step tool invocations. All code is open-source at <url>https://github.com/Brunestuder/MCPAgentBench</url>.</abstract>
       <pdf hash="5ebe2f34"/>
       <bibkey>liu-etal-2026-mcpagentbench</bibkey>
       <doi>10.18653/2026.realm-1.51</doi>
+      <url type="resource">https://github.com/Brunestuder/MCPAgentBench</url>
+      <video href="2026.realm-1.51.mp4"/>
     </paper>
     <paper id="52">
       <!-- https://aclanthology.org/2026.realm-1.52/ -->
@@ -661,6 +697,7 @@
       <pdf hash="d2cd1b94"/>
       <bibkey>ballal-v-r-2026-grounding</bibkey>
       <doi>10.18653/2026.realm-1.52</doi>
+      <video href="2026.realm-1.52.mp4"/>
     </paper>
     <paper id="53">
       <!-- https://aclanthology.org/2026.realm-1.53/ -->
@@ -674,6 +711,7 @@
       <pdf hash="ea6f54fc"/>
       <bibkey>prokopiou-etal-2026-drives</bibkey>
       <doi>10.18653/2026.realm-1.53</doi>
+      <video href="2026.realm-1.53.mp4"/>
     </paper>
     <paper id="54">
       <!-- https://aclanthology.org/2026.realm-1.54/ -->
@@ -684,6 +722,7 @@
       <pdf hash="30145d68"/>
       <bibkey>mazumdar-2026-runtime</bibkey>
       <doi>10.18653/2026.realm-1.54</doi>
+      <video href="2026.realm-1.54.mp4"/>
     </paper>
     <paper id="55">
       <!-- https://aclanthology.org/2026.realm-1.55/ -->
@@ -698,6 +737,7 @@
       <pdf hash="7d10f0c4"/>
       <bibkey>akbar-etal-2026-bayesian</bibkey>
       <doi>10.18653/2026.realm-1.55</doi>
+      <video href="2026.realm-1.55.mp4"/>
     </paper>
     <paper id="56">
       <!-- https://aclanthology.org/2026.realm-1.56/ -->
@@ -721,6 +761,7 @@
       <pdf hash="e97aff0b"/>
       <bibkey>xie-etal-2026-ears</bibkey>
       <doi>10.18653/2026.realm-1.57</doi>
+      <video href="2026.realm-1.57.mp4"/>
     </paper>
     <paper id="58">
       <!-- https://aclanthology.org/2026.realm-1.58/ -->
@@ -737,6 +778,7 @@
       <pdf hash="25831b52"/>
       <bibkey>guo-etal-2026-exgql</bibkey>
       <doi>10.18653/2026.realm-1.58</doi>
+      <video href="2026.realm-1.58.mp4"/>
     </paper>
     <paper id="59">
       <!-- https://aclanthology.org/2026.realm-1.59/ -->
@@ -764,6 +806,7 @@
       <pdf hash="1da90aab"/>
       <bibkey>kostova-gievska-2026-role</bibkey>
       <doi>10.18653/2026.realm-1.60</doi>
+      <video href="2026.realm-1.60.mp4"/>
     </paper>
     <paper id="61">
       <!-- https://aclanthology.org/2026.realm-1.61/ -->
@@ -775,6 +818,7 @@
       <pdf hash="9e468c46"/>
       <bibkey>vohra-ravikiran-2026-audit</bibkey>
       <doi>10.18653/2026.realm-1.61</doi>
+      <video href="2026.realm-1.61.mp4"/>
     </paper>
     <paper id="62">
       <!-- https://aclanthology.org/2026.realm-1.62/ -->
@@ -787,6 +831,7 @@
       <pdf hash="cae64d59"/>
       <bibkey>abaskohi-etal-2026-sedima</bibkey>
       <doi>10.18653/2026.realm-1.62</doi>
+      <video href="2026.realm-1.62.mp4"/>
     </paper>
     <paper id="63">
       <!-- https://aclanthology.org/2026.realm-1.63/ -->
@@ -826,6 +871,7 @@
       <pdf hash="3ce6a7d3"/>
       <bibkey>qiu-2026-bioscireview</bibkey>
       <doi>10.18653/2026.realm-1.65</doi>
+      <video href="2026.realm-1.65.mp4"/>
     </paper>
     <paper id="66">
       <!-- https://aclanthology.org/2026.realm-1.66/ -->
@@ -851,6 +897,7 @@
       <pdf hash="ea10971f"/>
       <bibkey>liu-etal-2026-testing</bibkey>
       <doi>10.18653/2026.realm-1.67</doi>
+      <video href="2026.realm-1.67.mp4"/>
     </paper>
     <paper id="68">
       <!-- https://aclanthology.org/2026.realm-1.68/ -->
@@ -860,7 +907,7 @@
       <author openreview="~Atsushi_Yoshino1"><first>Atsushi</first><last>Yoshino</last><affiliation>Mamezou CO., Ltd.</affiliation></author>
       <author id="hirotsugu-ohba" orcid="0000-0002-2076-7538" openreview="~Hirotsugu_OHBA1"><first>Hirotsugu</first><last>Ohba</last><affiliation>Rikkyo University (St. Paul's University)</affiliation></author>
       <pages>986-1002</pages>
-      <abstract>Agentic autonomy is essential for large language models (LLMs) to function as agentic AI systems, yet existing benchmarks often emphasize operational aspects, or HOW an agent behaves, such as tool use. The ability to reconsider the user’s underlying purpose, or WHY the agent acts, remains underexplored. We define this capability as "purpose-reflective autonomy" and introduce CaseInterviewBench, an interactive, interview-style benchmark inspired by consultant recruitment. The benchmark contains 104 predefined scenarios, each with public background context, an initial request, hidden facts, and ground-truth problem formulations and resolutions. The target LLM asks questions to uncover hidden facts, then identifies the actual problem and proposes a resolution, enabling us to observe how it infers, revises, and refines its understanding of the scenario’s underlying purpose in a structured setting. We evaluate hidden-fact disclosure, final problem formulation, and resolution using rule-based metrics and LLM-as-a-judge assessments. Across several frontier and open-weight models, we found substantial room for improvement. We also observed severe violations in which some models fabricated facilitator responses during the benchmark flow, potentially creating serious risks in agentic execution.</abstract>
+      <abstract>Agentic autonomy is essential for large language models (LLMs) to function as agentic AI systems, yet existing benchmarks often emphasize operational aspects, or HOW an agent behaves, such as tool use. The ability to reconsider the user’s underlying purpose, or WHY the agent acts, remains underexplored. We define this capability as “purpose-reflective autonomy” and introduce CaseInterviewBench, an interactive, interview-style benchmark inspired by consultant recruitment. The benchmark contains 104 predefined scenarios, each with public background context, an initial request, hidden facts, and ground-truth problem formulations and resolutions. The target LLM asks questions to uncover hidden facts, then identifies the actual problem and proposes a resolution, enabling us to observe how it infers, revises, and refines its understanding of the scenario’s underlying purpose in a structured setting. We evaluate hidden-fact disclosure, final problem formulation, and resolution using rule-based metrics and LLM-as-a-judge assessments. Across several frontier and open-weight models, we found substantial room for improvement. We also observed severe violations in which some models fabricated facilitator responses during the benchmark flow, potentially creating serious risks in agentic execution.</abstract>
       <pdf hash="cfb1f5dd"/>
       <bibkey>ishikawa-etal-2026-caseinterviewbench</bibkey>
       <doi>10.18653/2026.realm-1.68</doi>
@@ -889,17 +936,21 @@
       <bibkey>vo-etal-2026-causal</bibkey>
       <abstract>LLM agents that repair failures often discard successful corrections, forcing later episodes to rediscover similar solutions. We study whether finalized repair outcomes can improve subsequent Text-to-SQL episodes without parameter updates. We introduce MERIT, a training-free agent that maintains an online dual-polarity memory of oracle-verified corrections and observed unsuccessful directions. Under oracle-assisted benchmark feedback, only memories from earlier finalized episodes are eligible for retrieval. A deterministic classifier assigns a coarse failure type, which conditions a hybrid lexical-dense retriever before the frozen model generates each revision. Using Qwen2.5-7B-Instruct with identical initial predictions and repair budgets, MERIT improves execution accuracy over stateless iterative repair from 66.34% to 69.79% on Spider and from 47.35% to 48.44% on BIRD. Paired analyses provide clear evidence for the Spider gain but weaker evidence on BIRD. MERIT is not reliably separated from untyped dynamic retrieval on either benchmark, while Reflexion-style memory reaches 51.24% on BIRD at substantially higher inference cost. Ablations show that negative memory contributes modestly, the value of type conditioning and lexical-dense ranking is dataset dependent, and schema-local experience provides the most consistent benefit. These results clarify when causal cross-query memory improves repair and when broader memory representations remain preferable. Our implementation is available here: <url>https://github.com/nhatkhangcs/merit</url></abstract>
       <doi>10.18653/2026.realm-1.70</doi>
+      <url type="resource">https://github.com/nhatkhangcs/merit</url>
+      <video href="2026.realm-1.70.mp4"/>
     </paper>
     <paper id="71">
       <!-- https://aclanthology.org/2026.realm-1.71/ -->
       <title>Chronicle: Cut-Point Replay for Regression Testing of <fixed-case>LLM</fixed-case> Agents</title>
-      <author openreview="~Tisha_Chawla1"><first>Tisha</first><last>Chawla</last><affiliation>Microsoft</affiliation></author>
-      <author openreview="~Susheem_Koul1"><first>Susheem</first><last>Koul</last><affiliation>Birla Institute of Technology and Science</affiliation></author>
+      <author id="tisha-chawla" orcid="0009-0003-9722-5221" openreview="~Tisha_Chawla1"><first>Tisha</first><last>Chawla</last><affiliation>Microsoft</affiliation></author>
+      <author id="susheem-koul" orcid="0009-0002-7615-114X" openreview="~Susheem_Koul1"><first>Susheem</first><last>Koul</last><affiliation>Birla Institute of Technology and Science</affiliation></author>
       <pages>1026-1031</pages>
-      <abstract>Large language model responses are non-deterministic, so failures in LLM agents are hard to reproduce: a failure depends on inference that is not bitwise reproducible, on tools that read changing state, and on a multi-step trajectory that a re-run rarely repeats. Record-and-replay makes a run reproducible, but existing agent tooling records runs only to trace or score them, not to test a code change against them. We present Chronicle, which records an agent run at its non-deterministic boundaries as immutable envelopes and replays it from the record. Its central operation, cut-point replay, serves a chosen subset of boundaries from the record and executes the complementary subset live with new code, turning a recorded incident into a regression test that runs in continuous integration. On a benchmark of 6 recorded failures with simulated model boundaries, recording adds 23 μs per crossing (0.008% of an assumed 300 ms model call), full replay issues zero model calls and is bit-stable across 20 repetitions, and cut-point tests fail on faulty code and pass on guarded and benign changes for all 6 incidents. In a mutation study of the guarded tools, cut-point tests catch every mutant that lets the recorded unsafe action through, while a baseline that stubs every boundary, using the same assertion, catches none. Chronicle and the benchmark are publicly available at https://github.com/theagentplane/chronicle.</abstract>
+      <abstract>Large language model responses are non-deterministic, so failures in LLM agents are hard to reproduce: a failure depends on inference that is not bitwise reproducible, on tools that read changing state, and on a multi-step trajectory that a re-run rarely repeats. Record-and-replay makes a run reproducible, but existing agent tooling records runs only to trace or score them, not to test a code change against them. We present Chronicle, which records an agent run at its non-deterministic boundaries as immutable envelopes and replays it from the record. Its central operation, cut-point replay, serves a chosen subset of boundaries from the record and executes the complementary subset live with new code, turning a recorded incident into a regression test that runs in continuous integration. On a benchmark of 6 recorded failures with simulated model boundaries, recording adds 23 μs per crossing (0.008% of an assumed 300 ms model call), full replay issues zero model calls and is bit-stable across 20 repetitions, and cut-point tests fail on faulty code and pass on guarded and benign changes for all 6 incidents. In a mutation study of the guarded tools, cut-point tests catch every mutant that lets the recorded unsafe action through, while a baseline that stubs every boundary, using the same assertion, catches none. Chronicle and the benchmark are publicly available at <url>https://github.com/theagentplane/chronicle</url>.</abstract>
       <pdf hash="bf76e7ad"/>
       <bibkey>chawla-koul-2026-chronicle</bibkey>
       <doi>10.18653/2026.realm-1.71</doi>
+      <url type="resource">https://github.com/theagentplane/chronicle</url>
+      <video href="2026.realm-1.71.mp4"/>
     </paper>
     <paper id="72">
       <!-- https://aclanthology.org/2026.realm-1.72/ -->
@@ -911,6 +962,7 @@
       <pdf hash="29a849ae"/>
       <bibkey>yu-lin-2026-contract</bibkey>
       <doi>10.18653/2026.realm-1.72</doi>
+      <video href="2026.realm-1.72.mp4"/>
     </paper>
     <paper id="73">
       <!-- https://aclanthology.org/2026.realm-1.73/ -->
@@ -925,6 +977,7 @@
       <pdf hash="0160c3e9"/>
       <bibkey>abaskohi-etal-2026-deeprewind</bibkey>
       <doi>10.18653/2026.realm-1.73</doi>
+      <video href="2026.realm-1.73.mp4"/>
     </paper>
     <paper id="74">
       <!-- https://aclanthology.org/2026.realm-1.74/ -->
@@ -937,6 +990,7 @@
       <pdf hash="f2b684f4"/>
       <bibkey>liao-etal-2026-birdsongchat</bibkey>
       <doi>10.18653/2026.realm-1.74</doi>
+      <video href="2026.realm-1.74.mp4"/>
     </paper>
     <paper id="75">
       <!-- https://aclanthology.org/2026.realm-1.75/ -->
@@ -980,6 +1034,7 @@
       <pdf hash="8e1407df"/>
       <bibkey>sayana-etal-2026-compass</bibkey>
       <doi>10.18653/2026.realm-1.77</doi>
+      <video href="2026.realm-1.77.mp4"/>
     </paper>
     <paper id="78">
       <!-- https://aclanthology.org/2026.realm-1.78/ -->
@@ -992,6 +1047,7 @@
       <pdf hash="13d1e06f"/>
       <bibkey>narashiman-etal-2026-trajectories</bibkey>
       <doi>10.18653/2026.realm-1.78</doi>
+      <video href="2026.realm-1.78.mp4"/>
     </paper>
     <paper id="79">
       <!-- https://aclanthology.org/2026.realm-1.79/ -->
@@ -1016,6 +1072,7 @@
       <pdf hash="ca25b2af"/>
       <bibkey>chen-etal-2026-codegrep</bibkey>
       <doi>10.18653/2026.realm-1.80</doi>
+      <video href="2026.realm-1.80.mp4"/>
     </paper>
     <paper id="81">
       <!-- https://aclanthology.org/2026.realm-1.81/ -->
@@ -1098,6 +1155,7 @@
       <pdf hash="43ef92bd"/>
       <bibkey>he-etal-2026-agreement</bibkey>
       <doi>10.18653/2026.realm-1.86</doi>
+      <video href="2026.realm-1.86.mp4"/>
     </paper>
     <paper id="87">
       <!-- https://aclanthology.org/2026.realm-1.87/ -->
@@ -1114,6 +1172,7 @@
       <pdf hash="91c48a23"/>
       <bibkey>li-etal-2026-flexscieval</bibkey>
       <doi>10.18653/2026.realm-1.87</doi>
+      <video href="2026.realm-1.87.mp4"/>
     </paper>
     <paper id="88">
       <!-- https://aclanthology.org/2026.realm-1.88/ -->
@@ -1138,6 +1197,7 @@
       <pdf hash="fb4f6762"/>
       <bibkey>he-etal-2026-lost</bibkey>
       <doi>10.18653/2026.realm-1.89</doi>
+      <video href="2026.realm-1.89.mp4"/>
     </paper>
     <paper id="90">
       <!-- https://aclanthology.org/2026.realm-1.90/ -->
@@ -1162,6 +1222,7 @@
       <pdf hash="af710254"/>
       <bibkey>you-etal-2026-mem</bibkey>
       <doi>10.18653/2026.realm-1.91</doi>
+      <video href="2026.realm-1.91.mp4"/>
     </paper>
     <paper id="92">
       <!-- https://aclanthology.org/2026.realm-1.92/ -->
@@ -1175,6 +1236,7 @@
       <pdf hash="2ff39748"/>
       <bibkey>lu-etal-2026-vista</bibkey>
       <doi>10.18653/2026.realm-1.92</doi>
+      <video href="2026.realm-1.92.mp4"/>
     </paper>
     <paper id="93">
       <!-- https://aclanthology.org/2026.realm-1.93/ -->
@@ -1188,6 +1250,7 @@
       <pdf hash="c6239c8c"/>
       <bibkey>huang-etal-2026-coda</bibkey>
       <doi>10.18653/2026.realm-1.93</doi>
+      <video href="2026.realm-1.93.mp4"/>
     </paper>
     <paper id="94">
       <!-- https://aclanthology.org/2026.realm-1.94/ -->
@@ -1202,6 +1265,7 @@
       <pdf hash="4228d923"/>
       <bibkey>shernazarov-etal-2026-disentangling</bibkey>
       <doi>10.18653/2026.realm-1.94</doi>
+      <video href="2026.realm-1.94.mp4"/>
     </paper>
     <paper id="95">
       <!-- https://aclanthology.org/2026.realm-1.95/ -->
@@ -1213,6 +1277,7 @@
       <pdf hash="d8429de8"/>
       <bibkey>tao-kamata-2026-teaching</bibkey>
       <doi>10.18653/2026.realm-1.95</doi>
+      <video href="2026.realm-1.95.mp4"/>
     </paper>
     <paper id="96">
       <!-- https://aclanthology.org/2026.realm-1.96/ -->
@@ -1223,10 +1288,11 @@
       <author id="xing-han-lu" orcid="0000-0001-9027-8425" openreview="~Xing_Han_Lù1"><first>Xing Han</first><last>Lù</last><affiliation>McGill University and Mila - Quebec Artificial Intelligence Institute</affiliation></author>
       <author id="leila-kosseim" orcid="0009-0009-8028-6646" openreview="~Leila_Kosseim1"><first>Leila</first><last>Kosseim</last><affiliation>Concordia University</affiliation></author>
       <pages>1375-1388</pages>
-      <abstract>Despite recent advances, LLM-based web agents still struggle with limited exploration, omission of critical steps, and sensitivity to task constraints. Prior work suggests that many of these failures stem from weaknesses in planning, yet the impact of alternative natural language plan representation remains unexplored. To address this, we introduce , a static planner-executor framework that evaluates the impact of plan representation in agent performance. We first automatically categorize WebArena tasks into 3 difficulty levels, enabling consistent difficulty grading without human annotation. Then we systematically evaluate 4 different plan representations on the tasks categorized as hard: sequential subgoals, narrative, pseudocode, and checklist; across different families of multimodal LLM powered agents (OpenAI, Alibaba, and Google). To account for stochastic variability, we introduce a novel decomposition of agent Success Rate (SR) into 2 interpretable evaluation metrics: Achievement Rate (AR) and Solved-Task Consistency (STC). Our results show that both, the plan formulation and the underlying LLM generating the plan, significantly influence web-agent robustness and task success. Code and dataset are available [here](https://github.com/alzambranolu13/plan-ahead).</abstract>
+      <abstract>Despite recent advances, LLM-based web agents still struggle with limited exploration, omission of critical steps, and sensitivity to task constraints. Prior work suggests that many of these failures stem from weaknesses in planning, yet the impact of alternative natural language plan representation remains unexplored. To address this, we introduce , a static planner-executor framework that evaluates the impact of plan representation in agent performance. We first automatically categorize WebArena tasks into 3 difficulty levels, enabling consistent difficulty grading without human annotation. Then we systematically evaluate 4 different plan representations on the tasks categorized as hard: sequential subgoals, narrative, pseudocode, and checklist; across different families of multimodal LLM powered agents (OpenAI, Alibaba, and Google). To account for stochastic variability, we introduce a novel decomposition of agent Success Rate (SR) into 2 interpretable evaluation metrics: Achievement Rate (AR) and Solved-Task Consistency (STC). Our results show that both, the plan formulation and the underlying LLM generating the plan, significantly influence web-agent robustness and task success. Code and dataset are available <a href="https://github.com/alzambranolu13/plan-ahead">here</a>.</abstract>
       <pdf hash="3033f0ff"/>
       <bibkey>zambrano-etal-2026-way</bibkey>
       <doi>10.18653/2026.realm-1.96</doi>
+      <url type="resource">https://github.com/alzambranolu13/plan-ahead</url>
     </paper>
     <paper id="97">
       <!-- https://aclanthology.org/2026.realm-1.97/ -->
@@ -1238,6 +1304,7 @@
       <pdf hash="7d845df9"/>
       <bibkey>bates-perera-2026-prompting</bibkey>
       <doi>10.18653/2026.realm-1.97</doi>
+      <video href="2026.realm-1.97.mp4"/>
     </paper>
     <paper id="98">
       <!-- https://aclanthology.org/2026.realm-1.98/ -->
@@ -1248,6 +1315,7 @@
       <pdf hash="91f90e6d"/>
       <bibkey>cao-2026-policy</bibkey>
       <doi>10.18653/2026.realm-1.98</doi>
+      <video href="2026.realm-1.98.mp4"/>
     </paper>
     <paper id="99">
       <!-- https://aclanthology.org/2026.realm-1.99/ -->
@@ -1269,7 +1337,7 @@
       <author openreview="~Zhongnan_Qu1"><first>Zhongnan</first><last>Qu</last><affiliation>AWS</affiliation></author>
       <author id="sheng-zhang-7417" orcid="0000-0001-6163-7417" openreview="~Sheng_Zhang1"><first>Sheng</first><last>Zhang</last><affiliation>Amazon Web Services</affiliation></author>
       <author id="mesut-erhan-unal" orcid="0000-0003-2177-9095" openreview="~Mesut_Erhan_Unal1"><first>Mesut Erhan</first><last>Unal</last><affiliation>Amazon</affiliation></author>
-      <author openreview="~Zhuowen_Tu1"><first>Zhuowen</first><last>Tu</last><affiliation>University of California, San Diego</affiliation></author>
+      <author id="zhuowen-tu" orcid="0000-0002-1900-2124" openreview="~Zhuowen_Tu1"><first>Zhuowen</first><last>Tu</last><affiliation>University of California, San Diego</affiliation></author>
       <author id="srikar-appalaraju" orcid="0000-0002-7815-8743" openreview="~srikar_appalaraju1"><first>Srikar</first><last>Appalaraju</last><affiliation>Amazon</affiliation></author>
       <author openreview="~Jianbo_Yuan1"><first>Jianbo</first><last>Yuan</last><affiliation>Amazon</affiliation></author>
       <author id="shabnam-ghadar" orcid="0009-0004-6437-1166" openreview="~Shabnam_Ghadar1"><first>Shabnam</first><last>Ghadar</last><affiliation>Amazon</affiliation></author>
@@ -1306,6 +1374,7 @@
       <pdf hash="4bcba7c3"/>
       <bibkey>senthil-etal-2026-cohyde</bibkey>
       <doi>10.18653/2026.realm-1.102</doi>
+      <video href="2026.realm-1.102.mp4"/>
     </paper>
     <paper id="103">
       <!-- https://aclanthology.org/2026.realm-1.103/ -->
@@ -1327,10 +1396,11 @@
       <author id="yijun-ge" orcid="0009-0002-2684-0692" openreview="~Yijun_Ge1"><first>Yijun</first><last>Ge</last><affiliation>University of Waterloo</affiliation></author>
       <author id="jimmy-lin" orcid="0000-0002-0661-7189" openreview="~Jimmy_Lin2"><first>Jimmy</first><last>Lin</last><affiliation>University of Waterloo</affiliation></author>
       <pages>1534-1550</pages>
-      <abstract>Does a lexical retriever suffice as large language models (LLMs) become more capable within an agentic search loop? We revisit this question by pairing BM25 with increasingly capable LLMs and introduce Piika, a search agent equipped with three tools for retrieving, browsing, and reading documents. On the BrowseComp-Plus benchmark, under the same GPT-5 + BM25 setup, Piika improves the accuracy from 58.3% to 74.6% while reducing cost from $400 to $95. Despite relying only on lexical retrieval, it also outperforms the previously reported GPT-5 + dense-retriever setup, which achieves 73.0% accuracy at $361. Piika further scales with stronger LLMs, reaching 83.1% answer accuracy and 94.7% surfaced-evidence recall with GPT-5.5. Across model families, our results show that simple lexical retrieval, coupled with capable LLMs, a lightweight harness, and an effective tool interface, can remain highly competitive with more complex retrieval systems. Source code and evaluation artifacts are available at https://piika.ai.</abstract>
+      <abstract>Does a lexical retriever suffice as large language models (LLMs) become more capable within an agentic search loop? We revisit this question by pairing BM25 with increasingly capable LLMs and introduce Piika, a search agent equipped with three tools for retrieving, browsing, and reading documents. On the BrowseComp-Plus benchmark, under the same GPT-5 + BM25 setup, Piika improves the accuracy from 58.3% to 74.6% while reducing cost from $400 to $95. Despite relying only on lexical retrieval, it also outperforms the previously reported GPT-5 + dense-retriever setup, which achieves 73.0% accuracy at $361. Piika further scales with stronger LLMs, reaching 83.1% answer accuracy and 94.7% surfaced-evidence recall with GPT-5.5. Across model families, our results show that simple lexical retrieval, coupled with capable LLMs, a lightweight harness, and an effective tool interface, can remain highly competitive with more complex retrieval systems. Source code and evaluation artifacts are available at <url>https://piika.ai</url>.</abstract>
       <pdf hash="8378462d"/>
       <bibkey>hsu-etal-2026-rethinking</bibkey>
       <doi>10.18653/2026.realm-1.104</doi>
+      <video href="2026.realm-1.104.mp4"/>
     </paper>
     <paper id="105">
       <!-- https://aclanthology.org/2026.realm-1.105/ -->
@@ -1344,6 +1414,7 @@
       <pdf hash="4bd2409f"/>
       <bibkey>wu-etal-2026-campilot</bibkey>
       <doi>10.18653/2026.realm-1.105</doi>
+      <video href="2026.realm-1.105.mp4"/>
     </paper>
     <paper id="106">
       <!-- https://aclanthology.org/2026.realm-1.106/ -->
