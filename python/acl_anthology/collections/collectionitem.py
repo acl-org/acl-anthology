@@ -66,12 +66,25 @@ def _update_person_itemids(
         for name in item._namespec_fields
         for namespec in (value if name == attr.name else getattr(item, name))
     }
+    _relink_persons(item, persons_before, persons_after)
+    return value
+
+
+def _relink_persons(
+    item: CollectionItem[Any], persons_before: set[Person], persons_after: set[Person]
+) -> None:
+    """Update the `item_ids` of persons after the name specifications on a collection item have changed.
+
+    Arguments:
+        item: The collection item whose name specifications have changed.
+        persons_before: The persons that all name specifications on the item resolved to before the change.
+        persons_after: The persons that all name specifications on the item resolve to after the change.
+    """
     item_ids = item.namespec_item_ids
     for person in persons_before - persons_after:
         person.item_ids.difference_update(item_ids)
     for person in persons_after - persons_before:
         person.item_ids.update(item_ids)
-    return value
 
 
 @define(

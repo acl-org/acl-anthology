@@ -573,22 +573,34 @@ class NameSpecification:
         self._set_and_relink("_id", value)
 
     def _set_and_relink(self, attr_name: Literal["_name", "_id"], value: Any) -> None:
-        """Set an attribute that can affect which person this resolves to, and update the person's `item_ids` accordingly."""
-        from ..collections import CollectionItem
+        """Set an attribute that can affect which person this resolves to, and update the persons' `item_ids` accordingly.
 
-        if not (
-            isinstance(self.parent, CollectionItem) and self.root.people.is_data_loaded
-        ):
+        Compares the persons that all name specifications on the parent item resolve to before and after the change, so that a person who is still linked via another name specification on the same item (e.g. as both author and editor) keeps their link.  If the changed name specification cannot be resolved, the change is reverted and the exception is re-raised.
+        """
+        from ..collections import CollectionItem
+        from ..collections.collectionitem import _relink_persons
+
+        item = self.parent
+        if not (isinstance(item, CollectionItem) and self.root.people.is_data_loaded):
             setattr(self, attr_name, value)
             return
 
-        person_before = self.resolve()
+        person_index = self.root.people
+        persons_before = {namespec.resolve() for namespec in item.namespecs}
+        old_value = getattr(self, attr_name)
         setattr(self, attr_name, value)
-        person_after = self.root.people._resolve_namespec(self, allow_creation=True)
-        if person_before != person_after:
-            item_ids = self.parent.namespec_item_ids
-            person_before.item_ids.difference_update(item_ids)
-            person_after.item_ids.update(item_ids)
+        try:
+            # Resolve this namespec first, so that an invalid change is
+            # reverted and doesn't leave the item in an unresolvable state
+            person_index._resolve_namespec(self, allow_creation=True)
+        except Exception:
+            setattr(self, attr_name, old_value)
+            raise
+        persons_after = {
+            person_index._resolve_namespec(namespec, allow_creation=True)
+            for namespec in item.namespecs
+        }
+        _relink_persons(item, persons_before, persons_after)
 
     @property
     def first(self) -> Optional[str]:

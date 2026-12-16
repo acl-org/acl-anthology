@@ -19,7 +19,8 @@
 - `MarkupText.as_text()` and `MarkupText.as_html()` now collapse consecutive `<par/>` and drop it at the beginning or end of the text.
 - Bugfix: `MarkupText.as_html()` no longer returns a cached result that was rendered with a different `allow_url` setting.
 - Bugfix: Changing `Volume.editors` now also updates the person links of the volume's frontmatter.
-- Bugfix: Removing a name from a paper's authors or editors no longer unlinks that paper from the person if they are still listed in the other role.
+- Bugfix: Removing a name from a paper's authors or editors, or changing the name or ID of a name specification, no longer unlinks that paper from the person if they are still listed in the other role.
+- Bugfix: Setting a name specification's name or ID to a value that cannot be resolved now reverts the change before raising the exception, instead of leaving the name specification in an unresolvable state.
 - Bugfix: `Volume.create_paper()` no longer links the volume's editors to every newly created paper, but only to newly created frontmatter, consistent with how the person index is built.
 
 ## [1.3.5] — 2026-11-26

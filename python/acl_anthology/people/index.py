@@ -20,7 +20,7 @@ import itertools as it
 from msgspec import json
 from pathlib import Path
 from rich.progress import track
-from typing import cast, Any, Iterable, Optional, TYPE_CHECKING
+from typing import Any, Iterable, Optional, TYPE_CHECKING
 import warnings
 
 from ..config import primary_console
@@ -44,7 +44,7 @@ from . import Person, Name, NameLink, NameSpecification
 if TYPE_CHECKING:
     from _typeshed import StrPath
     from ..anthology import Anthology
-    from ..collections import Paper, Volume, Collection, CollectionItem
+    from ..collections import Collection, CollectionItem
 
 log = get_logger()
 PEOPLE_INDEX_FILE = "json/people.json"
@@ -193,15 +193,16 @@ class PersonIndex(SlottedDict[Person]):
         """
         if not self.is_data_loaded:
             self.load()
+        from ..collections import Volume
+
         if isinstance(person, str):
             person = self.data[person]
         coauthors: Counter[str] = Counter()
-        for item_id in person.item_ids:
-            item = cast("Volume | Paper", self.parent.get(item_id))
+        for item in person.anthology_items():
             if (
                 not include_volumes
-                and item.full_id_tuple[-1] is None  # item is a Volume
-                and not cast("Volume", item).has_frontmatter
+                and isinstance(item, Volume)
+                and not item.has_frontmatter
             ):
                 continue
             coauthors.update(self._resolve_namespec(ns).id for ns in item.namespecs)

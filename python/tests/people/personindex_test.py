@@ -1134,3 +1134,32 @@ def test_add_person_to_people_data_via_create_person(index, tmp_path):
   }"""
         in out
     )
+
+
+def test_namespec_change_name_keeps_link_to_other_role(anthology):
+    index = anthology.people
+    paper = anthology.get_paper("2022.facl-long.1")
+    person = paper.authors[0].resolve()
+    assert paper.full_id_tuple in person.item_ids
+    assert index.is_data_loaded
+
+    # The same person is added as an editor, then the editor's name is changed
+    paper.editors = [NameSpecification(paper.authors[0].name)]
+    assert paper.editors[0].resolve() is person
+    paper.editors[0].name = Name("Lena", "Quist")
+    added = index.get(UNVERIFIED_PID_FORMAT.format(pid="lena-quist"))
+    assert paper.full_id_tuple in added.item_ids
+    # They are still an author, so should still be linked to the paper
+    assert paper.full_id_tuple in person.item_ids
+
+
+def test_namespec_set_invalid_id_is_reverted(anthology):
+    paper = anthology.get_paper("2022.facl-long.1")
+    person = paper.authors[0].resolve()
+    with pytest.raises(PersonDefinitionError):
+        paper.authors[0].id = "does-not-exist"
+    # The invalid ID should not stay on the namespec ...
+    assert paper.authors[0].id is None
+    assert paper.authors[0].resolve() is person
+    # ... and should not prevent other changes to the item
+    paper.editors = [NameSpecification(Name("Lena", "Quist"))]
