@@ -1,281 +1,128 @@
-# Builds a preview of a branch's associated pull request and publishes it to
-# https://preview.aclanthology.org/BRANCHNAME
-#
-# This only runs for open PRs carrying the "preview" label, since a full preview
-# build is expensive. Removing the label stops further builds on subsequent
-# pushes; adding it (re-)triggers one.
-#
-# The "preview" label is added automatically on PR creation/title-edit for PR
-# types that reliably need one (e.g. ingestion PRs, metadata correction
-# PRs). For anything else, add the "preview" label to the PR manually to request
-# a build.
-#
-# Successful builds link the current PR checklist and notify linked ingestion
-# issues once.
-#
-# PRs coming from forks never get preview builds for security reasons – this
-# workflow will post a notice on the PR to clarify this if a preview would
-# otherwise be expected.
+# Branch code is built without secrets or a write-scoped token. A separate
+# workflow_run workflow, loaded from master, authorizes and deploys the artifact.
 
-name: Create website preview
+name: Build maintainer branch preview
 
 on:
-  pull_request:
-    types: [opened, edited, synchronize, labeled]
+  push:
     branches:
-    - master
+      - '**'
+      - '!master'
+      - '!python-*'
 
 permissions:
   contents: read
-  issues: write
-  pull-requests: write
+  pull-requests: read
+
+concurrency:
+  group: preview-build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  # Decides whether `preview` should build before instantiating an expensive
-  # runner, and auto-attaches the "preview" label for PR types that reliably
-  # need one:
-  #   - ingestion PRs (title starts with "ingest")
-  #   - metadata correction PRs (title contains "corrections")
-  decide:
-    # If we're running from a "labeled" event, only continue if the label is "preview"
-    if: github.event.action != 'labeled' || github.event.label.name == 'preview'
+  authorize:
+    if: github.repository == 'acl-org/acl-anthology'
     runs-on: ubuntu-latest
     outputs:
-      should_build: ${{ steps.check.outputs.should_build }}
-      fork_notice: ${{ steps.check.outputs.fork_notice }}
+      allowed: ${{ steps.permission.outputs.allowed }}
     steps:
-      - id: check
-        uses: actions/github-script@v9
+      - name: Require maintainer permission
+        id: permission
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
-            const pr = context.payload.pull_request;
-            const action = context.payload.action;
-            const title = pr.title;
-
-            // Matches ingestions and corrections
-            const matchesKeywords = /^ingest\b/i.test(title) || /corrections/i.test(title);
-            const hasLabel = pr.labels.some(l => l.name === 'preview');
-            const isSameRepo = pr.head.repo?.full_name === pr.base.repo.full_name;
-
-            // Should this event result in a preview build?
-            //  - If the "preview" label is present, build on anything except
-            //    a bare "edited" (so an unrelated title/body edit doesn't
-            //    re-trigger a build).
-            //  - If the "preview" label is not present, but the event is
-            //    "opened"/"edited", a direct keyword match on the title decides
-            //    if the label is added + the preview is built.
-            const shouldBuild = hasLabel
-              ? action !== 'edited'
-              : (action === 'opened' || action === 'edited') && matchesKeywords;
-            core.setOutput('should_build', (shouldBuild && isSameRepo).toString());
-
-            // Add the "preview" label, if applicable. ---
-            // Implementation note: This should NOT retrigger this workflow
-            // (via the `labeled` event) as per GitHub's docs here:
-            // <https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow#triggering-a-workflow-from-a-workflow>
-            if (matchesKeywords && !hasLabel && (action === 'opened' || action === 'edited') && isSameRepo) {
-              await github.rest.issues.addLabels({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: pr.number,
-                labels: ['preview'],
-              });
+            const { data } = await github.rest.repos.getCollaboratorPermissionLevel({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              username: context.actor,
+            });
+            const allowed = data.user.permissions?.maintain === true;
+            core.setOutput('allowed', allowed.toString());
+            if (!allowed) {
+              core.notice(
+                `Skipping preview for ${context.actor}: ${data.role_name} role`,
+              );
             }
 
-            // Forks never get a preview build -- if one would be expected,
-            // post a notice instead of silently doing nothing.
-            core.setOutput('fork_notice', (!isSameRepo && shouldBuild).toString());
-
-      - name: Post notice on PRs from forks
-        if: steps.check.outputs.fork_notice == 'true'
-        uses: mshick/add-pr-comment@v3
-        with:
-          message-id: fork-preview-notice
-          message: |
-            This PR would normally get a website preview build (based on its title or the `preview` label), but since it comes from a fork, one can't be built automatically for security reasons.
-
-            A maintainer can build one manually by checking out the branch locally.
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
-          allow-repeats: false
-
-  preview:
-    needs: decide
-    # Non-building PR edits must not cancel an active preview.
-    concurrency:
-      group: preview-${{ github.event.pull_request.number }}
-      cancel-in-progress: true
-    # IMPORTANT: `head.repo.full_name == github.repository` restricts this to
-    # PRs from branches within our own repo. Do not remove this check: this job
-    # runs arbitrary repo code (`make check site preview`) and publishes with a
-    # secret SSH key, so it must never run against a fork's code.
-    if: >
-      needs.decide.outputs.should_build == 'true' &&
-      github.repository == 'acl-org/acl-anthology' &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      github.head_ref != 'master'
+  build:
+    needs: authorize
+    if: needs.authorize.outputs.allowed == 'true'
     runs-on:
       labels: ubuntu-latest-m
+    timeout-minutes: 90
     steps:
-    - uses: actions/checkout@v7
-      with:
-        # Check out the PR's actual head commit (not the ephemeral merge
-        # commit that `pull_request` checks out by default), so the preview
-        # reflects exactly what's on the branch. Full history is needed so
-        # `get_changes_from_git_diff.py` can compute the merge-base against the
-        # PR base branch.
-        ref: ${{ github.event.pull_request.head.sha }}
-        fetch-depth: 0
+      - name: Check out branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-    - id: prerequisites
-      uses: ./.github/actions/install-build-prerequisites
+      - name: Derive safe preview name
+        id: preview
+        env:
+          BRANCH_NAME: ${{ github.ref_name }}
+        run: |
+          python - <<'PY'
+          import hashlib
+          import os
+          import re
 
-    - name: Dump secret key
-      env:
-        SSH_KEY: ${{ secrets.PUBLISH_SSH_KEY }}
-      run: |
-        mkdir -p $HOME/.ssh/
-        echo "$SSH_KEY" > $HOME/.ssh/id_rsa
-        chmod 600 $HOME/.ssh/id_rsa
+          branch = os.environ['BRANCH_NAME']
+          readable = re.sub(r'[^A-Za-z0-9._-]+', '-', branch).strip('-._')[:60]
+          digest = hashlib.sha256(branch.encode()).hexdigest()[:12]
+          slug = f'{readable or "branch"}-{digest}'
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+              print(f'slug={slug}', file=output)
+          PY
 
-    - name: Fetch master branch
-      run: |
-        git fetch origin master
-    - name: Extract branch name
-      shell: bash
-      run: |
-        raw_branch="${GITHUB_HEAD_REF}"
-        branch="${raw_branch//\//___}"
-        echo "branch=$(echo ${branch})" >> $GITHUB_OUTPUT
-      id: extract_branch
-    - name: List changes
-      shell: bash
-      env:
-        BASE_REF: ${{ github.event.pull_request.base.sha || 'origin/master' }}
-        PREVIEW_URL: https://preview.aclanthology.org/${{ steps.extract_branch.outputs.branch }}
-      run: |
-        changes=$(uv run --frozen python ./bin/get_changes_from_git_diff.py --base "${BASE_REF}" "${PREVIEW_URL}")
-        {
-          echo "changes<<EOF_CHANGES"
-          if [ -n "${changes}" ]; then
-            echo "* Potential changes of interest:"
-            echo "${changes}"
+      - name: Find pull request
+        id: pull_request
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          result-encoding: string
+          script: |
+            const { data: pullRequests } = await github.rest.pulls.list({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              head: `${context.repo.owner}:${context.ref.replace('refs/heads/', '')}`,
+              state: 'open',
+            });
+            return pullRequests[0]?.html_url || '';
+
+      - name: Set up site build
+        uses: ./.github/actions/setup-site-build
+
+      - name: Build and check preview
+        env:
+          ANTHOLOGY_PREFIX: https://preview.aclanthology.org/${{ steps.preview.outputs.slug }}
+          HUGO_PARAMS_PREVIEWPRURL: ${{ steps.pull_request.outputs.result }}
+        run: make NOBIB=true ANTHOLOGY_PREFIX="${ANTHOLOGY_PREFIX}" check site
+
+      - name: Package preview site
+        env:
+          PREVIEW_SLUG: ${{ steps.preview.outputs.slug }}
+        run: |
+          set -euo pipefail
+          site_dir="build/website/${PREVIEW_SLUG}"
+
+          # The server creates this one known symlink after safe extraction.
+          if [[ -L "${site_dir}/anthology-files" ]]; then
+            rm "${site_dir}/anthology-files"
           fi
-          echo "EOF_CHANGES"
-        } >> "$GITHUB_OUTPUT"
-      id: list_changes
-    - name: Build website preview
-      shell: bash
-      env:
-        ANTHOLOGY_PREFIX: https://preview.aclanthology.org/${{ steps.extract_branch.outputs.branch }}
-        HUGO_PARAMS_PREVIEWPRURL: ${{ github.event.pull_request.html_url }}
-      run: |
-        make NOBIB=true ANTHOLOGY_PREFIX=${ANTHOLOGY_PREFIX} check site preview
-    - uses: mshick/add-pr-comment@v3
-      with:
-        # this causes pushes to update the old message, instead of generating a new one
-        message-id: preview
-        message: |
-          Build successful. Some useful links:
-          * Complete site preview: https://preview.aclanthology.org/${{ steps.extract_branch.outputs.branch }}
-          ${{ steps.list_changes.outputs.changes }}
+          unexpected_symlink=$(find "${site_dir}" -type l -print -quit)
+          if [[ -n "${unexpected_symlink}" ]]; then
+            echo "Unexpected symlink in generated preview: ${unexpected_symlink}" >&2
+            exit 1
+          fi
 
-          This preview will be removed when the branch is merged.
-        repo-token: ${{ secrets.GITHUB_TOKEN }}
-        allow-repeats: false
-    - name: Notify ingestion reviewers of preview
-      uses: actions/github-script@v9
-      with:
-        script: |
-          const { data: pr } = await github.rest.pulls.get({
-            owner: context.repo.owner,
-            repo: context.repo.repo,
-            pull_number: context.payload.pull_request.number,
-          });
-          if (!/^ingest\b/i.test(pr.title)) return;
+          tar --hard-dereference --exclude='.htaccess' --exclude='./cgi-bin' \
+            -C "${site_dir}" -czf preview-site.tar.gz .
+          archive_size=$(stat -c '%s' preview-site.tar.gz)
+          if (( archive_size == 0 || archive_size > 4294967296 )); then
+            echo "Preview archive has unexpected size: ${archive_size} bytes" >&2
+            exit 1
+          fi
 
-          const body = pr.body || '';
-          const previewUrl = 'https://preview.aclanthology.org/${{ steps.extract_branch.outputs.branch }}';
-          const previewHeading = 'Navigate to the preview site and check the following:';
-          const linkedPreviewHeading = `Navigate to [the preview](${previewUrl}) site and check the following:`;
-          const updated = body.replace(
-            previewHeading,
-            linkedPreviewHeading
-          );
-          if (updated !== body) {
-            await github.rest.pulls.update({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              pull_number: pr.number,
-              body: updated,
-            });
-          }
-
-          const lines = updated.split(/\r?\n/);
-          const blockStart = lines.findIndex(line => line.trim() === linkedPreviewHeading);
-          if (blockStart === -1) {
-            core.warning('No preview checklist found in the current PR body; ingestion reviewers were not notified.');
-            return;
-          }
-
-          let blockEnd = blockStart + 1;
-          while (blockEnd < lines.length && lines[blockEnd].trim() !== '') {
-            blockEnd += 1;
-          }
-          const previewBlock = lines.slice(blockStart, blockEnd).join('\n');
-
-          const result = await github.graphql(
-            `query($owner: String!, $repo: String!, $number: Int!) {
-              repository(owner: $owner, name: $repo) {
-                pullRequest(number: $number) {
-                  closingIssuesReferences(first: 20) {
-                    nodes {
-                      number
-                      repository {
-                        name
-                        owner {
-                          login
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }`,
-            {
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              number: pr.number,
-            }
-          );
-
-          const marker = `<!-- ingestion-preview-pr-${pr.number} -->`;
-          const commentBody = [
-            'A preview has been generated that requires your attention.',
-            '',
-            previewBlock,
-            '',
-            'The preview will be merged once you have completed the checklist.',
-            '',
-            marker,
-          ].join('\n');
-
-          for (const issue of result.repository.pullRequest.closingIssuesReferences.nodes) {
-            const issueOwner = issue.repository.owner.login;
-            const issueRepo = issue.repository.name;
-            const comments = await github.paginate(github.rest.issues.listComments, {
-              owner: issueOwner,
-              repo: issueRepo,
-              issue_number: issue.number,
-              per_page: 100,
-            });
-            if (comments.some(comment => (comment.body || '').includes(marker))) {
-              continue;
-            }
-
-            await github.rest.issues.createComment({
-              owner: issueOwner,
-              repo: issueRepo,
-              issue_number: issue.number,
-              body: commentBody,
-            });
-          }
+      - name: Upload preview artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          path: preview-site.tar.gz
+          archive: false
+          if-no-files-found: error
+          retention-days: 3

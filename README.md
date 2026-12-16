@@ -38,13 +38,12 @@ To build the Anthology website, you will need:
 
 ### Building and deployment with GitHub
 
-There is a GitHub actions action performing deployment directly from GitHub.  To use this, you need to
-define this variable in your repository settings (web interface: settings -> secrets):
-
-+ `PUBLISH_SSH_KEY`: the secret key in standard pem format for authentication (without a passphrase)
-
-GitHub will then automatically build and deploy the current master whenever the master branch changes.
-This is done via the `upload` target in the Makefile.
+GitHub Actions builds and validates the production site and maintainer branch
+previews, then streams sanitized archives through separate, restricted SSH
+deployment accounts. The deployment keys cannot open a shell or choose a server
+destination. See [`bin/aclanthology.org/README`](bin/aclanthology.org/README) for
+the required GitHub environments, secrets, server accounts, quotas, and rollout
+instructions.
 
 ### Cloning
 
@@ -146,9 +145,10 @@ Setup:
 2. Install the service dependencies with
    `/opt/venv/watermark/bin/pip install -r bin/requirements-watermark.txt`.
 3. Configure the web server to execute `hugo/static/cgi-bin/watermark.cgi` as
-  CGI. `add_footer_to_pdf.py` sits beside the CGI script; set
-  `WATERMARK_ADD_FOOTER` to an explicit path when using another deployment
-  layout.
+   CGI. `add_footer_to_pdf.py` sits beside the CGI script; set
+   `WATERMARK_ADD_FOOTER` to an explicit path when using another deployment
+   layout. The [hardened deployment instructions](bin/aclanthology.org/README)
+   install both files outside the production release and leave previews static.
 
 A file-only development server such as `python -m http.server` can display the
 page but cannot process its form; POST requests will receive HTTP 501. End-to-end

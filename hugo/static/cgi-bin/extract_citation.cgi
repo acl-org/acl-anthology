@@ -17,8 +17,8 @@
 
 """
 A Python CGI script. Takes the anthology_id parameter, finds the volume,
-and then loads that file from ../{volume_id}.bib, which it opens to
-search for the appropriate BibTeX entry. This is then printed to STDOUT.
+and searches its citation file for the matching entry. This is then printed
+to STDOUT.
 
 The volume bibtex has lines like the following:
 
@@ -39,12 +39,14 @@ If the entry has a "url" field containing the anthology_id, return that entry.
 
 To test, you can pass the query string in as an environment variable:
 
-    QUERY_STRING="anthology_id=2024.acl-long.1" python generate_bib.cgi
+    QUERY_STRING="anthology_id=2024.acl-long.1&format=bib" ./extract_citation.cgi
 
-This needs to be done in a sister directory of the volumes/ directory.
+Run from a sibling of the volumes/ directory, or set ANTHOLOGY_VOLUMES_DIR
+to the directory containing the generated volume citations.
 """
 
 import os
+from pathlib import Path
 import sys
 import re
 
@@ -171,8 +173,9 @@ def get_entry(anthology_id, format):
     if iterator:
         parsed_id = parse_id(anthology_id)
         volume_id = f"{parsed_id[0]}-{parsed_id[1]}"
+        volumes = Path(os.environ.get("ANTHOLOGY_VOLUMES_DIR", "../volumes"))
         try:
-            with open(f"../volumes/{volume_id}.{format}") as f:
+            with (volumes / f"{volume_id}.{format}").open() as f:
                 # iterate through the file, reading bibtex entries
                 for entry in iterator(f):
                     # match either https://preview.aclanthology.org/{branch}/{anthology_id}/
