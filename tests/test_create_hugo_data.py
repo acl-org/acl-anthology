@@ -193,11 +193,9 @@ def test_hall_of_fame_awards_are_complete_and_interspersed(anthology):
     assert all("fellow_year" in honoree for honoree in dual_honorees)
     assert all("lifetime_achievement_award_year" in honoree for honoree in dual_honorees)
     assert (
-        next(
-            honoree
-            for honoree in dual_honorees
-            if honoree["id"] == "eugene-charniak/unverified"
-        )["year"]
+        next(honoree for honoree in dual_honorees if honoree["id"] == "eugene-charniak")[
+            "year"
+        ]
         == 2011
     )
     assert (
