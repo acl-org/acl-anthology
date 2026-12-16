@@ -133,7 +133,7 @@
       <author><first>Oliver</first><last>Adams</last></author>
       <author><first>Matthew</first><last>Wiesner</last></author>
       <author><first>Shinji</first><last>Watanabe</last></author>
-      <author><first>David</first><last>Yarowsky</last></author>
+      <author id="david-yarowsky"><first>David</first><last>Yarowsky</last></author>
       <pages>96–108</pages>
       <abstract>We report on adaptation of multilingual end-to-end speech recognition models trained on as many as 100 languages. Our findings shed light on the relative importance of similarity between the target and pretraining languages along the dimensions of phonetics, phonology, language family, geographical location, and orthography. In this context, experiments demonstrate the effectiveness of two additional pretraining objectives in encouraging language-independent encoder representations: a context-independent phoneme objective paired with a language-adversarial classification objective.</abstract>
       <pdf hash="da283ebd"/>
@@ -473,6 +473,7 @@
       <pdf hash="bfdfcc8e"/>
       <doi>10.18653/v1/N19-1035</doi>
       <bibkey>sun-etal-2019-utilizing</bibkey>
+      <url type="resource">https://github.com/HSLCY/ABSA-BERT-pair</url>
     </paper>
     <paper id="36">
       <!-- https://aclanthology.org/N19-1036/ -->
@@ -1101,7 +1102,7 @@
       <author><first>Enrico</first><last>Santus</last></author>
       <author><first>Zhijing</first><last>Jin</last></author>
       <author><first>Jiang</first><last>Guo</last></author>
-      <author><first>Regina</first><last>Barzilay</last></author>
+      <author id="regina-barzilay"><first>Regina</first><last>Barzilay</last></author>
       <pages>751–761</pages>
       <abstract>Most modern Information Extraction (IE) systems are implemented as sequential taggers and only model local dependencies. Non-local and non-sequential context is, however, a valuable source of information to improve predictions. In this paper, we introduce GraphIE, a framework that operates over a graph representing a broad set of dependencies between textual units (i.e. words or sentences). The algorithm propagates information between connected nodes through graph convolutions, generating a richer representation that can be exploited to improve word-level predictions. Evaluation on three different tasks — namely textual, social media and visual information extraction — shows that GraphIE consistently outperforms the state-of-the-art sequence tagging model by a significant margin.</abstract>
       <pdf hash="14d6b442"/>
@@ -1254,7 +1255,7 @@
       <!-- https://aclanthology.org/N19-1093/ -->
       <title>Incorporating Context and External Knowledge for Pronoun Coreference Resolution</title>
       <author><first>Hongming</first><last>Zhang</last></author>
-      <author><first>Yan</first><last>Song</last></author>
+      <author id="yan-song"><first>Yan</first><last>Song</last></author>
       <author><first>Yangqiu</first><last>Song</last></author>
       <pages>872–881</pages>
       <abstract>Linking pronominal expressions to the correct references requires, in many cases, better analysis of the contextual information and external knowledge. In this paper, we propose a two-layer model for pronoun coreference resolution that leverages both context and external knowledge, where a knowledge attention mechanism is designed to ensure the model leveraging the appropriate source of external knowledge based on different context. Experimental results demonstrate the validity and effectiveness of our model, where it outperforms state-of-the-art models by a large margin.</abstract>
@@ -1423,6 +1424,7 @@
       <doi>10.18653/v1/N19-1105</doi>
       <video href="N19-1105.mp4"/>
       <bibkey>wang-etal-2019-adversarial-training</bibkey>
+      <url type="resource">https://github.com/thunlp/Adv-ED</url>
     </paper>
     <paper id="106">
       <!-- https://aclanthology.org/N19-1106/ -->
@@ -1659,7 +1661,7 @@
     <paper id="123">
       <!-- https://aclanthology.org/N19-1123/ -->
       <title>Rethinking Action Spaces for Reinforcement Learning in End-to-end Dialog Agents with Latent Variable Models</title>
-      <author><first>Tiancheng</first><last>Zhao</last></author>
+      <author id="tiancheng-zhao"><first>Tiancheng</first><last>Zhao</last></author>
       <author><first>Kaige</first><last>Xie</last></author>
       <author><first>Maxine</first><last>Eskenazi</last></author>
       <pages>1208–1218</pages>
@@ -2178,7 +2180,7 @@
       <title>Cross-Lingual Alignment of Contextual Word Embeddings, with Applications to Zero-shot Dependency Parsing</title>
       <author><first>Tal</first><last>Schuster</last></author>
       <author><first>Ori</first><last>Ram</last></author>
-      <author><first>Regina</first><last>Barzilay</last></author>
+      <author id="regina-barzilay"><first>Regina</first><last>Barzilay</last></author>
       <author><first>Amir</first><last>Globerson</last></author>
       <pages>1599–1613</pages>
       <abstract>We introduce a novel method for multilingual transfer that utilizes deep contextual embeddings, pretrained in an unsupervised fashion. While contextual embeddings have been shown to yield richer representations of meaning compared to their static counterparts, aligning them poses a challenge due to their dynamic nature. To this end, we construct context-independent variants of the original monolingual spaces and utilize their mapping to derive an alignment for the context-dependent spaces. This mapping readily supports processing of a target language, improving transfer by context-aware embeddings. Our experimental results demonstrate the effectiveness of this approach for zero-shot and few-shot learning of dependency parsing. Specifically, our method consistently outperforms the previous state-of-the-art on 6 tested languages, yielding an improvement of 6.8 LAS points on average.</abstract>
@@ -2391,7 +2393,7 @@
       <!-- https://aclanthology.org/N19-1178/ -->
       <title>Unsupervised Dialog Structure Learning</title>
       <author><first>Weiyan</first><last>Shi</last></author>
-      <author><first>Tiancheng</first><last>Zhao</last></author>
+      <author id="tiancheng-zhao"><first>Tiancheng</first><last>Zhao</last></author>
       <author><first>Zhou</first><last>Yu</last></author>
       <pages>1797–1807</pages>
       <abstract>Learning a shared dialog structure from a set of task-oriented dialogs is an important challenge in computational linguistics. The learned dialog structure can shed light on how to analyze human dialogs, and more importantly contribute to the design and evaluation of dialog systems. We propose to extract dialog structures using a modified VRNN model with discrete latent vectors. Different from existing HMM-based models, our model is based on variational-autoencoder (VAE). Such model is able to capture more dynamics in dialogs beyond the surface forms of the language. We find that qualitatively, our method extracts meaningful dialog structure, and quantitatively, outperforms previous models on the ability to predict unseen data. We further evaluate the model’s effectiveness in a downstream task, the dialog system building task. Experiments show that, by integrating the learned dialog structure into the reward function design, the model converges faster and to a better outcome in a reinforcement learning setting.</abstract>
@@ -3174,7 +3176,7 @@
       <author><first>Dhanush</first><last>Bekal</last></author>
       <author><first>Yi</first><last>Luan</last></author>
       <author><first>Mirella</first><last>Lapata</last></author>
-      <author><first>Hannaneh</first><last>Hajishirzi</last></author>
+      <author id="hannaneh-hajishirzi"><first>Hannaneh</first><last>Hajishirzi</last></author>
       <pages>2284–2293</pages>
       <abstract>Generating texts which express complex ideas spanning multiple sentences requires a structured representation of their content (document plan), but these representations are prohibitively expensive to manually produce. In this work, we address the problem of generating coherent multi-sentence texts from the output of an information extraction system, and in particular a knowledge graph. Graphical knowledge representations are ubiquitous in computing, but pose a significant challenge for text generation techniques due to their non-hierarchical nature, collapsing of long-distance dependencies, and structural variety. We introduce a novel graph transforming encoder which can leverage the relational structure of such knowledge graphs without imposing linearization or hierarchical constraints. Incorporated into an encoder-decoder setup, we provide an end-to-end trainable system for graph-to-text generation that we apply to the domain of scientific text. Automatic and human evaluations show that our technique produces more informative texts which exhibit better document structure than competitive encoder-decoder methods.</abstract>
       <pdf hash="02b75745"/>
@@ -3270,7 +3272,7 @@
       <author><first>Shanchuan</first><last>Lin</last></author>
       <author id="rik-koncel-kedziorski"><first>Rik</first><last>Koncel-Kedziorski</last></author>
       <author><first>Yejin</first><last>Choi</last></author>
-      <author><first>Hannaneh</first><last>Hajishirzi</last></author>
+      <author id="hannaneh-hajishirzi"><first>Hannaneh</first><last>Hajishirzi</last></author>
       <pages>2357–2367</pages>
       <abstract>We introduce a large-scale dataset of math word problems and an interpretable neural math problem solver by learning to map problems to their operation programs. Due to annotation challenges, current datasets in this domain have been either relatively small in scale or did not offer precise operational annotations over diverse problem types. We introduce a new representation language to model operation programs corresponding to each math problem that aim to improve both the performance and the interpretability of the learned models. Using this representation language, we significantly enhance the AQUA-RAT dataset with fully-specified operational programs. We additionally introduce a neural sequence-to-program model with automatic problem categorization. Our experiments show improvements over competitive baselines in our dataset as well as the AQUA-RAT dataset. The results are still lower than human performance indicating that the dataset poses new challenges for future research. Our dataset is available at <url>https://math-qa.github.io/math-QA/</url></abstract>
       <pdf hash="df6842ef"/>
@@ -3613,6 +3615,7 @@
       <doi>10.18653/v1/N19-1270</doi>
       <video href="N19-1270.mp4"/>
       <bibkey>sun-etal-2019-improving</bibkey>
+      <url type="resource">https://github.com/nlpdata/strategy</url>
     </paper>
     <paper id="271">
       <!-- https://aclanthology.org/N19-1271/ -->
@@ -3628,6 +3631,7 @@
       <doi>10.18653/v1/N19-1271</doi>
       <video href="N19-1271.mp4"/>
       <bibkey>xu-etal-2019-multi</bibkey>
+      <url type="resource">https://github.com/xycforgithub/MultiTask-MRC</url>
     </paper>
     <paper id="272">
       <!-- https://aclanthology.org/N19-1272/ -->
@@ -3968,6 +3972,7 @@
       <pdf hash="1af95873"/>
       <doi>10.18653/v1/N19-1297</doi>
       <bibkey>fu-etal-2019-fact</bibkey>
+      <url type="resource">https://github.com/thunlp/FFD</url>
     </paper>
     <paper id="298">
       <!-- https://aclanthology.org/N19-1298/ -->
@@ -3981,6 +3986,7 @@
       <pdf hash="af300d6d"/>
       <doi>10.18653/v1/N19-1298</doi>
       <bibkey>can-etal-2019-richer</bibkey>
+      <url type="resource">https://github.com/catcd/RbSP</url>
     </paper>
     <paper id="299">
       <!-- https://aclanthology.org/N19-1299/ -->
@@ -4117,7 +4123,7 @@
       <author><first>Luheng</first><last>He</last></author>
       <author><first>Amy</first><last>Shah</last></author>
       <author id="mari-ostendorf"><first>Mari</first><last>Ostendorf</last></author>
-      <author><first>Hannaneh</first><last>Hajishirzi</last></author>
+      <author id="hannaneh-hajishirzi"><first>Hannaneh</first><last>Hajishirzi</last></author>
       <pages>3036–3046</pages>
       <abstract>We introduce a general framework for several information extraction tasks that share span representations using dynamically constructed span graphs. The graphs are dynamically constructed by selecting the most confident entity spans and linking these nodes with confidence-weighted relation types and coreferences. The dynamic span graph allow coreference and relation type confidences to propagate through the graph to iteratively refine the span representations. This is unlike previous multi-task frameworks for information extraction in which the only interaction between tasks is in the shared first-layer LSTM. Our framework significantly outperforms state-of-the-art on multiple information extraction tasks across multiple datasets reflecting different domains. We further observe that the span enumeration approach is good at detecting nested span entities, with significant F1 score improvement on the ACE dataset.</abstract>
       <pdf hash="19055269"/>
@@ -4201,6 +4207,7 @@
       <attachment type="presentation" hash="6755b987">N19-1314.Presentation.pdf</attachment>
       <doi>10.18653/v1/N19-1314</doi>
       <bibkey>michel-etal-2019-evaluation</bibkey>
+      <url type="resource">https://github.com/pmichel31415/teapot-nlp</url>
     </paper>
     <paper id="315">
       <!-- https://aclanthology.org/N19-1315/ -->
@@ -4331,6 +4338,7 @@
       <pdf hash="e5b1b8d1"/>
       <doi>10.18653/v1/N19-1323</doi>
       <bibkey>xu-barbosa-2019-connecting</bibkey>
+      <url type="resource">https://github.com/billy-inn/HRERE</url>
     </paper>
     <paper id="324">
       <!-- https://aclanthology.org/N19-1324/ -->
@@ -4771,6 +4779,7 @@
       <pdf hash="18451cc6"/>
       <doi>10.18653/v1/N19-1358</doi>
       <bibkey>ammanabrolu-riedl-2019-playing</bibkey>
+      <url type="resource">https://github.com/rajammanabrolu/KG-DQN</url>
     </paper>
     <paper id="359">
       <!-- https://aclanthology.org/N19-1359/ -->
@@ -4811,6 +4820,7 @@
       <pdf hash="0bd26c20"/>
       <doi>10.18653/v1/N19-1361</doi>
       <bibkey>cohan-etal-2019-structural</bibkey>
+      <url type="resource">https://github.com/allenai/scicite</url>
     </paper>
     <paper id="362">
       <!-- https://aclanthology.org/N19-1362/ -->
@@ -4869,7 +4879,7 @@
       <author><first>Joshua D.</first><last>Greene</last></author>
       <author id="dan-jurafsky"><first>Dan</first><last>Jurafsky</last></author>
       <author><first>Christopher</first><last>Potts</last></author>
-      <author><first>Lauri</first><last>Karttunen</last></author>
+      <author id="lauri-karttunen"><first>Lauri</first><last>Karttunen</last></author>
       <pages>3631–3648</pages>
       <abstract>We introduce Recursive Routing Networks (RRNs), which are modular, adaptable models that learn effectively in diverse environments. RRNs consist of a set of functions, typically organized into a grid, and a meta-learner decision-making component called the router. The model jointly optimizes the parameters of the functions and the meta-learner’s policy for routing inputs through those functions. RRNs can be incorporated into existing architectures in a number of ways; we explore adding them to word representation layers, recurrent network hidden layers, and classifier layers. Our evaluation task is natural language inference (NLI). Using the MultiNLI corpus, we show that an RRN’s routing decisions reflect the high-level genre structure of that corpus. To show that RRNs can learn to specialize to more fine-grained semantic distinctions, we introduce a new corpus of NLI examples involving implicative predicates, and show that the model components become fine-tuned to the inferential signatures that are characteristic of these predicates.</abstract>
       <pdf hash="389a34ed"/>
@@ -4948,7 +4958,7 @@
       <title>Inferring Which Medical Treatments Work from Reports of Clinical Trials</title>
       <author><first>Eric</first><last>Lehman</last></author>
       <author><first>Jay</first><last>DeYoung</last></author>
-      <author><first>Regina</first><last>Barzilay</last></author>
+      <author id="regina-barzilay"><first>Regina</first><last>Barzilay</last></author>
       <author id="byron-c-wallace"><first>Byron C.</first><last>Wallace</last></author>
       <pages>3705–3717</pages>
       <abstract>How do we know if a particular medical treatment actually works? Ideally one would consult all available evidence from relevant clinical trials. Unfortunately, such results are primarily disseminated in natural language scientific articles, imposing substantial burden on those trying to make sense of them. In this paper, we present a new task and corpus for making this unstructured published scientific evidence actionable. The task entails inferring reported findings from a full-text article describing randomized controlled trials (RCT) with respect to a given intervention, comparator, and outcome of interest, e.g., inferring if a given article provides evidence supporting the use of aspirin to reduce risk of stroke, as compared to placebo. We present a new corpus for this task comprising 10,000+ prompts coupled with full-text articles describing RCTs. Results using a suite of baseline models — ranging from heuristic (rule-based) approaches to attentive neural architectures — demonstrate the difficulty of the task, which we believe largely owes to the lengthy, technical input texts. To facilitate further work on this important, challenging problem we make the corpus, documentation, a website and leaderboard, and all source code for baselines and evaluation publicly available.</abstract>
@@ -5915,7 +5925,7 @@
       <!-- https://aclanthology.org/N19-2019/ -->
       <title>A k-Nearest Neighbor Approach towards Multi-level Sequence Labeling</title>
       <author><first>Yue</first><last>Chen</last></author>
-      <author><first>John</first><last>Chen</last></author>
+      <author id="john-chen"><first>John</first><last>Chen</last></author>
       <pages>149–156</pages>
       <abstract>In this paper we present a new method for intent recognition for complex dialog management in low resource situations. Complex dialog management is required because our target domain is real world mixed initiative food ordering between agents and their customers, where individual customer utterances may contain multiple intents and refer to food items with complex structure. For example, a customer might say “Can I get a deluxe burger with large fries and oh put extra mayo on the burger would you?” We approach this task as a multi-level sequence labeling problem, with the constraint of limited real training data. Both traditional methods like HMM, MEMM, or CRF and newer methods like DNN or BiLSTM use only homogeneous feature sets. Newer methods perform better but also require considerably more data. Previous research has done pseudo-data synthesis to obtain the required amounts of training data. We propose to use a k-NN learner with heterogeneous feature set. We used windowed word n-grams, POS tag n-grams and pre-trained word embeddings as features. For the experiments we perform a comparison between using pseudo-data and real world data. We also perform semi-supervised self-training to obtain additional labeled data, in order to better model real world scenarios. Instead of using massive pseudo-data, we show that with only less than 1% of the data size, we can achieve better result than any of the methods above by annotating real world data. We achieve labeled bracketed F-scores of 75.46, 52.84 and 49.66 for the three levels of sequence labeling where each level has a longer word span than its previous level. Overall we achieve 60.71F. In comparison, two previous systems, MEMM and DNN-ELMO, achieved 52.32 and 45.25 respectively.</abstract>
       <pdf hash="8d89ad86"/>
@@ -6480,6 +6490,7 @@
       <pdf hash="323b2f38"/>
       <doi>10.18653/v1/N19-4010</doi>
       <bibkey>akbik-etal-2019-flair</bibkey>
+      <url type="resource">https://github.com/zalandoresearch/flair</url>
     </paper>
     <paper id="11">
       <!-- https://aclanthology.org/N19-4011/ -->

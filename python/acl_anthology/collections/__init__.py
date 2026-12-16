@@ -19,7 +19,7 @@ from .collectionitem import CollectionItem, ContainerItem
 from .eventindex import EventIndex
 from .event import Event, Talk
 from .volume import Volume
-from .types import EventLink, PaperDeletionType, PaperType, VolumeType
+from .types import EditorialNoteType, EventLink, PaperDeletionType, PaperType, VolumeType
 from .paper import Award, Paper
 
 __all__ = [
@@ -29,6 +29,7 @@ __all__ = [
     "CollectionIndex",
     "CollectionItem",
     "ContainerItem",
+    "EditorialNoteType",
     "Event",
     "EventIndex",
     "EventLink",

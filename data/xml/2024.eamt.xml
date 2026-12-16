@@ -145,7 +145,7 @@
     <paper id="12">
       <!-- https://aclanthology.org/2024.eamt-1.12/ -->
       <title>Mitra: Improving Terminologically Constrained Translation Quality with Backtranslations and Flag Diacritics</title>
-      <author openreview="~Iikka_Hauhio1"><first>Iikka</first><last>Hauhio</last><affiliation>University of Helsinki and Kielikone Oy</affiliation></author>
+      <author id="iikka-hauhio" orcid="0009-0009-5995-956X" openreview="~Iikka_Hauhio1"><first>Iikka</first><last>Hauhio</last><affiliation>University of Helsinki and Kielikone Oy</affiliation></author>
       <author openreview="~Théo_Friberg1"><first>Théo</first><last>Friberg</last><affiliation>Kielikone</affiliation></author>
       <pages>100-115</pages>
       <abstract>Terminologically constrained machine translation is a hot topic in the field of neural machine translation. One major way to categorize constrained translation methods is to divide them into “hard” constraints that are forced into the target language sentence using a special decoding algorithm, and “soft” constraints that are included in the input given to the model.We present a constrained translation pipeline that combines soft and hard constraints while being completely model-agnostic, i.e. our method can be used with any NMT or LLM model. In the “soft” part, we substitute the source language terms in the input sentence for the backtranslations of their target language equivalents. This causes the source sentence to be more similar to the intended translation, thus making it easier to translate for the model. In the “hard” part, we use a novel nondeterministic finite state transducer-based (NDFST) constraint recognition algorithm utilizing flag diacritics to force the model to use the desired target language terms.We test our model with both Finnish–English and English–Finnish real-world vocabularies. We find that our methods consistently improve the translation quality when compared to previous constrained decoding algorithms, while the improvement over unconstrained translations depends on the familiarity of the model over the subject vocabulary and the quality of the vocabulary.</abstract>
@@ -595,6 +595,7 @@
       <abstract>Neural Machine Translation (NMT) for low-resource languages remains a challenge for many NLP researchers. In this work, we deploy a standard data augmentation methodology by back-translation to a new language translation direction, i.e., Cantonese-to-English. We present the models we fine-tuned using the limited amount of real data and the synthetic data we generated using back-translation by three models: OpusMT, NLLB, and mBART.We carried out automatic evaluation using a range of different metrics including those that are lexical-based and embedding-based.Furthermore, we create a user-friendly interface for the models we included in this project, CantonMT, and make it available to facilitate Cantonese-to-English MT research. Researchers can add more models to this platform via our open-source CantonMT toolkit, available at <url>https://github.com/kenrickkung/CantoneseTranslation</url>.</abstract>
       <pdf hash="db0854f2"/>
       <bibkey>hong-etal-2024-cantonmt</bibkey>
+      <url type="resource">https://github.com/kenrickkung/CantoneseTranslation</url>
     </paper>
     <paper id="50">
       <!-- https://aclanthology.org/2024.eamt-1.50/ -->
