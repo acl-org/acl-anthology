@@ -12,6 +12,7 @@
 - `MarkupText.as_html()` now renders `<par/>` as a single space (instead of `<br/><br/>`) when `render_paragraphs` is False.
 - `remove_extra_whitespace()` now replaces newlines with a space instead of deleting them, so `MarkupText` no longer glues together words separated only by a line break.
 - `MarkupText.as_text()` and `MarkupText.as_html()` now collapse consecutive `<par/>` and drop it at the beginning or end of the text.
+- `Paper.to_bibtex()` and `Paper.citeproc_dict` now fall back to the parent volume's DOI for frontmatter entries without their own DOI.
 - Bugfix: `MarkupText.as_html()` no longer returns a cached result that was rendered with a different `allow_url` setting.
 
 ## [1.3.5] — 2026-11-26

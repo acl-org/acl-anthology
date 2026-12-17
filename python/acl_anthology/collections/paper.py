@@ -599,6 +599,9 @@ class Paper:
     @cached_property
     def citeproc_dict(self) -> dict[str, Any]:
         """The citation object corresponding to this paper for use with CiteProcJSON."""
+        doi = self.doi
+        if doi is None and self.is_frontmatter:
+            doi = self.parent.doi
         data: dict[str, Any] = {
             "id": self.bibkey,
             "title": self.title.as_text(),
@@ -610,7 +613,7 @@ class Paper:
             # TODO: month currently not included
             "issued": {"date-parts": [[self.year]]},
             "URL": self.web_url,
-            "DOI": self.doi,
+            "DOI": doi,
             "ISBN": self.parent.isbn,
             "page": self.pages,
         }
@@ -871,6 +874,9 @@ class Paper:
                     )
                 case VolumeType.PROCEEDINGS:
                     bibtex_fields.append(("booktitle", self.parent.title))
+        doi = self.doi
+        if doi is None and self.is_frontmatter:
+            doi = self.parent.doi
         bibtex_fields.extend(
             [
                 ("month", self.month),
@@ -879,7 +885,7 @@ class Paper:
                 ("publisher", self.publisher),
                 ("note", self.note),
                 ("url", self.web_url),
-                ("doi", self.doi),
+                ("doi", doi),
                 ("pages", self.pages),
                 ("language", self.language),
                 ("ISBN", self.parent.isbn),

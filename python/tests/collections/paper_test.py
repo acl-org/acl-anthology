@@ -585,6 +585,23 @@ test_cases_paper_to_bibtex = (
     url = "https://aclanthology.org/2022.facl-short.0/"
 }""",
     ),
+    # Frontmatter inherits volume DOI when it has no DOI of its own
+    (
+        "2022.facl-demo.0",
+        False,
+        """@proceedings{facl-2022-demo,
+    title = "Proceedings of the 60th Annual Fabricated Meeting on Computational Linguistics: System Demonstrations",
+    editor = "Ilyash, Petro  and
+      Haddad, Noor  and
+      Kildal, Farah",
+    month = may,
+    year = "2022",
+    address = "Porto, Portugal",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2022.facl-demo.0/",
+    doi = "10.18653/v1/2022.facl-demo"
+}""",
+    ),
     (
         "Q89-2002",
         True,
@@ -632,6 +649,27 @@ test_cases_paper_to_bibtex = (
 def test_paper_to_bibtex(anthology, full_id, with_abstract, expected):
     paper = anthology.get(full_id)
     assert paper.to_bibtex(with_abstract=with_abstract) == expected
+
+
+def test_frontmatter_doi_fallback_in_bibtex_and_citeproc(anthology):
+    volume = anthology.get_volume("2022.facl-demo")
+    frontmatter = volume.frontmatter
+    assert frontmatter.doi is None
+    assert volume.doi == "10.18653/v1/2022.facl-demo"
+    assert 'doi = "10.18653/v1/2022.facl-demo"' in volume.to_bibtex()
+    assert frontmatter.citeproc_dict["DOI"] == "10.18653/v1/2022.facl-demo"
+
+    # Regular papers in the same volume do not inherit the volume DOI
+    paper = anthology.get_paper("2022.facl-demo.1")
+    assert paper.doi is None
+    assert "doi =" not in paper.to_bibtex()
+    assert "DOI" not in paper.citeproc_dict
+
+    # An explicit frontmatter DOI takes precedence over the volume DOI
+    frontmatter.doi = "10.18653/v1/2022.facl-demo.0"
+    del frontmatter.citeproc_dict
+    assert 'doi = "10.18653/v1/2022.facl-demo.0"' in volume.to_bibtex()
+    assert frontmatter.citeproc_dict["DOI"] == "10.18653/v1/2022.facl-demo.0"
 
 
 test_cases_papercitation = (
