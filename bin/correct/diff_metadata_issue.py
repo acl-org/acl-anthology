@@ -123,6 +123,7 @@ def describe_changes(anthology: Anthology, changes: dict, fmt: str) -> str:
     paper = anthology.get_paper(anthology_id) if anthology_id else None
     if paper is None:
         return f"Paper not found in the Anthology: {html.escape(str(anthology_id))}"
+    assert anthology_id is not None
 
     sections = []
 
@@ -225,4 +226,5 @@ def main(args: dict) -> int:
 
 
 if __name__ == "__main__":
+    assert __doc__ is not None
     sys.exit(main(docopt(__doc__)))
