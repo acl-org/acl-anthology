@@ -23,7 +23,9 @@ and venue rules are identical; only the run flags and event handling differ
 Fill in the template variables:
 
 - `{{REPO}}` — the acl-anthology checkout (e.g. `/Users/you/code/acl-anthology`)
-- `{{WS}}` — directory holding the proceedings tarballs/clones (e.g. `.../ws`)
+- `{{WS}}` — archive-ready source directory
+  `{{REPO}}/ingestion/YYYY-MM-DD-VENUE`, using today's local date and the venue
+  identifier (e.g. `ingestion/2026-12-14-cleartext`)
 - `{{PARENT_EVENT}}` — *workshops only*: parent event id to colocate under
   (e.g. `acl-2026`). Omit for a main/standalone event.
 - `{{PY}}` — the project interpreter, usually `{{REPO}}/.venv/bin/python`
@@ -40,7 +42,14 @@ Fill in the template variables:
   `bin/ingest.py` calls `save_all()` only at the very end, so a failed run saves
   nothing — but PDFs may already be copied to `~/anthology-files` (harmless).
 
-## 1. Find each ingestion root
+## 1. Save sources and find each ingestion root
+
+Download or clone the supplied proceedings into `{{WS}}`, not a temporary
+directory, so they remain available for archiving after the PR merges. Keep the
+original downloads intact and extract or make any ingestion adjustments in a
+separate working copy under `{{WS}}`. Do not overwrite an existing directory or
+remove the sources during cleanup. The `ingestion/` directory is git-ignored;
+do not commit the source materials.
 
 The root is the directory passed to `bin/ingest.py`. Detection (`detect_ingestion_format`):
 - **aclpub** = `meta` file + `cdrom/` dir
@@ -176,6 +185,11 @@ Then confirm post-ingest (§4).
 
 ## 3. Ingest + commit, one at a time
 
+Use today's local date for `ingest-date`: omit `--ingest-date` (`-d`) so
+`bin/ingest.py` uses its default. Never use a date from the ingestion issue,
+including a requested publication date, as the ingest date. Conference dates
+belong in event metadata (`--event-dates`), not in `ingest-date`.
+
 Pick the mode based on what you're ingesting:
 
 ### 3a. Main / standalone event (e.g. the conference itself)
@@ -189,7 +203,7 @@ cd {{REPO}}
   --event-dates "July 2–7, 2026" \
   --event-website "https://2026.aclweb.org" \
   --event-handbook "/path/to/acl-2026-handbook.pdf"
-git add data && git commit -m "Ingested <name>"     # only on success
+# Commit only after the checks below.
 ```
 
 The event options create or update the collection's **`<event>` block**, which
@@ -207,7 +221,7 @@ parent's `<event>`).
 ```bash
 cd {{REPO}}
 {{PY}} bin/ingest.py "<ROOT>" -w --parent-event {{PARENT_EVENT}}
-git add data && git commit -m "Ingested ws_<name>"  # only on success
+# Commit only after the checks below.
 ```
 
 `--parent-event` colocates the volume: the parent collection XML
@@ -219,6 +233,10 @@ lexicographically; confirm the new volume appears in order rather than merely
 being appended.
 
 ### Both modes
+Before staging, verify via the public API that each volume's `ingest_date`
+matches today's local date (`date +%F`). A future ingest date can hide existing
+author pages in Hugo and break the preview build.
+
 Stage **only `data/`**. A driver that ingests a list and commits each on success,
 logging failures without committing (and `git clean -fdq data` to drop a stray
 venue file from a failed run), is reproducible — but keep the pre-flight fixes
@@ -272,5 +290,11 @@ venue file from a failed run), is reproducible — but keep the pre-flight fixes
 ## 6. Wrap-up
 
 - Cross-check against `.github/ingestion-review-checklist.md`.
+- When opening the ingestion PR, include `Closes #<issue-number>` in the PR
+  description for the citing ingestion issue. This makes GitHub close the issue
+  when the PR merges; a plain issue reference such as `Refs #<issue-number>`
+  does not. Do not close the issue manually before the merge.
+- After the PR merges, archive the retained sources with
+  `make archive DIR={{WS}}`; do not remove them before archiving.
 - Report per-volume status (DONE / FAIL+reason) and every venue/volume/name
   decision you made, so a human can review.
