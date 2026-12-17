@@ -18,21 +18,40 @@ from .bibkeys import BibkeyIndex
 from .eventindex import EventIndex
 from .event import Event, Talk
 from .volume import Volume
-from .types import EditorialNoteType, EventLink, PaperDeletionType, PaperType, VolumeType
+from .types import (
+    EditorialNoteType,
+    EventLink,
+    MediaType,
+    PaperDeletionType,
+    PaperType,
+    VolumeType,
+)
 from .paper import Award, Paper
+from .item import CollectionItem
+from .record import AuthoredRecord, DeletionNotice, PDFRecord, Record
+from .frontmatter import Frontmatter
+from .media import Media
 
 __all__ = [
+    "AuthoredRecord",
     "Award",
     "BibkeyIndex",
     "Collection",
     "CollectionIndex",
+    "CollectionItem",
+    "DeletionNotice",
     "EditorialNoteType",
     "Event",
     "EventIndex",
     "EventLink",
+    "Frontmatter",
+    "Media",
+    "MediaType",
     "Paper",
     "PaperDeletionType",
     "PaperType",
+    "PDFRecord",
+    "Record",
     "Talk",
     "Volume",
     "VolumeType",
