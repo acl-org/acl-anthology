@@ -13,7 +13,6 @@
 - `Volume` and `Paper` now inherit from a common abstract base class `CollectionItem`, which defines their shared attributes (`id`, `parent`, `title`, `doi`, `urls`, `pdf`, `ingest_date`) and properties (`collection_id`, `full_id`, `root`).  `Volume` additionally inherits from `ContainerItem`.
 - The dictionary-like functionality of `SlottedDict` was moved into a new mixin class `DictMixin`, so it can be combined with other slotted classes.
 - `namespecs` and `get_namespec_for()` are now implemented generically in `CollectionItem`, and code in `acl_anthology.people` uses `CollectionItem` instead of checking for `Paper`/`Volume` explicitly.
-- Breaking change: `title` is now a keyword-only argument when instantiating `Paper` directly.  (`Volume.create_paper()` is unaffected.)
 - `MarkupText.as_html()` now renders `<par/>` as a single space (instead of `<br/><br/>`) when `render_paragraphs` is False.
 - `remove_extra_whitespace()` now replaces newlines with a space instead of deleting them, so `MarkupText` no longer glues together words separated only by a line break.
 - `MarkupText.as_text()` and `MarkupText.as_html()` now collapse consecutive `<par/>` and drop it at the beginning or end of the text.
