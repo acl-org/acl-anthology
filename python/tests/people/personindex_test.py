@@ -812,7 +812,7 @@ def test_namespec_change_name_affects_name_resolution(anthology):
     assert item_id in person2.item_ids
 
 
-def test_namespec_change_name_affects_volume_and_frontmatter(anthology):
+def test_namespec_change_name_affects_volume(anthology):
     index = anthology.people
     # Precondition: Find a volume that resolves to a given (unverified) person
     item_id = ("2022.facl", "long", None)
@@ -821,31 +821,33 @@ def test_namespec_change_name_affects_volume_and_frontmatter(anthology):
     person1 = index.get(UNVERIFIED_PID_FORMAT.format(pid="nadia-ferris"))
     assert namespec.resolve() is person1
     assert item_id in person1.item_ids
-    assert frontmatter_id in person1.item_ids
+    assert frontmatter_id not in person1.item_ids
 
-    # Changing the name should move the volume AND its frontmatter
+    # Changing the name should move the volume, but not link its frontmatter
     namespec.name = Name("Nadia Middlename", "Ferris")
     person2 = namespec.resolve()
     assert person2 is not person1
     assert person2.id == UNVERIFIED_PID_FORMAT.format(pid="nadia-middlename-ferris")
     assert item_id not in person1.item_ids
-    assert frontmatter_id not in person1.item_ids
     assert item_id in person2.item_ids
-    assert frontmatter_id in person2.item_ids
+    assert frontmatter_id not in person2.item_ids
 
 
-def test_volume_set_editors_affects_volume_and_frontmatter(anthology):
+def test_volume_set_editors_affects_volume(anthology):
     index = anthology.people
     volume = anthology.get_volume("2022.facl-long")
-    item_ids = {volume.full_id_tuple, volume.frontmatter.full_id_tuple}
+    volume_id = volume.full_id_tuple
+    frontmatter_id = volume.frontmatter.full_id_tuple
     removed = volume.editors[-1].resolve()
-    assert item_ids <= removed.item_ids
+    assert volume_id in removed.item_ids
+    assert frontmatter_id not in removed.item_ids
 
-    # Replacing an editor should update both the volume AND its frontmatter
+    # Replacing an editor should update the volume, but not link its frontmatter
     volume.editors = volume.editors[:-1] + (NameSpecification(Name("Lena", "Quist")),)
     added = index.get(UNVERIFIED_PID_FORMAT.format(pid="lena-quist"))
-    assert item_ids <= added.item_ids
-    assert not (item_ids & removed.item_ids)
+    assert volume_id in added.item_ids
+    assert frontmatter_id not in added.item_ids
+    assert volume_id not in removed.item_ids
 
 
 def test_paper_remove_editor_keeps_link_to_author(anthology):
@@ -881,7 +883,7 @@ def test_namespec_change_id_affects_name_resolution(anthology):
     assert item_id in person2.item_ids
 
 
-def test_namespec_change_id_affects_volume_and_frontmatter(anthology):
+def test_namespec_change_id_affects_volume(anthology):
     index = anthology.people
     # Precondition: Find a volume that resolves to a given (unverified) person
     item_id = ("2022.facl", "long", None)
@@ -890,17 +892,16 @@ def test_namespec_change_id_affects_volume_and_frontmatter(anthology):
     person1 = index.get(UNVERIFIED_PID_FORMAT.format(pid="nadia-ferris"))
     assert namespec.resolve() is person1
     assert item_id in person1.item_ids
-    assert frontmatter_id in person1.item_ids
+    assert frontmatter_id not in person1.item_ids
 
-    # Changing the name should move the volume AND its frontmatter
+    # Changing the name should move the volume, but not link its frontmatter
     namespec.id = "nadia-ferris-test"
     person2 = namespec.resolve()
     assert person2 is not person1
     assert person2.id == "nadia-ferris-test"
     assert item_id not in person1.item_ids
-    assert frontmatter_id not in person1.item_ids
     assert item_id in person2.item_ids
-    assert frontmatter_id in person2.item_ids
+    assert frontmatter_id not in person2.item_ids
 
 
 def test_namespec_remove_id_affects_name_resolution(anthology):

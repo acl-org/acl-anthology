@@ -419,7 +419,7 @@ class Person:
         """Returns an iterator over all papers associated with this person.
 
         Note:
-            This will return papers where this person is an author, as well as frontmatter of volumes where they are an editor. It will _not_ include all other papers in volumes they have edited.
+            This will return papers where this person is an author or editor.  It will _not_ include frontmatter or any other papers in volumes they have edited; see [`volumes()`][acl_anthology.people.person.Person.volumes] for those.
         """
         for anthology_id in self.item_ids:
             paper_id = anthology_id[-1]

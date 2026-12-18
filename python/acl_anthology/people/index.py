@@ -171,7 +171,7 @@ class PersonIndex(SlottedDict[Person]):
 
         Parameters:
             person: A person ID _or_ Person instance.
-            include_volumes: If set to False, will not consider co-editorship on volumes, unless they have frontmatter.
+            include_volumes: If set to False, will only consider co-editorship on volumes that have frontmatter.
 
         Returns:
             A list of all persons who are co-authors; can be empty.
@@ -186,7 +186,7 @@ class PersonIndex(SlottedDict[Person]):
 
         Parameters:
             person: A person ID _or_ Person instance.
-            include_volumes: If set to False, will not consider co-editorship on volumes, unless they have frontmatter.
+            include_volumes: If set to False, will only consider co-editorship on volumes that have frontmatter.
 
         Returns:
             A Counter mapping **IDs** of other persons Y to the number of papers this person has co-authored with Y.
@@ -310,9 +310,9 @@ class PersonIndex(SlottedDict[Person]):
                     )
                     for item in items:
                         context = item
-                        namespecs = item.namespecs
-                        for item_id in item.namespec_item_ids:
-                            self._add_to_index(namespecs, item_id, during_build=True)
+                        self._add_to_index(
+                            item.namespecs, item.full_id_tuple, during_build=True
+                        )
                 except Exception as exc:  # pragma: no cover
                     exc.add_note(
                         f"Raised in {context.__class__.__name__} {context.full_id}"

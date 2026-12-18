@@ -59,7 +59,6 @@ from .collectionitem import CollectionItem, _update_person_itemids
 from .types import EditorialNoteType, PaperDeletionType, PaperType, VolumeType
 
 if TYPE_CHECKING:
-    from ..people import Person
     from ..utils.latex import SerializableAsBibTeX
     from . import Event, Volume, Collection
 
@@ -700,29 +699,6 @@ class Paper(CollectionItem["Volume"]):
     @deprecated("Paper.get_journal_title() is deprecated in favor of Paper.journal_title")
     def get_journal_title(self) -> str:  # pragma: no cover
         return self.journal_title or ""
-
-    def get_namespec_for(self, person: Person) -> NameSpecification:
-        """Find the NameSpecification on this paper that refers to a given Person.
-
-        Arguments:
-            person: A person that is an author/editor on this paper.
-
-        Returns:
-            The first NameSpecification that resolves to the given Person.
-
-        Raises:
-            ValueError: If none of the authors/editors resolve to the given Person.  For frontmatter, this includes the editors of the parent volume.
-        """
-        namespecs = (
-            # Volume editors are also linked to the frontmatter; see Volume.namespec_item_ids
-            it.chain(self.namespecs, self.parent.namespecs)
-            if self.is_frontmatter
-            else self.namespecs
-        )
-        for namespec in namespecs:
-            if namespec.resolve() is person:
-                return namespec
-        raise ValueError(f"No NameSpecification on {self.full_id} resolves to {person}")
 
     def refresh_bibkey(self) -> str:
         """Replace this paper's bibkey with a unique, automatically-generated one.

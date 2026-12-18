@@ -53,7 +53,7 @@ def _update_person_itemids(
 ) -> tuple[NameSpecification, ...]:
     """Update the `item_ids` of persons linked to or unlinked from a collection item.
 
-    Compares the persons that all name specifications on the item resolve to before and after the change, so that a person who is still linked via another name specification on the same item (e.g. as both author and editor) keeps their link.  Updates all items in [`item.namespec_item_ids`][acl_anthology.collections.collectionitem.CollectionItem.namespec_item_ids].
+    Compares the persons that all name specifications on the item resolve to before and after the change, so that a person who is still linked via another name specification on the same item (e.g. as both author and editor) keeps their link.
 
     Intended to be called from `on_setattr` of an [attrs.field][] that is listed in `_namespec_fields`.
     """
@@ -80,11 +80,11 @@ def _relink_persons(
         persons_before: The persons that all name specifications on the item resolved to before the change.
         persons_after: The persons that all name specifications on the item resolve to after the change.
     """
-    item_ids = item.namespec_item_ids
+    item_id = item.full_id_tuple
     for person in persons_before - persons_after:
-        person.item_ids.difference_update(item_ids)
+        person.item_ids.discard(item_id)
     for person in persons_after - persons_before:
-        person.item_ids.update(item_ids)
+        person.item_ids.add(item_id)
 
 
 @define(
@@ -200,14 +200,6 @@ class CollectionItem(Generic[ParentT], ABC):
             namespec for name in self._namespec_fields for namespec in getattr(self, name)
         )
 
-    @property
-    def namespec_item_ids(self) -> tuple[AnthologyIDTuple, ...]:
-        """IDs of all items that the persons in [`namespecs`][acl_anthology.collections.collectionitem.CollectionItem.namespecs] should be linked to.
-
-        By default, this is only this item's own ID, but subclasses can extend it; e.g., a volume's editors are also linked to the volume's frontmatter.
-        """
-        return (self.full_id_tuple,)
-
     def get_namespec_for(self, person: Person) -> NameSpecification:
         """Find the NameSpecification on this item that refers to a given Person.
 
@@ -236,8 +228,7 @@ class CollectionItem(Generic[ParentT], ABC):
         for namespec in self.namespecs:
             namespec.normalize(skip_setter=True)
             person_index.ingest_namespec(namespec)
-        for item_id in self.namespec_item_ids:
-            person_index._add_to_index(self.namespecs, item_id)
+        person_index._add_to_index(self.namespecs, self.full_id_tuple)
 
     @property
     def ingest_date(self) -> datetime.date:
