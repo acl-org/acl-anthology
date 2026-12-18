@@ -57,6 +57,7 @@ from acl_anthology.collections import CollectionItem
 from acl_anthology.collections.types import EventLink, PaperDeletionType, VolumeType
 from acl_anthology.collections.volume import Volume
 from acl_anthology.constants import UNKNOWN_INGEST_DATE
+from acl_anthology.people import Person
 from acl_anthology.utils.logging import setup_rich_logging
 from acl_anthology.utils.ids import is_verified_person_id
 from acl_anthology.utils.text import (
@@ -591,7 +592,7 @@ def build_author_search_index(people):
         row = [
             person["full"],
             encode_author_id(person_id, person["full"]),
-            len(person["papers"]),
+            len(person["items"]),
             orcid,
             alternate_names,
             comment,
@@ -692,6 +693,16 @@ def export_author_metrics(anthology: Anthology, builddir, dryrun=False):
     return stats
 
 
+def person_items(person: Person) -> list[CollectionItem[Any]]:
+    """Return the papers a person authored or edited and the volumes they edited, newest first."""
+    return sorted(
+        [*person.papers(), *person.volumes()],
+        # TODO: Sort by month as well? Converting from string first?
+        key=lambda item: (item.year, item.full_id),
+        reverse=True,
+    )
+
+
 def export_people(anthology: Anthology, builddir, dryrun):
     with make_progress() as progress:
         # Just to make progress bars nicer
@@ -704,18 +715,13 @@ def export_people(anthology: Anthology, builddir, dryrun):
         people = {}
         for person_id, person in anthology.people.items():
             cname = person.canonical_name
-            papers = sorted(
-                person.papers(),
-                # TODO: Sort by month as well? Converting from string first?
-                key=lambda paper: (paper.year, paper.full_id),
-                reverse=True,
-            )
+            items = person_items(person)
             data = {
                 "first": cname.first,
                 "last": cname.last,
                 "full": cname.as_full(),
                 "slug": person_id,
-                "papers": [paper.full_id for paper in papers],
+                "items": [item.full_id for item in items],
                 "coauthors": sorted(
                     anthology.people.find_coauthors_counter(
                         person, include_volumes=False
@@ -729,18 +735,18 @@ def export_people(anthology: Anthology, builddir, dryrun):
                 ),
                 "venues": sorted(
                     Counter(
-                        venue for paper in papers for venue in paper.venue_ids
+                        venue for item in items for venue in item.venue_ids
                     ).most_common(),
                     key=lambda item: (-item[1], item[0]),
                 ),
             }
-            latest_ingest_date = latest_owned_ingest_date(papers, [])
+            latest_ingest_date = latest_owned_ingest_date(items, [])
             if latest_ingest_date == UNKNOWN_INGEST_DATE:
                 # Write 2018-01-01 by default (earliest recorded ingest date is in 2019)
                 # instead of 1900-01-01, which may be disregarded by search engines
                 latest_ingest_date = date(2018, 1, 1)
             data["latest_ingest_date"] = latest_ingest_date.isoformat()
-            debut_years = [int(paper.year) for paper in papers if paper.year.isdigit()]
+            debut_years = [int(item.year) for item in items if item.year.isdigit()]
             if debut_years:
                 data["first_year"] = min(debut_years)
             if len(person.names) > 1:

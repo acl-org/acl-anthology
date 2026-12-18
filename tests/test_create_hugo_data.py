@@ -31,6 +31,7 @@ from bin.create_hugo_data import (
     latest_owned_ingest_date,
     newly_ingested_years,
     paper_to_dict,
+    person_items,
     venue_to_dict,
 )
 
@@ -60,6 +61,18 @@ def test_homepage_stats_are_computed_from_anthology(anthology):
     assert stats["newest_year"] == max(volume.year for volume in anthology.volumes())
 
 
+def test_person_items_include_edited_volumes_but_not_frontmatter(anthology):
+    volume = anthology.get_volume("2024.scalellm-1")
+    assert volume.frontmatter is not None
+    editor = volume.editors[0].resolve()
+    items = person_items(editor)
+    assert volume in items
+    assert volume.frontmatter not in items
+    assert [item.year for item in items] == sorted(
+        (item.year for item in items), reverse=True
+    )
+
+
 def test_homepage_stats_are_exported(anthology, tmp_path):
     data_dir = tmp_path / "data"
     data_dir.mkdir()
@@ -74,7 +87,7 @@ def test_author_index_data_supports_stats_and_token_lookup(tmp_path):
     people = {
         "ada-lovelace": {
             "full": "Ada Lovelace",
-            "papers": ["paper-1"],
+            "items": ["paper-1"],
             "orcid": "0000-0000-0000-0001",
             "variant_entries": [
                 {"full": "Augusta Ada King"},
@@ -86,12 +99,12 @@ def test_author_index_data_supports_stats_and_token_lookup(tmp_path):
         },
         "elodie-durand": {
             "full": "Élodie Durand",
-            "papers": ["paper-2"],
+            "items": ["paper-2"],
             "first_year": 2019,
         },
         "wei-zhang/unverified": {
             "full": "Wei Zhang",
-            "papers": ["paper-3", "paper-4"],
+            "items": ["paper-3", "paper-4"],
             "first_year": 2021,
         },
     }
@@ -184,7 +197,7 @@ def test_author_index_includes_hyphenated_name_parts():
     people = {
         "aaron-galiano-jimenez": {
             "full": "Aarón Galiano-Jiménez",
-            "papers": ["paper-1"],
+            "items": ["paper-1"],
             "variant_entries": [],
         }
     }
@@ -201,7 +214,7 @@ def test_author_index_includes_undecorated_canonical_name_for_ranking():
             "first": "Yang",
             "last": "Liu",
             "full": "Yang Liu (刘扬)",
-            "papers": ["paper-1"],
+            "items": ["paper-1"],
             "variant_entries": [{"full": "刘扬"}],
             "name_variants": ["刘扬"],
         }
@@ -218,10 +231,10 @@ def test_author_index_includes_undecorated_canonical_name_for_ranking():
 
 def test_author_index_omits_ids_the_browser_can_rebuild():
     people = {
-        "ada-lovelace": {"full": "Ada Lovelace", "papers": ["paper-1"]},
-        "wei-zhang/unverified": {"full": "Wei Zhang", "papers": ["paper-2"]},
+        "ada-lovelace": {"full": "Ada Lovelace", "items": ["paper-1"]},
+        "wei-zhang/unverified": {"full": "Wei Zhang", "items": ["paper-2"]},
         # 'ø' survives NFKD, so this ID cannot be derived and is kept verbatim
-        "anne-moller": {"full": "Anne Møller", "papers": ["paper-3"]},
+        "anne-moller": {"full": "Anne Møller", "items": ["paper-3"]},
     }
 
     rows = {row[0]: row for row in build_author_search_index(people)["a"]}
@@ -232,7 +245,7 @@ def test_author_index_omits_ids_the_browser_can_rebuild():
 
 
 def test_author_index_drops_trailing_empty_fields():
-    people = {"ada-lovelace": {"full": "Ada Lovelace", "papers": ["paper-1"]}}
+    people = {"ada-lovelace": {"full": "Ada Lovelace", "items": ["paper-1"]}}
 
     (row,) = build_author_search_index(people)["a"]
 
