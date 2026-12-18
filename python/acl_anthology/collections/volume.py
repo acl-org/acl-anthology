@@ -297,16 +297,6 @@ class Volume(ContainerItem["Collection", Paper]):
         return cast(str, config["volume_page_template"]).format(self.full_id)
 
     @property
-    def namespec_item_ids(self) -> tuple[AnthologyIDTuple, ...]:
-        """IDs of all items that the persons in [`namespecs`][acl_anthology.collections.collectionitem.CollectionItem.namespecs] should be linked to.
-
-        For volumes, this includes the volume's frontmatter, if it exists, as volume editors are considered the authors of the frontmatter.
-        """
-        if (frontmatter := self.frontmatter) is not None:
-            return (self.full_id_tuple, frontmatter.full_id_tuple)
-        return (self.full_id_tuple,)
-
-    @property
     def journal_title(self) -> Optional[str]:
         """The journal title for this volume. Fetched from the associated venue if not explicitly set."""
         if self.type != VolumeType.JOURNAL:
@@ -499,9 +489,6 @@ class Volume(ContainerItem["Collection", Paper]):
         paper._register_namespecs()
 
         self.data[id] = paper
-        if paper.is_frontmatter:
-            # Volume editors are also linked to the frontmatter
-            self.root.people._add_to_index(self.namespecs, paper.full_id_tuple)
         self.parent.is_modified = True
         return paper
 
