@@ -118,14 +118,14 @@ def test_get_frontmatter(anthology, id_):
 
 def test_volumes(anthology):
     # Iterate over all volumes
-    expected = set(("2022.facl", "2022.natfake", "Q89", "K06"))
+    expected = set(("2022.facl", "2022.natfake", "Q89", "K06", "Q07"))
     found = set()
     count = 0
     for volume in anthology.volumes():
         count += 1
         found.add(volume.collection_id)
     assert expected == found
-    assert count == 11
+    assert count == 12
 
 
 def test_volumes_by_id(anthology):
