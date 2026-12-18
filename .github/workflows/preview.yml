@@ -10,8 +10,9 @@
 # PRs). For anything else, add the "preview" label to the PR manually to request
 # a build.
 #
-# Successful builds link the current PR checklist and notify linked ingestion
-# issues once.
+# Successful builds link the current PR checklist, append its preview section
+# to the description of each linked ingestion issue (so the requester can tick
+# it off), and comment on the issue once to call attention to it.
 #
 # PRs coming from forks never get preview builds for security reasons – this
 # workflow will post a notice on the PR to clarify this if a preview would
@@ -248,30 +249,45 @@ jobs:
             }
           );
 
-          const marker = `<!-- ingestion-preview-pr-${pr.number} -->`;
+          // The checklist goes into the issue description, which the issue
+          // author can edit (and so tick off); comments can only be ticked by
+          // their author or by users with write access.
+          const startMarker = `<!-- ingestion-preview-checklist-pr-${pr.number} -->`;
+          const endMarker = `<!-- /ingestion-preview-checklist-pr-${pr.number} -->`;
+          const checklistSection = [
+            startMarker,
+            `## Preview checklist (#${pr.number})`,
+            '',
+            ...previewBlock.split('\n').map(line => line.trim()),
+            endMarker,
+          ].join('\n');
           const commentBody = [
-            'A preview has been generated that requires your attention.',
+            `A preview of this ingestion is ready: ${previewUrl}`,
             '',
-            previewBlock,
-            '',
-            'The preview will be merged once you have completed the checklist.',
-            '',
-            marker,
+            "Please work through the **Preview checklist** added to the end of this issue's description, ticking off each item as you go.",
+            'The PR will be merged once you have completed the checklist.',
           ].join('\n');
 
           for (const issue of result.repository.pullRequest.closingIssuesReferences.nodes) {
             const issueOwner = issue.repository.owner.login;
             const issueRepo = issue.repository.name;
-            const comments = await github.paginate(github.rest.issues.listComments, {
+            const { data: issueData } = await github.rest.issues.get({
               owner: issueOwner,
               repo: issueRepo,
               issue_number: issue.number,
-              per_page: 100,
             });
-            if (comments.some(comment => (comment.body || '').includes(marker))) {
+            const issueBody = issueData.body || '';
+            // Added once only, so that later builds don't reset ticked boxes.
+            if (issueBody.includes(startMarker)) {
               continue;
             }
 
+            await github.rest.issues.update({
+              owner: issueOwner,
+              repo: issueRepo,
+              issue_number: issue.number,
+              body: `${issueBody.trimEnd()}\n\n${checklistSection}\n`,
+            });
             await github.rest.issues.createComment({
               owner: issueOwner,
               repo: issueRepo,
