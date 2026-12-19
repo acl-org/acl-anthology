@@ -59,7 +59,7 @@ from acl_anthology.collections.volume import Volume
 from acl_anthology.constants import UNKNOWN_INGEST_DATE
 from acl_anthology.people import Person
 from acl_anthology.utils.logging import setup_rich_logging
-from acl_anthology.utils.ids import is_verified_person_id
+from acl_anthology.utils.ids import build_id, is_verified_person_id
 from acl_anthology.utils.text import (
     interpret_pages,
     month_str2num,
@@ -158,30 +158,16 @@ def paper_to_dict(paper):
     editors = [person_to_dict(ns.resolve().id, ns) for ns in paper.editors]
     if BIBLIMIT is None or int(paper.id) <= BIBLIMIT:
         data["bibtex"] = paper.to_bibtex(with_abstract=True)
-    if paper.is_frontmatter:
-        # TEMPORARY: Editors are considered authors for the frontmatter, as it is
-        # currently cited like its parent volume (see #8072)
-        if editors:
-            data["author"] = editors
-    else:
-        if paper.authors:
-            data["author"] = [person_to_dict(ns.resolve().id, ns) for ns in paper.authors]
-        if editors:
-            data["editor"] = editors
+    if paper.authors:
+        data["author"] = [person_to_dict(ns.resolve().id, ns) for ns in paper.authors]
+    if editors:
+        data["editor"] = editors
     if "author" in data:
         data["author_string"] = ", ".join(author["full"] for author in data["author"])
     for key in ("doi", "journal_issue", "journal_title", "note", "month"):
         # TODO: 'journal_*' keys are currently unused on Hugo templates
         if (value := getattr(paper, key)) is not None:
             data[key] = value
-    # TEMPORARY: Frontmatter inherits DOI from volume, as it is currently cited
-    # like its parent volume (see #8072)
-    if (
-        paper.is_frontmatter
-        and "doi" not in data
-        and (value := paper.parent.doi) is not None
-    ):
-        data["doi"] = value
     if (language_name := paper.language_name) is not None:
         data["language"] = language_name
     if (abstract := paper.abstract) is not None:
@@ -320,6 +306,10 @@ def volume_to_dict(volume):
         data["shortbooktitle"] = volume.shorttitle.as_text()
     if volume.editors:
         data["editor"] = [person_to_dict(ns.resolve().id, ns) for ns in volume.editors]
+    if "0" not in volume:
+        # Frontmatter conventionally has ID 0; volumes without it (e.g. because
+        # empty frontmatter was removed) redirect its URL to the volume page
+        data["redirected_paper_ids"] = [build_id(volume.collection_id, volume.id, "0")]
     if volume.type != VolumeType.JOURNAL and (events := volume.get_events()):
         data["events"] = sorted(event.id for event in events)
     if sigs := volume.get_sigs():
