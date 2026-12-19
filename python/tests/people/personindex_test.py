@@ -204,12 +204,24 @@ def test_get_person_coauthors(index):
     assert len(coauthors) == 1
     assert coauthors[0].canonical_name == Name("Owen", "Castellane")
 
+    # Dario Pretto has only co-edited volumes, which only count with include_volumes
     person = index.get_by_name(Name("Dario", "Pretto"))[0]
     coauthors = index.find_coauthors(person)
     assert len(coauthors) == 2
-    # Both volumes where Dario Pretto is editor have frontmatter, so should still be counted
-    coauthors = index.find_coauthors(person, include_volumes=False)
-    assert len(coauthors) == 2
+    assert index.find_coauthors(person, include_volumes=False) == []
+
+
+def test_get_person_coauthors_ignores_paper_editors(anthology):
+    index = anthology.people
+    paper = anthology.get_paper("2022.facl-long.1")
+    author = paper.authors[0].resolve()
+    coauthors_before = index.find_coauthors_counter(author)
+
+    # A paper editor is not a co-author, and editing a paper is not authoring it
+    paper.editors = [NameSpecification(Name("Lena", "Quist"))]
+    editor = paper.editors[0].resolve()
+    assert index.find_coauthors_counter(author) == coauthors_before
+    assert index.find_coauthors(editor) == []
 
 
 def test_get_person_coauthors_counter(index):
@@ -224,6 +236,7 @@ def test_get_person_coauthors_counter(index):
     assert len(coauthors) == 2
     assert coauthors[UNVERIFIED_PID_FORMAT.format(pid="owen-castellane")] == 0
     assert coauthors[UNVERIFIED_PID_FORMAT.format(pid="selin-aksoy")] == 2
+    assert not index.find_coauthors_counter(person, include_volumes=False)
 
 
 def test_get_by_namespec(index):
