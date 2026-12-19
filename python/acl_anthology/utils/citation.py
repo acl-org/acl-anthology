@@ -25,10 +25,10 @@ from citeproc import (
 )
 from citeproc.source.json import CiteProcJSON
 from pathlib import Path
-from typing import Any, Optional, Sequence, TYPE_CHECKING
+from typing import Any, Sequence, TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from ..collections import CollectionItem, Paper
+    from ..collections import CollectionItem, Paper, Volume
     from ..people import NameSpecification
 
 
@@ -161,36 +161,22 @@ def render_acl_citation(item: CollectionItem[Any]) -> str:
     from ..collections import Paper, Volume
 
     if isinstance(item, Volume):
-        return _render_acl_book(
-            item, item.editors, item.year, item.publisher, item.address
-        )
+        return _render_acl_volume(item)
     if isinstance(item, Paper):
-        if item.is_frontmatter:
-            # TEMPORARY: Frontmatter is currently cited like its parent volume.
-            # This will change once frontmatter gets its own title (see #8072).
-            return _render_acl_book(
-                item, item.editors, item.year, item.publisher, item.address
-            )
         return _render_acl_paper(item)
     raise TypeError(f"ACL citation style not implemented for {type(item).__name__}")
 
 
-def _render_acl_book(
-    item: CollectionItem[Any],
-    editors: Sequence[NameSpecification],
-    year: str,
-    publisher: Optional[str],
-    address: Optional[str],
-) -> str:
-    """Render a bibliography entry in ACL style for a book or proceedings volume."""
-    names = _format_names(editors) if editors else ""
-    title = f'<i><a href="{item.web_url}">{item.title.as_text()}</a></i>'
+def _render_acl_volume(volume: Volume) -> str:
+    """Render a bibliography entry in ACL style for a proceedings volume or journal issue."""
+    names = _format_names(volume.editors) if volume.editors else ""
+    title = f'<i><a href="{volume.web_url}">{volume.title.as_text()}</a></i>'
     parent = []
-    if publisher:
-        parent.append(publisher)
-        if address:
-            parent.append(f", {address}")
-    return _assemble_acl_citation(names, year, title, parent)
+    if volume.publisher:
+        parent.append(volume.publisher)
+        if volume.address:
+            parent.append(f", {volume.address}")
+    return _assemble_acl_citation(names, volume.year, title, parent)
 
 
 def _render_acl_paper(paper: Paper) -> str:

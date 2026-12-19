@@ -320,10 +320,11 @@ def test_paper_bibtype():
     assert paper.bibtype == "article"
     volume.type = VolumeType.PROCEEDINGS
     assert paper.bibtype == "inproceedings"
+    # Frontmatter is cited like any other paper
     paper.type = PaperType.FRONTMATTER
-    assert paper.bibtype == "proceedings"
+    assert paper.bibtype == "inproceedings"
     volume.type = VolumeType.JOURNAL
-    assert paper.bibtype == "book"
+    assert paper.bibtype == "article"
 
 
 def test_paper_remove_author(anthology):
@@ -393,12 +394,13 @@ def test_paper_get_namespec_for_should_fail(anthology):
 
 
 test_cases_xml = (
-    """<frontmatter>
+    """<paper id="0" type="frontmatter">
   <!-- https://aclanthology.org/2026.stub-main.0/ -->
+  <title>Front Matter</title>
   <pdf hash="56ea4e43"/>
   <url type="handbook">https://example.com/handbook.pdf</url>
   <bibkey>stub-2026-fabricated-1</bibkey>
-</frontmatter>
+</paper>
 """,
     """<paper id="1">
   <!-- https://aclanthology.org/2026.stub-main.1/ -->
@@ -483,6 +485,32 @@ def test_paper_roundtrip_xml(xml):
     out = paper.to_xml()
     indent(out)
     assert etree.tostring(out, encoding="unicode") == xml
+
+
+def test_paper_from_legacy_frontmatter_xml():
+    xml = """<frontmatter>
+  <!-- https://aclanthology.org/2026.stub-main.0/ -->
+  <pdf hash="56ea4e43"/>
+  <bibkey>stub-2026-fabricated-1</bibkey>
+</frontmatter>
+"""
+    volume = VolumeStub()
+    paper = Paper.from_xml(volume, etree.fromstring(xml))
+    assert paper.id == "0"
+    assert paper.is_frontmatter
+    assert paper.title == volume.title
+    # Legacy <frontmatter> is always written back as a regular paper
+    out = paper.to_xml()
+    indent(out)
+    assert etree.tostring(out, encoding="unicode") == (
+        """<paper id="0" type="frontmatter">
+  <!-- https://aclanthology.org/2026.stub-main.0/ -->
+  <title>Generic volume</title>
+  <pdf hash="56ea4e43"/>
+  <bibkey>stub-2026-fabricated-1</bibkey>
+</paper>
+"""
+    )
 
 
 def test_paper_awards():
@@ -573,11 +601,12 @@ test_cases_paper_to_bibtex = (
     (
         "2022.facl-short.0",
         False,
-        """@proceedings{facl-2022-short-frontmatter,
-    title = "Proceedings of the 60th Annual Fabricated Meeting on Computational Linguistics (Volume 2: Short Papers)",
+        """@inproceedings{aksoy-etal-2022-front-matter,
+    title = "Front Matter",
     editor = "Aksoy, Selin  and
       Pretto, Dario  and
       Ferris, Nadia",
+    booktitle = "Proceedings of the 60th Annual Fabricated Meeting on Computational Linguistics (Volume 2: Short Papers)",
     month = may,
     year = "2022",
     address = "Porto, Portugal",
@@ -603,8 +632,11 @@ test_cases_paper_to_bibtex = (
     (
         "Q89-4000",
         False,
-        """@book{fcl-1989-linguistics-15-number-4-frontmatter,
-    title = "Journal of Fabricated Computational Linguistics, Volume 15, Number 4, {D}ecember 1989",
+        """@article{nn-1989-front-matter,
+    title = "Front Matter",
+    journal = "Fab. Comp. Ling.",
+    volume = "15",
+    number = "4",
     year = "1989",
     url = "https://aclanthology.org/Q89-4000/"
 }""",
@@ -668,12 +700,12 @@ test_cases_papercitation = (
     # Journal frontmatter
     (
         "Q89-2000",
-        'Marcus T. Aldridge. 1989. <i><a href="https://aclanthology.org/Q89-2000/">Journal of Fabricated Computational Linguistics, Volume 15, Number 2, June 1989</a></i>.',
+        'Marcus T. Aldridge (ed.). 1989. <a href="https://aclanthology.org/Q89-2000/">Front Matter</a>. <i>Journal of Fabricated Computational Linguistics</i>, 15(2).',
     ),
-    # Conference proceedings
+    # Frontmatter in conference proceedings
     (
         "2022.facl-short.0",
-        'Selin Aksoy, Dario Pretto, and Nadia Ferris. 2022. <i><a href="https://aclanthology.org/2022.facl-short.0/">Proceedings of the 60th Annual Fabricated Meeting on Computational Linguistics (Volume 2: Short Papers)</a></i>. Association for Computational Linguistics, Porto, Portugal.',
+        'Selin Aksoy, Dario Pretto, and Nadia Ferris (eds.). 2022. <a href="https://aclanthology.org/2022.facl-short.0/">Front Matter</a>. In <i>Proceedings of the 60th Annual Fabricated Meeting on Computational Linguistics (Volume 2: Short Papers)</i>, Porto, Portugal. Association for Computational Linguistics.',
     ),
     # Article in proceedings, two authors, with page numbers
     (
@@ -716,10 +748,10 @@ test_cases_papercitation_markdown = (
         "Q89-1009",
         "[Briefly Noted](https://aclanthology.org/Q89-1009/) (FCL 1989)",
     ),
-    # Conference proceedings
+    # Frontmatter in conference proceedings
     (
         "2022.facl-short.0",
-        "[Proceedings of the 60th Annual Fabricated Meeting on Computational Linguistics (Volume 2: Short Papers)](https://aclanthology.org/2022.facl-short.0/) (Aksoy et al., FACL 2022)",
+        "[Front Matter](https://aclanthology.org/2022.facl-short.0/) (FACL 2022)",
     ),
     # Article in proceedings, two authors
     (

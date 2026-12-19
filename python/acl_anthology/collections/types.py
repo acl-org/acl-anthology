@@ -55,10 +55,7 @@ class EditorialNoteType(SimpleReprEnum):
 
 
 class PaperType(SimpleReprEnum):
-    """Type of paper.
-
-    Currently only exists to support a few paper instances that are marked up as 'backmatter'.
-    """
+    """Type of paper."""
 
     PAPER = "paper"
     """A regular paper."""

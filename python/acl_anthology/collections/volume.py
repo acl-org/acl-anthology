@@ -261,8 +261,11 @@ class Volume(ContainerItem["Collection", Paper]):
 
     @property
     def frontmatter(self) -> Paper | None:
-        """Returns the volume's frontmatter, if any."""
-        return self.data.get(constants.FRONTMATTER_ID)
+        """Returns the volume's frontmatter, if any.
+
+        By convention, a volume has at most one frontmatter, which is listed first.  If there are several, this returns the first one.
+        """
+        return next((paper for paper in self.papers() if paper.is_frontmatter), None)
 
     @property
     def collection(self) -> Collection:
@@ -282,7 +285,7 @@ class Volume(ContainerItem["Collection", Paper]):
     @property
     def has_frontmatter(self) -> bool:
         """True if this volume has frontmatter."""
-        return constants.FRONTMATTER_ID in self.data
+        return self.frontmatter is not None
 
     @property
     def is_workshop(self) -> bool:

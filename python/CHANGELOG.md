@@ -17,6 +17,7 @@
 - `Volume.to_bibtex()` now returns the volume's own BibTeX entry, instead of its frontmatter's, and also works for volumes without frontmatter.
 - `BibkeyIndex` now indexes volumes as well as papers.  `Anthology.get_paper_by_bibkey()` returns None for a volume's bibkey.
 - `render_acl_citation()` now accepts any `CollectionItem` (currently implemented for papers and volumes).  The shared logic of `to_markdown_citation()` was moved to a new function `render_markdown_citation()`.
+- Frontmatter is now a regular paper with its own title, serialized as `<paper type="frontmatter">`, and is cited like any other paper (with the volume editors as editors).  It is identified by its `type` instead of its ID: `Volume.frontmatter` returns the first paper of type frontmatter, and `constants.FRONTMATTER_ID` was removed.  Legacy `<frontmatter>` elements, which the schema no longer allows, can still be read; they get the volume's title.
 - Volume editors are now only linked to the volume, no longer also to its frontmatter.  This means that `Person.item_ids` and `Person.papers()` no longer include frontmatter for volumes a person has edited (use `Person.volumes()` instead), and `Person.namespecs()` no longer lists volume editors twice.
 - `MarkupText.as_html()` now renders `<par/>` as a single space (instead of `<br/><br/>`) when `render_paragraphs` is False.
 - `remove_extra_whitespace()` now replaces newlines with a space instead of deleting them, so `MarkupText` no longer glues together words separated only by a line break.

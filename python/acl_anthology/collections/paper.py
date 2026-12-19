@@ -366,7 +366,7 @@ class Paper(CollectionItem["Volume"]):
         note: A note attached to this paper.  Used very sparingly.
         pages: Page numbers of this paper within its volume.
         pdf: A reference to the paper's PDF.
-        type: The paper's type, currently used to mark frontmatter and backmatter.
+        type: The paper's type, used to mark frontmatter and backmatter.
     """
 
     _namespec_fields: ClassVar[tuple[str, ...]] = ("authors", "_editors")
@@ -483,16 +483,10 @@ class Paper(CollectionItem["Volume"]):
     @property
     def bibtype(self) -> str:
         """The BibTeX entry type for this paper."""
-        # TEMPORARY: Frontmatter is currently cited like its parent volume.
-        # This will change once frontmatter gets its own title (see #8072).
-        match self.is_frontmatter, self.parent.type:
-            case (True, VolumeType.JOURNAL):
-                return "book"
-            case (False, VolumeType.JOURNAL):
+        match self.parent.type:
+            case VolumeType.JOURNAL:
                 return "article"
-            case (True, VolumeType.PROCEEDINGS):
-                return "proceedings"
-            case (False, VolumeType.PROCEEDINGS):
+            case VolumeType.PROCEEDINGS:
                 return "inproceedings"
             case _:  # pragma: no cover
                 raise ValueError(f"Unknown volume type: {self.parent.type}")
@@ -500,10 +494,6 @@ class Paper(CollectionItem["Volume"]):
     @property
     def csltype(self) -> str:
         """The [CSL type](https://docs.citationstyles.org/en/stable/specification.html#appendix-iii-types) for this paper."""
-        if self.is_frontmatter:
-            # TEMPORARY: Frontmatter is currently cited like its parent volume.
-            # This will change once frontmatter gets its own title (see #8072).
-            return "book"
         if self.parent.type == VolumeType.JOURNAL:
             return "article-journal"
         # else:
@@ -527,10 +517,6 @@ class Paper(CollectionItem["Volume"]):
             "ISBN": self.parent.isbn,
             "page": self.pages,
         }
-        if self.is_frontmatter:
-            # TEMPORARY: Frontmatter is currently cited like its parent volume.
-            # This will change once frontmatter gets its own title (see #8072).
-            data["author"] = data["editor"]
         match self.parent.type:
             case VolumeType.JOURNAL:
                 data["container-title"] = self.journal_title
@@ -712,20 +698,17 @@ class Paper(CollectionItem["Volume"]):
             ("author", self.authors),
             ("editor", self.editors),
         ]
-        # TEMPORARY: Frontmatter is currently cited like its parent volume.
-        # This will change once frontmatter gets its own title (see #8072).
-        if not self.is_frontmatter:
-            match self.parent.type:
-                case VolumeType.JOURNAL:
-                    bibtex_fields.extend(
-                        [
-                            ("journal", self.journal_title),
-                            ("volume", self.journal_volume),
-                            ("number", self.journal_issue),
-                        ]
-                    )
-                case VolumeType.PROCEEDINGS:
-                    bibtex_fields.append(("booktitle", self.parent.title))
+        match self.parent.type:
+            case VolumeType.JOURNAL:
+                bibtex_fields.extend(
+                    [
+                        ("journal", self.journal_title),
+                        ("volume", self.journal_volume),
+                        ("number", self.journal_issue),
+                    ]
+                )
+            case VolumeType.PROCEEDINGS:
+                bibtex_fields.append(("booktitle", self.parent.title))
         bibtex_fields.extend(
             [
                 ("month", self.month),
@@ -753,20 +736,23 @@ class Paper(CollectionItem["Volume"]):
         return render_markdown_citation(
             self.title.as_text(),
             self.web_url,
-            # TEMPORARY: Frontmatter is currently cited like its parent volume (see #8072)
-            self.authors if not self.is_frontmatter else self.editors,
+            self.authors,
             self.parent.venue_acronym,
             self.year,
         )
 
     @classmethod
     def from_frontmatter_xml(cls, parent: Volume, paper: etree._Element) -> Paper:
-        """Instantiates a new paper from a `<frontmatter>` block in the XML."""
+        """Instantiates a new paper from a legacy `<frontmatter>` block in the XML.
+
+        Frontmatter used to be represented by a `<frontmatter>` element, which is no longer valid according to the schema.  It is still read here so that old data can be loaded and migrated; it is always written back as `<paper type="frontmatter">`.
+        """
         kwargs: dict[str, Any] = {
-            "id": constants.FRONTMATTER_ID,
+            # <frontmatter> always had the (implicit) paper ID "0"
+            "id": "0",
             "type": PaperType.FRONTMATTER,
             "parent": parent,
-            # A frontmatter's title is the parent volume's title
+            # <frontmatter> had no title; it used the parent volume's title
             "title": parent.title,
             "attachments": [],
             "urls": [],
@@ -805,7 +791,7 @@ class Paper(CollectionItem["Volume"]):
     def from_xml(cls, parent: Volume, paper: etree._Element) -> Paper:
         """Instantiates a new paper from its `<paper>` block in the XML.
 
-        This function can also be called with a `<frontmatter>` block, in which case it will just defer to [self.from_frontmatter_xml][acl_anthology.collections.paper.Paper.from_frontmatter_xml].
+        This function can also be called with a legacy `<frontmatter>` block, in which case it will just defer to [self.from_frontmatter_xml][acl_anthology.collections.paper.Paper.from_frontmatter_xml].
         """
         if paper.tag == "frontmatter":
             return Paper.from_frontmatter_xml(parent, paper)
@@ -884,28 +870,24 @@ class Paper(CollectionItem["Volume"]):
     def to_xml(self) -> etree._Element:
         """
         Returns:
-            A serialization of this paper as a `<paper>` or `<frontmatter>` block in the Anthology XML format.
+            A serialization of this paper as a `<paper>` block in the Anthology XML format.
 
         Raises:
             ValueError: If 'bibkey' is set to [`constants.NO_BIBKEY`][acl_anthology.constants.NO_BIBKEY].
         """
         if self.bibkey == constants.NO_BIBKEY:  # pragma: no cover
             raise ValueError("Cannot serialize a Paper without bibkey")
-        if self.is_frontmatter:
-            paper = etree.Element("frontmatter")
-        else:
-            paper = etree.Element("paper", attrib={"id": self.id})
+        paper = etree.Element("paper", attrib={"id": self.id})
         if self._ingest_date is not None:
             paper.set("ingest-date", self._ingest_date)
-        if self.type == PaperType.BACKMATTER:
-            paper.set("type", "backmatter")
+        if self.type != PaperType.PAPER:
+            paper.set("type", self.type.value)
         paper.append(etree.Comment(self.web_url))
-        if not self.is_frontmatter:
-            paper.append(self.title.to_xml("title"))
-            for name_spec in self.authors:
-                paper.append(name_spec.to_xml("author"))
-            for name_spec in self._editors:
-                paper.append(name_spec.to_xml("editor"))
+        paper.append(self.title.to_xml("title"))
+        for name_spec in self.authors:
+            paper.append(name_spec.to_xml("author"))
+        for name_spec in self._editors:
+            paper.append(name_spec.to_xml("editor"))
         if self.pages is not None:
             paper.append(E.pages(self.pages))
         if self.abstract is not None:

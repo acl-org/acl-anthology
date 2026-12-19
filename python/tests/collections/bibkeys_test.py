@@ -53,8 +53,8 @@ def test_bibkeys_indexing(anthology):
         "4",
         None,
     )
-    assert "fcl-1989-linguistics-15-number-4-frontmatter" in index
-    assert index.get("fcl-1989-linguistics-15-number-4-frontmatter").full_id_tuple == (
+    assert "nn-1989-front-matter" in index
+    assert index.get("nn-1989-front-matter").full_id_tuple == (
         "Q89",
         "4",
         "0",
@@ -163,13 +163,6 @@ def test_bibkeys_refresh_bibkey_should_update(anthology, pre_load):
     assert "natfake-2022-natural" not in index
     assert "natfake-2022-1" in index
     assert index["natfake-2022-1"] is volume
-
-    # Refreshing the frontmatter's bibkey should derive it from the volume's
-    frontmatter = volume.frontmatter
-    frontmatter.refresh_bibkey()
-    assert frontmatter.bibkey == "natfake-2022-1-frontmatter"
-    assert "natfake-2022-natural-frontmatter" not in index
-    assert index["natfake-2022-1-frontmatter"] is frontmatter
 
     # Setting the bibkey to a custom value should also replace it in the index
     volume.bibkey = "natfake-2022-proceedings"
