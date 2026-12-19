@@ -573,7 +573,7 @@ test_cases_paper_to_bibtex = (
     (
         "2022.facl-short.0",
         False,
-        """@proceedings{facl-2022-short,
+        """@proceedings{facl-2022-short-frontmatter,
     title = "Proceedings of the 60th Annual Fabricated Meeting on Computational Linguistics (Volume 2: Short Papers)",
     editor = "Aksoy, Selin  and
       Pretto, Dario  and
@@ -603,7 +603,7 @@ test_cases_paper_to_bibtex = (
     (
         "Q89-4000",
         False,
-        """@book{fcl-1989-linguistics-15-number-4,
+        """@book{fcl-1989-linguistics-15-number-4-frontmatter,
     title = "Journal of Fabricated Computational Linguistics, Volume 15, Number 4, {D}ecember 1989",
     year = "1989",
     url = "https://aclanthology.org/Q89-4000/"

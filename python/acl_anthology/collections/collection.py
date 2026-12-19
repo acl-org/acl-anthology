@@ -19,6 +19,7 @@ from lxml import etree
 from pathlib import Path
 from typing import Any, Iterator, Optional, Self, cast, TYPE_CHECKING
 
+from .. import constants
 from ..containers import SlottedDict
 from ..exceptions import AnthologyDuplicateIDError, AnthologyInvalidIDError
 from ..text.markuptext import MarkupText
@@ -151,6 +152,7 @@ class Collection(SlottedDict[Volume]):
         title: MarkupText | str,
         year: Optional[str] = None,
         type: VolumeType = VolumeType.PROCEEDINGS,
+        bibkey: str = constants.NO_BIBKEY,
         **kwargs: Any,
     ) -> Volume:
         """Create a new [Volume][acl_anthology.collections.volume.Volume] object in this collection.
@@ -160,13 +162,14 @@ class Collection(SlottedDict[Volume]):
             title: The title of the new volume.  If given as a string, it will be [heuristically parsed for markup][acl_anthology.text.markuptext.MarkupText.from_].
             year: The year of the new volume (optional); if None, will infer the year from this collection's ID.
             type: Whether this is a journal or proceedings volume; defaults to [VolumeType.PROCEEDINGS][acl_anthology.collections.types.VolumeType].
+            bibkey: The citation key of the new volume (optional); defaults to [`constants.NO_BIBKEY`][acl_anthology.constants.NO_BIBKEY], in which case a non-clashing citation key will be automatically generated (recommended!).
             **kwargs: Any valid list or optional attribute of [Volume][acl_anthology.collections.volume.Volume].
 
         Returns:
             The created [Volume][acl_anthology.collections.volume.Volume] object.
 
         Raises:
-            AnthologyDuplicateIDError: If a volume with the given ID already exists.
+            AnthologyDuplicateIDError: If a volume with the given ID or bibkey already exists.
             ValueError: If this collection has an old-style ID.
         """
         if not self.is_data_loaded:
@@ -179,6 +182,8 @@ class Collection(SlottedDict[Volume]):
             raise AnthologyDuplicateIDError(
                 id, f"Volume already exists in collection {self.id}"
             )
+        if bibkey != constants.NO_BIBKEY and bibkey in self.root.collections.bibkeys:
+            raise AnthologyDuplicateIDError(bibkey, "Bibkey already exists")
 
         if year is None:
             year = infer_year(self.id)
@@ -189,6 +194,7 @@ class Collection(SlottedDict[Volume]):
             booktitle=title,
             year=year,
             type=type,
+            bibkey=bibkey,
             **kwargs,
         )
         volume.is_data_loaded = True
@@ -200,6 +206,10 @@ class Collection(SlottedDict[Volume]):
             self.root.events._add_volume_to_index(volume)
 
         self.data[id] = volume
+        # Necessary because on_setattr is not called during initialization;
+        # done last, as generating a bibkey may cause other indices to be loaded,
+        # which should already include this volume
+        volume.bibkey = bibkey  # triggers bibkey generating (if necessary) & indexing
         self.is_modified = True
         return volume
 

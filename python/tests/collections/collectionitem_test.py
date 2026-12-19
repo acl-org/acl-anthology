@@ -81,4 +81,11 @@ def test_paper_invalid_id_names_class(anthology):
 def test_volume_invalid_id_names_class(anthology):
     collection = anthology.get_collection("2022.facl")
     with pytest.raises(AnthologyInvalidIDError, match="Not a valid Volume ID"):
-        Volume("in valid", collection, "proceedings", booktitle="Foo", year="2022")
+        Volume(
+            "in valid",
+            collection,
+            "proceedings",
+            bibkey="nn-2022-foo",
+            booktitle="Foo",
+            year="2022",
+        )

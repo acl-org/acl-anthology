@@ -25,10 +25,10 @@ from citeproc import (
 )
 from citeproc.source.json import CiteProcJSON
 from pathlib import Path
-from typing import Any, Sequence, TYPE_CHECKING
+from typing import Any, Optional, Sequence, TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from ..collections import Paper
+    from ..collections import CollectionItem, Paper
     from ..people import NameSpecification
 
 
@@ -108,32 +108,101 @@ def _format_pages(pages: str) -> str:
     return pages.replace("--", "–").replace("-", "–")
 
 
-def render_acl_citation(paper: Paper) -> str:
+def render_markdown_citation(
+    title: str,
+    url: str,
+    names: Sequence[NameSpecification],
+    venue_acronym: str,
+    year: str,
+) -> str:
+    """Render a brief citation in Markdown, e.g. `[Title](url) (Smith & Jones, ACL 2025)`.
+
+    Arguments:
+        title: The title of the cited item, as plain text.
+        url: The URL of the cited item.
+        names: The authors or editors of the cited item; can be empty.
+        venue_acronym: The acronym of the venue(s) of the cited item.
+        year: The year of publication.
+
+    Returns:
+        The citation as a single string with Markdown markup.
+    """
+    if len(names) == 0:
+        name = ""
+    elif len(names) == 1:
+        name = names[0].last
+    elif len(names) == 2:
+        name = f"{names[0].last} & {names[1].last}"
+    else:
+        name = f"{names[0].last} et al."
+
+    venue_year = f"{year}" if venue_acronym == "WS" else f"{venue_acronym} {year}"
+    if name:
+        return f"[{title}]({url}) ({name}, {venue_year})"
+    else:
+        return f"[{title}]({url}) ({venue_year})"
+
+
+def render_acl_citation(item: CollectionItem[Any]) -> str:
     """Render a bibliography entry in ACL style.
 
     Arguments:
-        paper: The paper for which to generate the bibliography entry.
+        item: The item (e.g. paper or volume) for which to generate the bibliography entry.
 
     Returns:
         The bibliography entry as a single string with HTML markup.
 
+    Raises:
+        TypeError: If the ACL citation style is not implemented for this type of item.
+
     Note:
         This function re-implements (parts of) the ACL citation style in pure Python, making it a much faster alternative to [citeproc_render_html][acl_anthology.utils.citation.citeproc_render_html].
     """
+    from ..collections import Paper, Volume
+
+    if isinstance(item, Volume):
+        return _render_acl_book(
+            item, item.editors, item.year, item.publisher, item.address
+        )
+    if isinstance(item, Paper):
+        if item.is_frontmatter:
+            # TEMPORARY: Frontmatter is currently cited like its parent volume.
+            # This will change once frontmatter gets its own title (see #8072).
+            return _render_acl_book(
+                item, item.editors, item.year, item.publisher, item.address
+            )
+        return _render_acl_paper(item)
+    raise TypeError(f"ACL citation style not implemented for {type(item).__name__}")
+
+
+def _render_acl_book(
+    item: CollectionItem[Any],
+    editors: Sequence[NameSpecification],
+    year: str,
+    publisher: Optional[str],
+    address: Optional[str],
+) -> str:
+    """Render a bibliography entry in ACL style for a book or proceedings volume."""
+    names = _format_names(editors) if editors else ""
+    title = f'<i><a href="{item.web_url}">{item.title.as_text()}</a></i>'
+    parent = []
+    if publisher:
+        parent.append(publisher)
+        if address:
+            parent.append(f", {address}")
+    return _assemble_acl_citation(names, year, title, parent)
+
+
+def _render_acl_paper(paper: Paper) -> str:
+    """Render a bibliography entry in ACL style for a paper in a proceedings volume or journal."""
     if paper.authors:
-        authors = _format_names(paper.authors)
+        names = _format_names(paper.authors)
+    elif editors := paper.editors:
+        names = f"{_format_names(editors)} ({'eds.' if len(editors) > 1 else 'ed.'})"
     else:
-        editors = paper.editors
-        if not editors:
-            # No authors, no editors
-            authors = ""
-        else:
-            authors = _format_names(editors)
-            if not paper.is_frontmatter:
-                authors = f"{authors} ({'eds.' if len(editors) > 1 else 'ed.'})"
+        # No authors, no editors
+        names = ""
     title = f'<a href="{paper.web_url}">{paper.title.as_text()}</a>'
-    if paper.is_frontmatter:
-        title = f"<i>{title}</i>"
     parent = []
     if paper.bibtype == "inproceedings":
         parent = [f"In <i>{paper.parent.title.as_text()}</i>"]
@@ -154,18 +223,14 @@ def render_acl_citation(paper: Paper) -> str:
                 parent.append(f":{_format_pages(paper.pages)}")
         elif paper.pages:
             parent.append(f", {_format_pages(paper.pages)}")
-    else:
-        if paper.publisher:
-            parent.append(paper.publisher)
-            if paper.address:
-                parent.append(f", {paper.address}")
+    return _assemble_acl_citation(names, paper.year, title, parent)
 
-    if authors:
-        citation = f"{authors}. {paper.year}. {title}."
-    else:
-        citation = f"{title}. {paper.year}."
 
+def _assemble_acl_citation(names: str, year: str, title: str, parent: list[str]) -> str:
+    if names:
+        citation = f"{names}. {year}. {title}."
+    else:
+        citation = f"{title}. {year}."
     if parent:
         citation = f"{citation} {''.join(parent)}."
-
     return citation

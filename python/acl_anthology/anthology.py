@@ -24,6 +24,7 @@ from pathlib import Path
 from rich.progress import track
 from slugify import slugify
 from typing import (
+    Any,
     cast,
     overload,
     Iterable,
@@ -52,7 +53,15 @@ from .exceptions import (
 from .utils import git
 from .utils.ids import AnthologyID, parse_id
 from .utils.logging import get_logger
-from .collections import CollectionIndex, Collection, Volume, Paper, Event, EventIndex
+from .collections import (
+    CollectionIndex,
+    Collection,
+    CollectionItem,
+    Volume,
+    Paper,
+    Event,
+    EventIndex,
+)
 from .people import PersonIndex, Person, Name, NameSpecification, ConvertableIntoName
 from .sigs import SIGIndex
 from .venues import VenueIndex
@@ -379,6 +388,17 @@ class Anthology:
             return None
         return volume.get(paper_id)
 
+    def get_by_bibkey(self, bibkey: str) -> Optional[CollectionItem[Any]]:
+        """Access an Anthology item (e.g. a paper or volume) by its citation key/bibkey.
+
+        Parameters:
+            bibkey: A bibkey belonging to an Anthology item, e.g. 'devlin-etal-2019-bert'.
+
+        Returns:
+            The item associated with the given bibkey.
+        """
+        return self.collections.bibkeys.get(bibkey)
+
     def get_paper_by_bibkey(self, bibkey: str) -> Optional[Paper]:
         """Access a paper by its citation key/bibkey.
 
@@ -386,9 +406,10 @@ class Anthology:
             bibkey: A bibkey belonging to an Anthology paper, e.g. 'devlin-etal-2019-bert'.
 
         Returns:
-            The paper associated with the given bibkey.
+            The paper associated with the given bibkey, or None if the bibkey does not exist or belongs to a volume.
         """
-        return self.collections.bibkeys.get(bibkey)
+        item = self.get_by_bibkey(bibkey)
+        return item if isinstance(item, Paper) else None
 
     def get_event(self, event_id: str) -> Optional[Event]:
         """Access an event by its ID.

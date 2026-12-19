@@ -86,7 +86,8 @@ def test_reingest_preserves_bibkeys_and_volume_order(tmp_path, with_collision):
             ["other", "1", "last"] if with_collision else ["1", "last"]
         )
         volume = collection["1"]
-        assert volume["0"].bibkey == "test-2026-1"
+        assert volume.bibkey == "test-2026-1"
+        assert volume["0"].bibkey == "test-2026-1-frontmatter"
         assert volume["1"].bibkey == (
             "smith-2026-shared-selective" if with_collision else "smith-2026-shared"
         )

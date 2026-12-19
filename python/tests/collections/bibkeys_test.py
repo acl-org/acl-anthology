@@ -46,8 +46,15 @@ def test_bibkeys_indexing(anthology):
         "1",
         "5",
     )
+    # Volumes are indexed, too
     assert "fcl-1989-linguistics-15-number-4" in index
     assert index.get("fcl-1989-linguistics-15-number-4").full_id_tuple == (
+        "Q89",
+        "4",
+        None,
+    )
+    assert "fcl-1989-linguistics-15-number-4-frontmatter" in index
+    assert index.get("fcl-1989-linguistics-15-number-4-frontmatter").full_id_tuple == (
         "Q89",
         "4",
         "0",
@@ -63,7 +70,7 @@ def test_bibkeys_should_not_load_if_data_loaded(anthology):
     assert "solheim-etal-2022-fastscore" not in index
 
 
-def test_bibkeys_index_paper(anthology):
+def test_bibkeys_index_item(anthology):
     # We manually instance BibKeyIndex and set is_data_loaded=True to prevent automatic indexing
     index = BibkeyIndex(anthology.collections)
     index.is_data_loaded = True
@@ -73,19 +80,19 @@ def test_bibkeys_index_paper(anthology):
     assert "solheim-etal-2022-fastscore" not in index
 
     # Indexing the paper should add it to the index
-    index._index_paper(paper.bibkey, paper)
+    index._index_item(paper.bibkey, paper)
     assert "solheim-etal-2022-fastscore" in index
     assert index["solheim-etal-2022-fastscore"] is paper
 
     # Indexing the paper again should not change anything
-    index._index_paper(paper.bibkey, paper)
+    index._index_item(paper.bibkey, paper)
     assert "solheim-etal-2022-fastscore" in index
     assert index["solheim-etal-2022-fastscore"] is paper
 
     # Indexing a different paper with the same bibkey should raise
     with pytest.raises(ValueError):
         paper2 = anthology.get_paper("2022.facl-long.100")
-        index._index_paper(paper.bibkey, paper2)
+        index._index_item(paper.bibkey, paper2)
 
 
 def test_bibkeys_generate_bibkey_with_all_stopwords(anthology):
@@ -130,10 +137,11 @@ def test_bibkeys_generate_bibkey_should_match_existing_bibkeys(anthology):
     index.is_data_loaded = True
 
     # Now, we can check if the auto-generated bibkeys match the ones in our XML
-    for paper in anthology.papers("2022.facl"):
-        assert index.generate_bibkey(paper) == paper.bibkey
-        # We need to index the paper so it is taken into account for future clashes
-        index._index_paper(paper.bibkey, paper)
+    for volume in anthology.volumes("2022.facl"):
+        for item in (volume, *volume.papers()):
+            assert index.generate_bibkey(item) == item.bibkey
+            # We need to index the item so it is taken into account for future clashes
+            index._index_item(item.bibkey, item)
 
 
 @pytest.mark.parametrize("pre_load", (True, False))
@@ -142,26 +150,33 @@ def test_bibkeys_refresh_bibkey_should_update(anthology, pre_load):
     if pre_load:  # should not make a functional difference
         index.load()
 
-    # We pick a paper (here, frontmatter) with a bibkey not conforming to what
-    # generate_bibkey() would produce
-    paper = anthology.get_paper("2022.natfake-1.0")
-    assert paper.bibkey == "natfake-2022-natural"
+    # We pick a volume with a bibkey not conforming to what generate_bibkey()
+    # would produce
+    volume = anthology.get_volume("2022.natfake-1")
+    assert volume.bibkey == "natfake-2022-natural"
     assert "natfake-2022-natural" in index
-    assert index["natfake-2022-natural"] is paper
+    assert index["natfake-2022-natural"] is volume
 
     # Refreshing the bibkey should replace it with an automatically-generated version
-    paper.refresh_bibkey()
-    assert paper.bibkey == "natfake-2022-1"
+    volume.refresh_bibkey()
+    assert volume.bibkey == "natfake-2022-1"
     assert "natfake-2022-natural" not in index
     assert "natfake-2022-1" in index
-    assert index["natfake-2022-1"] is paper
+    assert index["natfake-2022-1"] is volume
+
+    # Refreshing the frontmatter's bibkey should derive it from the volume's
+    frontmatter = volume.frontmatter
+    frontmatter.refresh_bibkey()
+    assert frontmatter.bibkey == "natfake-2022-1-frontmatter"
+    assert "natfake-2022-natural-frontmatter" not in index
+    assert index["natfake-2022-1-frontmatter"] is frontmatter
 
     # Setting the bibkey to a custom value should also replace it in the index
-    paper.bibkey = "natfake-2022-frontmatter"
-    assert paper.bibkey == "natfake-2022-frontmatter"
+    volume.bibkey = "natfake-2022-proceedings"
+    assert volume.bibkey == "natfake-2022-proceedings"
     assert "natfake-2022-1" not in index
-    assert "natfake-2022-frontmatter" in index
-    assert index["natfake-2022-frontmatter"] is paper
+    assert "natfake-2022-proceedings" in index
+    assert index["natfake-2022-proceedings"] is volume
 
 
 @pytest.mark.parametrize("pre_load", (True, False))
@@ -221,3 +236,9 @@ def test_bibkeys_should_not_allow_loading_duplicate_bibkeys(anthology, shared_da
     index = BibkeyIndex(anthology.collections)
     with pytest.raises(ValueError):
         index.load()
+
+
+def test_bibkeys_generate_bibkey_for_volume_with_only_ws_venue(anthology):
+    collection = anthology.get_collection("2022.facl")
+    volume = collection.create_volume("newws", title="New workshop", venue_ids=["ws"])
+    assert volume.bibkey == "ws-2022-newws"
