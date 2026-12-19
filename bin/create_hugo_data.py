@@ -159,7 +159,8 @@ def paper_to_dict(paper):
     if BIBLIMIT is None or int(paper.id) <= BIBLIMIT:
         data["bibtex"] = paper.to_bibtex(with_abstract=True)
     if paper.is_frontmatter:
-        # Editors are considered authors for the frontmatter
+        # TEMPORARY: Editors are considered authors for the frontmatter, as it is
+        # currently cited like its parent volume (see #8072)
         if editors:
             data["author"] = editors
     else:
@@ -173,7 +174,8 @@ def paper_to_dict(paper):
         # TODO: 'journal_*' keys are currently unused on Hugo templates
         if (value := getattr(paper, key)) is not None:
             data[key] = value
-    # Frontmatter inherits DOI from volume ... not sure if it should, and this is a bit messy
+    # TEMPORARY: Frontmatter inherits DOI from volume, as it is currently cited
+    # like its parent volume (see #8072)
     if (
         paper.is_frontmatter
         and "doi" not in data
@@ -291,6 +293,11 @@ def volume_to_dict(volume):
     """
     data = {
         **author_stats([volume]),
+        "bibkey": volume.bibkey,
+        "bibtype": volume.bibtype,
+        "bibtex": volume.to_bibtex(),
+        "citation": volume.to_markdown_citation(),
+        "citation_acl": volume.to_citation(),
         "has_abstracts": volume.has_abstracts,
         "meta_date": volume.year,  # may be overwritten below
         "papers": [paper.full_id for paper in volume.papers()],
@@ -438,7 +445,8 @@ def export_papers_and_volumes(anthology: Anthology, builddir, dryrun, paper_coun
                 # this information on every paper?
                 # --- this also applies to some information from paper_to_dict()
                 # which may be fetched from the volume if not set for the paper
-                volume_bibtex[volume.full_id] = []
+                # The volume's own entry comes first, followed by its papers
+                volume_bibtex[volume.full_id] = [volume.to_bibtex()]
                 volume_data = {
                     "booktitle": volume.title.as_text(),
                     "parent_volume_id": volume.full_id,

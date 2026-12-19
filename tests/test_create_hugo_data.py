@@ -33,6 +33,7 @@ from bin.create_hugo_data import (
     paper_to_dict,
     person_items,
     venue_to_dict,
+    volume_to_dict,
 )
 
 from acl_anthology import Anthology, config
@@ -71,6 +72,16 @@ def test_person_items_include_edited_volumes_but_not_frontmatter(anthology):
     assert [item.year for item in items] == sorted(
         (item.year for item in items), reverse=True
     )
+
+
+def test_volume_to_dict_includes_own_citation(anthology):
+    volume = anthology.get_volume("2023.woah-1")
+    assert volume.frontmatter is None
+    data = volume_to_dict(volume)
+    assert data["bibkey"] == volume.bibkey
+    assert data["bibtex"].startswith(f"@proceedings{{{volume.bibkey},")
+    assert volume.web_url in data["citation_acl"]
+    assert volume.web_url in data["citation"]
 
 
 def test_homepage_stats_are_exported(anthology, tmp_path):
