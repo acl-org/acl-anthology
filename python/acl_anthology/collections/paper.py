@@ -51,7 +51,7 @@ from ..utils.attrs import (
     into_namespec_tuple,
     track_modifications,
 )
-from ..utils.citation import citeproc_render_html, render_acl_citation
+from ..utils.citation import render_markdown_citation
 from ..utils.ids import AnthologyIDTuple
 from ..utils.latex import make_bibtex_entry
 from ..utils.logging import get_logger
@@ -330,16 +330,6 @@ def _into_award_tuple(value: Iterable[str | Award]) -> tuple[Award, ...]:
     )
 
 
-def _update_bibkey_index(paper: Paper, attr: attrs.Attribute[Any], value: str) -> str:
-    """Update the bibkey in [BibkeyIndex][acl_anthology.collections.bibkeys.BibkeyIndex].
-
-    Intended to be called from `on_setattr` of an [attrs.field][].
-    """
-    bibkey_index = paper.root.collections.bibkeys
-    value = bibkey_index._index_paper(value, paper)
-    return value
-
-
 @attach_custom_repr
 @define(
     field_transformer=auto_validate_types,
@@ -354,7 +344,7 @@ class Paper(CollectionItem["Volume"]):
     Attributes: Required Attributes:
         id: The ID of this paper (e.g. "1" or "42").
         parent: The Volume object that this paper belongs to.
-        bibkey: Bibliography key, e.g. for BibTeX.  Must be unique across all papers in the Anthology.
+        bibkey: Bibliography key, e.g. for BibTeX.  Must be unique across all items in the Anthology.
         title: The title of the paper.
 
     Attributes: Tuple Attributes:
@@ -380,11 +370,6 @@ class Paper(CollectionItem["Volume"]):
     """
 
     _namespec_fields: ClassVar[tuple[str, ...]] = ("authors", "_editors")
-
-    bibkey: str = field(
-        validator=v.matches_re(constants.RE_BIBKEY),
-        on_setattr=[setters.validate, track_modifications, _update_bibkey_index],
-    )
 
     attachments: tuple[tuple[str, AttachmentReference], ...] = field(
         default=(),
@@ -498,6 +483,8 @@ class Paper(CollectionItem["Volume"]):
     @property
     def bibtype(self) -> str:
         """The BibTeX entry type for this paper."""
+        # TEMPORARY: Frontmatter is currently cited like its parent volume.
+        # This will change once frontmatter gets its own title (see #8072).
         match self.is_frontmatter, self.parent.type:
             case (True, VolumeType.JOURNAL):
                 return "book"
@@ -514,6 +501,8 @@ class Paper(CollectionItem["Volume"]):
     def csltype(self) -> str:
         """The [CSL type](https://docs.citationstyles.org/en/stable/specification.html#appendix-iii-types) for this paper."""
         if self.is_frontmatter:
+            # TEMPORARY: Frontmatter is currently cited like its parent volume.
+            # This will change once frontmatter gets its own title (see #8072).
             return "book"
         if self.parent.type == VolumeType.JOURNAL:
             return "article-journal"
@@ -539,6 +528,8 @@ class Paper(CollectionItem["Volume"]):
             "page": self.pages,
         }
         if self.is_frontmatter:
+            # TEMPORARY: Frontmatter is currently cited like its parent volume.
+            # This will change once frontmatter gets its own title (see #8072).
             data["author"] = data["editor"]
         match self.parent.type:
             case VolumeType.JOURNAL:
@@ -700,18 +691,6 @@ class Paper(CollectionItem["Volume"]):
     def get_journal_title(self) -> str:  # pragma: no cover
         return self.journal_title or ""
 
-    def refresh_bibkey(self) -> str:
-        """Replace this paper's bibkey with a unique, automatically-generated one.
-
-        Can be used to re-generate a bibkey after the title or author information has been modified.
-
-        Returns:
-            The new bibkey.  (May be identical to the current one.)
-        """
-        # Triggers the re-creation of the bibkey via on_setattr mechanism
-        self.bibkey = constants.NO_BIBKEY
-        return self.bibkey
-
     def to_bibtex(self, with_abstract: bool = False) -> str:
         """Generate a BibTeX entry for this paper.
 
@@ -733,6 +712,8 @@ class Paper(CollectionItem["Volume"]):
             ("author", self.authors),
             ("editor", self.editors),
         ]
+        # TEMPORARY: Frontmatter is currently cited like its parent volume.
+        # This will change once frontmatter gets its own title (see #8072).
         if not self.is_frontmatter:
             match self.parent.type:
                 case VolumeType.JOURNAL:
@@ -763,44 +744,20 @@ class Paper(CollectionItem["Volume"]):
             bibtex_fields.append(("abstract", self.abstract))
         return make_bibtex_entry(self.bibtype, self.bibkey, bibtex_fields)
 
-    def to_citation(self, style: Optional[str] = None) -> str:
-        """Generate a citation (reference) for this paper.
-
-        Arguments:
-            style: A path to a CSL file.  If None (default), uses the built-in ACL citation style.
-
-        Returns:
-            The generated citation reference as a single string with HTML markup.  See [`citeproc_render_html()`][acl_anthology.utils.citation.citeproc_render_html] for the rationale behind returning a single string here.
-        """
-        if style is None:
-            return render_acl_citation(self)
-        return citeproc_render_html(self.citeproc_dict, style)
-
     def to_markdown_citation(self) -> str:
         """Generate a brief citation (reference) in Markdown for this paper.
 
         Returns:
             The generated citation reference as a single string with Markdown markup.
         """
-        namespecs = self.authors if not self.is_frontmatter else self.editors
-        if len(namespecs) == 0:
-            name = ""
-        elif len(namespecs) == 1:
-            name = namespecs[0].last
-        elif len(namespecs) == 2:
-            name = f"{namespecs[0].last} & {namespecs[1].last}"
-        else:
-            name = f"{namespecs[0].last} et al."
-
-        venue_year = (
-            f"{self.year}"
-            if self.parent.venue_acronym == "WS"
-            else f"{self.parent.venue_acronym} {self.year}"
+        return render_markdown_citation(
+            self.title.as_text(),
+            self.web_url,
+            # TEMPORARY: Frontmatter is currently cited like its parent volume (see #8072)
+            self.authors if not self.is_frontmatter else self.editors,
+            self.parent.venue_acronym,
+            self.year,
         )
-        if name:
-            return f"[{self.title.as_text()}]({self.web_url}) ({name}, {venue_year})"
-        else:
-            return f"[{self.title.as_text()}]({self.web_url}) ({venue_year})"
 
     @classmethod
     def from_frontmatter_xml(cls, parent: Volume, paper: etree._Element) -> Paper:

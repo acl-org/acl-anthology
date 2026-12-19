@@ -52,7 +52,7 @@ def test_relaxng(anthology):
 def test_relaxng_resource_url(anthology, url, is_valid):
     # Allowed prefixes for <url type="resource"> are only enforced by the schema
     xml = f"""<collection id="2099.x"><volume id="1" type="proceedings">
-      <meta><booktitle>B</booktitle><venue>acl</venue><year>2099</year></meta>
+      <meta><booktitle>B</booktitle><venue>acl</venue><year>2099</year><bibkey>acl-2099-1</bibkey></meta>
       <paper id="1"><title>T</title><bibkey>t-1</bibkey>
         <url type="resource">{url}</url></paper></volume></collection>"""
     assert anthology.relaxng.validate(etree.fromstring(xml)) == is_valid
@@ -97,13 +97,32 @@ def test_get_paper_that_doesnt_exist(anthology):
     (
         ("feng-etal-2022-dynamic", "2022.facl-long.10"),
         ("callahan-etal-2022-fabricated", "2022.natfake-1.5"),
-        ("fcl-1989-linguistics-15-number-4", "Q89-4000"),
+        ("fcl-1989-linguistics-15-number-4-frontmatter", "Q89-4000"),
     ),
 )
 def test_get_paper_by_bibkey(anthology, bibkey, full_id):
     paper = anthology.get_paper_by_bibkey(bibkey)
     assert paper is not None
     assert paper.full_id == full_id
+
+
+@pytest.mark.parametrize(
+    "bibkey, full_id",
+    (
+        ("feng-etal-2022-dynamic", "2022.facl-long.10"),
+        ("fcl-1989-linguistics-15-number-4", "Q89-4"),
+        ("fcl-1989-linguistics-15-number-4-frontmatter", "Q89-4000"),
+    ),
+)
+def test_get_by_bibkey(anthology, bibkey, full_id):
+    item = anthology.get_by_bibkey(bibkey)
+    assert item is not None
+    assert item.full_id == full_id
+
+
+def test_get_paper_by_bibkey_ignores_volumes(anthology):
+    assert anthology.get_by_bibkey("facl-2022-long") is not None
+    assert anthology.get_paper_by_bibkey("facl-2022-long") is None
 
 
 @pytest.mark.parametrize(
