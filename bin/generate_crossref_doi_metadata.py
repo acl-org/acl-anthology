@@ -296,10 +296,7 @@ def generate_crossref_xml(anthology, volume_ids, batch_id=None):
                 make_simple_element("surname", text=author.name.last, parent=pn)
 
             # Title
-            if is_frontmatter:
-                title_text = "Front Matter"
-            else:
-                title_text = str(paper.title) if paper.title else "Front Matter"
+            title_text = str(paper.title) if paper.title else "Front Matter"
             o_titles = make_simple_element("titles", parent=cp)
             make_simple_element("title", parent=o_titles, text=title_text)
 
