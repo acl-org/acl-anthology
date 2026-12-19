@@ -52,11 +52,12 @@ test_cases_volume_xml = (
     <venue>facl</venue>
     <bibkey>facl-2022-long</bibkey>
   </meta>
-  <frontmatter>
+  <paper id="0" type="frontmatter">
     <!-- https://aclanthology.org/2026.dummy-long.0/ -->
+    <title>Front Matter</title>
     <pdf hash="56ea4e43"/>
-    <bibkey>facl-2022-long-frontmatter</bibkey>
-  </frontmatter>
+    <bibkey>pretto-etal-2022-front</bibkey>
+  </paper>
 </volume>
 """,
     """<volume id="demo" type="proceedings" ingest-date="2022-05-15">
@@ -75,11 +76,12 @@ test_cases_volume_xml = (
     <venue>facl</venue>
     <bibkey>facl-2022-demo</bibkey>
   </meta>
-  <frontmatter>
+  <paper id="0" type="frontmatter">
     <!-- https://aclanthology.org/2026.dummy-demo.0/ -->
+    <title>Front Matter</title>
     <pdf hash="ad64a7d9"/>
-    <bibkey>facl-2022-demo-frontmatter</bibkey>
-  </frontmatter>
+    <bibkey>ilyash-etal-2022-front</bibkey>
+  </paper>
 </volume>
 """,
     """<volume id="1" type="journal">
@@ -92,11 +94,12 @@ test_cases_volume_xml = (
     <journal-issue>1</journal-issue>
     <bibkey>fcl-1989-linguistics</bibkey>
   </meta>
-  <frontmatter>
+  <paper id="0" type="frontmatter">
     <!-- https://aclanthology.org/2026.dummy-1.0/ -->
+    <title>Front Matter</title>
     <pdf hash="363084f8"/>
-    <bibkey>fcl-1989-linguistics-frontmatter</bibkey>
-  </frontmatter>
+    <bibkey>nn-1989-front</bibkey>
+  </paper>
   <paper id="1">
     <!-- https://aclanthology.org/2026.dummy-1.1/ -->
     <title>Bracketing with Elastic Alignment, Adaptive Heuristics, and Analogy in Mind</title>
@@ -1128,7 +1131,8 @@ def test_collection_create_volume_generates_bibkey(anthology):
     frontmatter = volume.create_paper(
         title=volume.title, id="0", type=PaperType.FRONTMATTER
     )
-    assert frontmatter.bibkey == "facl-2022-newvol-frontmatter"
+    # Frontmatter gets a bibkey like any other paper
+    assert frontmatter.bibkey == "nn-2022-new"
 
 
 def test_collection_create_volume_with_duplicate_bibkey(anthology):
@@ -1138,3 +1142,16 @@ def test_collection_create_volume_with_duplicate_bibkey(anthology):
             "newvol", title="New volume", venue_ids=["facl"], bibkey="facl-2022-long"
         )
     assert "newvol" not in collection
+
+
+def test_volume_frontmatter_is_identified_by_type(anthology):
+    volume = anthology.get_volume("K06-1")
+    assert volume.frontmatter is None
+    # Frontmatter does not need to have ID "0"
+    first = volume.create_paper(title="Front Matter", type=PaperType.FRONTMATTER)
+    assert first.id != "0"
+    assert volume.has_frontmatter
+    assert volume.frontmatter is first
+    # With several frontmatter, the first one is returned
+    volume.create_paper(title="Program Committee", type=PaperType.FRONTMATTER)
+    assert volume.frontmatter is first

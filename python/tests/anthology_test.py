@@ -97,7 +97,7 @@ def test_get_paper_that_doesnt_exist(anthology):
     (
         ("feng-etal-2022-dynamic", "2022.facl-long.10"),
         ("callahan-etal-2022-fabricated", "2022.natfake-1.5"),
-        ("fcl-1989-linguistics-15-number-4-frontmatter", "Q89-4000"),
+        ("nn-1989-front-matter", "Q89-4000"),
     ),
 )
 def test_get_paper_by_bibkey(anthology, bibkey, full_id):
@@ -111,7 +111,7 @@ def test_get_paper_by_bibkey(anthology, bibkey, full_id):
     (
         ("feng-etal-2022-dynamic", "2022.facl-long.10"),
         ("fcl-1989-linguistics-15-number-4", "Q89-4"),
-        ("fcl-1989-linguistics-15-number-4-frontmatter", "Q89-4000"),
+        ("nn-1989-front-matter", "Q89-4000"),
     ),
 )
 def test_get_by_bibkey(anthology, bibkey, full_id):
@@ -125,14 +125,19 @@ def test_get_paper_by_bibkey_ignores_volumes(anthology):
     assert anthology.get_paper_by_bibkey("facl-2022-long") is None
 
 
-@pytest.mark.parametrize(
-    "id_", ("2022.facl-short.0", "2022.natfake-1.0", "Q89-4000", "K06-1000")
-)
+@pytest.mark.parametrize("id_", ("2022.facl-short.0", "2022.natfake-1.0", "Q89-4000"))
 def test_get_frontmatter(anthology, id_):
     paper = anthology.get_paper(id_)
     assert paper is not None
     assert paper.is_frontmatter
     assert paper is paper.parent.frontmatter
+
+
+def test_volume_without_frontmatter(anthology):
+    volume = anthology.get_volume("K06-1")
+    assert volume.frontmatter is None
+    assert not volume.has_frontmatter
+    assert anthology.get_paper("K06-1000") is None
 
 
 def test_volumes(anthology):
@@ -166,7 +171,7 @@ def test_papers(anthology):
         found.add(paper.collection_id)
     assert expected == found
     # TODO: can we compare this against counting "<paper>" tags or something?
-    assert count == 117
+    assert count == 116
 
 
 def test_papers_by_collection_id(anthology):

@@ -33,7 +33,7 @@ test_cases_xml_collections = (
     ("2022.facl.xml", 5, 41, True),
     ("2022.natfake.xml", 1, 10, False),
     ("Q89.xml", 4, 61, False),
-    ("K06.xml", 1, 5, False),
+    ("K06.xml", 1, 4, False),
 )
 
 

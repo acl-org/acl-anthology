@@ -82,15 +82,6 @@ class BibkeyIndex(SlottedDict[CollectionItem[Any]]):
             # "ws", so can be empty if that is the only venue
             venue = slugify(item.venue_acronym) or "ws"
             bibkey = f"{venue}-{item.year}-{item.id}"
-        elif isinstance(item, Paper) and item.is_frontmatter:
-            # TEMPORARY: Frontmatter uses {volume_bibkey}-frontmatter, as its
-            # previous bibkeys were moved to the volumes.  This will change once
-            # frontmatter gets its own title and is cited like a paper (see #8072).
-            if item.parent.bibkey == constants.NO_BIBKEY:
-                raise ValueError(
-                    f"Cannot generate bibkey for frontmatter {item.full_id} before its volume has a bibkey"
-                )
-            bibkey = f"{item.parent.bibkey}-frontmatter"
         elif isinstance(item, Paper):
             # Generate slugified author string, using '-etal' if necessary
             namespecs = item.authors if item.authors else item.editors
