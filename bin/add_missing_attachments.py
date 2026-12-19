@@ -61,12 +61,9 @@ def main(args):
         )
         tree = ET.parse(xml_file)
 
-        if int(paper_id) == 0:
-            paper = tree.getroot().find(f"./volume[@id='{volume_id}']/frontmatter")
-        else:
-            paper = tree.getroot().find(
-                f"./volume[@id='{volume_id}']/paper[@id='{paper_id}']"
-            )
+        paper = tree.getroot().find(
+            f"./volume[@id='{volume_id}']/paper[@id='{paper_id}']"
+        )
         if paper is not None:
             # Check if attachment already exists
             for attachment in paper.findall("attachment"):

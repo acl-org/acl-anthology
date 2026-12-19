@@ -1,0 +1,71 @@
+{{/* Scripts for the citation fields and modal (copy-to-clipboard and download buttons). */}}
+<script src="{{ relURL "js/clipboard.min.js" }}"></script>
+<script src="{{ relURL "js/FileSaver.js" }}"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    if (ClipboardJS.isSupported()) {
+      var success_fn = function (e) {
+        // turns button into "copy successful"-style for 2 seconds
+        var src = e.trigger;
+        src.classList.toggle("btn-success");
+        var icon = src.querySelector("i");
+        if (icon) {
+          icon.classList.toggle("far");
+          icon.classList.toggle("fa-clipboard");
+          icon.classList.toggle("fas");
+          icon.classList.toggle("fa-clipboard-check");
+        }
+        e.clearSelection();
+
+        setTimeout(function () {
+          src.classList.toggle("btn-success");
+          if (icon) {
+            icon.classList.toggle("far");
+            icon.classList.toggle("fa-clipboard");
+            icon.classList.toggle("fas");
+            icon.classList.toggle("fa-clipboard-check");
+          }
+        }, 2000);
+      };
+
+      var clipboard = new ClipboardJS(".btn-clipboard");
+      clipboard.on('success', success_fn);
+      document.querySelectorAll(".btn-clipboard").forEach(function (el) {
+        el.classList.remove("d-none");
+      });
+
+      // buttons outside the "cite" popup can't copy the content the usual way
+      // because the content element is hidden at the time; therefore we fetch
+      // and return the text to be copied manually
+      var clipboard_outside = new ClipboardJS(".btn-clipboard-outside", {
+        text: function (trigger) {
+          var target = trigger.getAttribute("data-clipboard-target");
+          var targetEl = document.querySelector(target);
+          return targetEl ? targetEl.innerText : "";
+        }
+      });
+      clipboard_outside.on('success', success_fn);
+      document.querySelectorAll(".btn-clipboard-outside").forEach(function (el) {
+        el.classList.remove("d-none");
+      });
+    }
+  });
+
+  document.addEventListener("DOMContentLoaded", function () {
+    var filesavers = document.querySelectorAll(".btn-filesaver");
+    if (filesavers.length > 0) {
+      filesavers.forEach(function (btn) {
+        btn.addEventListener("click", function (e) {
+          var target = this.getAttribute("data-filesaver-target");
+          var filename = this.getAttribute("data-filesaver-name");
+          var targetEl = document.querySelector(target);
+          if (targetEl) {
+            var blob = new Blob([targetEl.innerText], { type: "text/plain;charset=utf-8" });
+            saveAs(blob, filename);
+          }
+        });
+        btn.classList.remove("disabled");
+      });
+    }
+  });
+</script>

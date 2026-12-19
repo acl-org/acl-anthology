@@ -131,7 +131,8 @@ existing author's name, you need to remember that **names are immutable**, but
 #### Citation keys
 If a paper's title or author list has changed, you might want to recreate its
 citation key (or 'bibkey').  This can be done by calling
-[`Paper.refresh_bibkey()`][acl_anthology.collections.paper.Paper.refresh_bibkey].
+[`refresh_bibkey()`][acl_anthology.collections.collectionitem.CollectionItem.refresh_bibkey],
+which is available on all items with a bibkey, such as papers and volumes.
 If the auto-generated bibkey is identical to the current one, the bibkey will
 not change.
 
@@ -196,7 +197,7 @@ Creating new objects from `acl_anthology.collections` should be done with `creat
 All attributes that can be set on these objects (Volumes, Papers, etc.) can also be supplied as keyword parameters to the `create_` functions.  Some required attributes don't _need_ to be supplied here:
 
 - A Paper's `id` will be set to the next-highest numeric ID that doesn't already exist in the volume, starting at `"1"`.
-- A Paper's `bibkey` will be automatically generated if not explicitly set.
+- A Paper's or Volume's `bibkey` will be automatically generated if not explicitly set.
 - A Volume's `year` attribute will be derived from the collection ID (e.g., `"2049"` in a collection with ID `"2049.acl"`).
 - A Volume's `type` will default to [PROCEEDINGS][acl_anthology.collections.types.VolumeType].
 
