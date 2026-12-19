@@ -1,6 +1,10 @@
 {{ define "meta" }}
 {{ end }}
 
+{{ define "javascript" }}
+{{ partial "citation_scripts.html" . }}
+{{ end }}
+
 {{ define "main" }}
 {{ $anthology_id := .Params.anthology_id }}
 {{/* "$paper" here refers to a full proceedings volume */}}
