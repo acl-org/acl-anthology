@@ -1,6 +1,8 @@
 # Changelog
 
-## [Unreleased]
+## [1.4.0] — 2026-12-24
+
+This release introduces the `CollectionItem` class, changes how frontmatter is handled, and introduces some markup improvements.  It also adds support for Python 3.15.
 
 ### Added
 
