@@ -406,7 +406,7 @@ class Anthology:
             bibkey: A bibkey belonging to an Anthology paper, e.g. 'devlin-etal-2019-bert'.
 
         Returns:
-            The paper associated with the given bibkey, or None if the bibkey does not exist or belongs to a volume.
+            The paper associated with the given bibkey, or None if the bibkey does not exist or does not belong to a paper.
         """
         item = self.get_by_bibkey(bibkey)
         return item if isinstance(item, Paper) else None

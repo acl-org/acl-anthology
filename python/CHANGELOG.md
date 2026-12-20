@@ -6,23 +6,28 @@
 
 - Support for Python 3.15.
 - `MarkupText.as_html()` now takes a `render_paragraphs` argument; if True, the text is wrapped in `<p>` tags, with `<par/>` starting a new paragraph.
-- Volumes now have their own `bibkey` (serialized as `<bibkey>` in `<meta>`, required by the schema) and their own citation methods (`bibtype`, `csltype`, `citeproc_dict`, `to_citation()`, `to_markdown_citation()`), independent of their frontmatter.  `Collection.create_volume()` generates a bibkey automatically if none is given.
+- Volumes now have their own `bibkey` (serialized as `<bibkey>` in `<meta>`, required by the schema) and their own citation methods.  `Collection.create_volume()` generates a bibkey automatically if none is given.
 - `Anthology.get_by_bibkey()` looks up any item (e.g. paper or volume) by its bibkey.
 
 ### Changed
 
-- `Volume` and `Paper` now inherit from a common abstract base class `CollectionItem`, which defines their shared attributes (`id`, `parent`, `title`, `doi`, `urls`, `pdf`, `ingest_date`) and properties (`collection_id`, `full_id`, `root`).  `Volume` additionally inherits from `ContainerItem`.
-- The dictionary-like functionality of `SlottedDict` was moved into a new mixin class `DictMixin`, so it can be combined with other slotted classes.
-- `namespecs` and `get_namespec_for()` are now implemented generically in `CollectionItem`, and code in `acl_anthology.people` uses `CollectionItem` instead of checking for `Paper`/`Volume` explicitly.
-- `Volume.to_bibtex()` now returns the volume's own BibTeX entry, instead of its frontmatter's, and also works for volumes without frontmatter.
-- `BibkeyIndex` now indexes volumes as well as papers.  `Anthology.get_paper_by_bibkey()` returns None for a volume's bibkey.
-- `render_acl_citation()` now accepts any `CollectionItem` (currently implemented for papers and volumes).  The shared logic of `to_markdown_citation()` was moved to a new function `render_markdown_citation()`.
-- Frontmatter is now a regular paper with its own title, serialized as `<paper type="frontmatter">`, and is cited like any other paper (with the volume editors as editors).  It is identified by its `type` instead of its ID: `Volume.frontmatter` returns the first paper of type frontmatter, and `constants.FRONTMATTER_ID` was removed.  Legacy `<frontmatter>` elements, which the schema no longer allows, can still be read; they get the volume's title.
-- `PersonIndex.find_coauthors()` and `find_coauthors_counter()` with `include_volumes=False` now only count co-authored papers; previously, co-edited volumes with frontmatter were also counted.  Co-editorship of individual papers is no longer counted.
-- Volume editors are now only linked to the volume, no longer also to its frontmatter.  This means that `Person.item_ids` and `Person.papers()` no longer include frontmatter for volumes a person has edited (use `Person.volumes()` instead), and `Person.namespecs()` no longer lists volume editors twice.
+- **Introduced `CollectionItem`:** `Volume` and `Paper` now inherit from a common abstract base class `CollectionItem`, which defines their shared attributes (`id`, `parent`, `title`, etc.) and properties.  `Volume` additionally inherits from `ContainerItem`.
+  - The dictionary-like functionality of `SlottedDict` was moved into a new mixin class `DictMixin`, so it can be combined with other slotted classes.
+  - `namespecs` and `get_namespec_for()` are now implemented generically in `CollectionItem`, and code in `acl_anthology.people` uses `CollectionItem` instead of checking for `Paper`/`Volume` explicitly.
+  - `BibkeyIndex` now indexes all CollectionItems.
+  - `render_acl_citation()` now accepts any `CollectionItem` (currently implemented for papers and volumes).  The shared logic of `to_markdown_citation()` was moved to a new function `render_markdown_citation()`.
+
+- **Changed how frontmatter is handled:** Frontmatter is now a regular paper with its own title and serialized as `<paper type="frontmatter">`.  It is identified by its `type` instead of its ID: `Volume.frontmatter` returns the first paper of type frontmatter, and `constants.FRONTMATTER_ID` was removed.
+  - `Volume.to_bibtex()` now returns the volume's own BibTeX entry, instead of its frontmatter's, and also works for volumes without frontmatter.
+  - `PersonIndex.find_coauthors()` and `find_coauthors_counter()` with `include_volumes=False` now only count co-authored papers; previously, co-edited volumes with frontmatter were also counted.  Co-editorship of individual papers is no longer counted.
+  - Volume editors are now only linked to the volume, no longer also to its frontmatter.  This means that `Person.item_ids` and `Person.papers()` no longer include frontmatter for volumes a person has edited (use `Person.volumes()` instead), and `Person.namespecs()` no longer lists volume editors twice.
+
 - `MarkupText.as_html()` now renders `<par/>` as a single space (instead of `<br/><br/>`) when `render_paragraphs` is False.
 - `remove_extra_whitespace()` now replaces newlines with a space instead of deleting them, so `MarkupText` no longer glues together words separated only by a line break.
 - `MarkupText.as_text()` and `MarkupText.as_html()` now collapse consecutive `<par/>` and drop it at the beginning or end of the text.
+
+### Bugfixes
+
 - Bugfix: `MarkupText.as_html()` no longer returns a cached result that was rendered with a different `allow_url` setting.
 - Bugfix: Removing a name from a paper's authors or editors, or changing the name or ID of a name specification, no longer unlinks that paper from the person if they are still listed in the other role.
 - Bugfix: Setting a name specification's name or ID to a value that cannot be resolved now reverts the change before raising the exception, instead of leaving the name specification in an unresolvable state.
