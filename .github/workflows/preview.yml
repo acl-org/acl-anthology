@@ -10,8 +10,9 @@
 # PRs). For anything else, add the "preview" label to the PR manually to request
 # a build.
 #
-# Successful builds link the current PR checklist and notify linked ingestion
-# issues once.
+# Successful builds link the current PR checklist, append its preview section
+# to the description of each linked ingestion issue (so the requester can tick
+# it off), and comment on the issue once to call attention to it.
 #
 # PRs coming from forks never get preview builds for security reasons – this
 # workflow will post a notice on the PR to clarify this if a preview would
@@ -120,8 +121,11 @@ jobs:
       with:
         # Check out the PR's actual head commit (not the ephemeral merge
         # commit that `pull_request` checks out by default), so the preview
-        # reflects exactly what's on the branch.
+        # reflects exactly what's on the branch. Full history is needed so
+        # `get_changes_from_git_diff.py` can compute the merge-base against the
+        # PR base branch.
         ref: ${{ github.event.pull_request.head.sha }}
+        fetch-depth: 0
 
     - id: prerequisites
       uses: ./.github/actions/install-build-prerequisites
@@ -146,13 +150,20 @@ jobs:
       id: extract_branch
     - name: List changes
       shell: bash
-      run: echo "changes=$(git diff --name-only HEAD origin/master | python ./bin/get_changes_from_git_diff.py https://preview.aclanthology.org/${{ steps.extract_branch.outputs.branch }})" >> $GITHUB_OUTPUT
+      env:
+        BASE_REF: ${{ github.event.pull_request.base.sha || 'origin/master' }}
+        PREVIEW_URL: https://preview.aclanthology.org/${{ steps.extract_branch.outputs.branch }}
+      run: |
+        changes=$(uv run --frozen python ./bin/get_changes_from_git_diff.py --base "${BASE_REF}" "${PREVIEW_URL}")
+        {
+          echo "changes<<EOF_CHANGES"
+          if [ -n "${changes}" ]; then
+            echo "* Potential changes of interest:"
+            echo "${changes}"
+          fi
+          echo "EOF_CHANGES"
+        } >> "$GITHUB_OUTPUT"
       id: list_changes
-#    - name: list volumes debug
-#      shell: bash
-#      run: |
-#        git diff --name-only HEAD origin/master
-#        git diff --name-only HEAD origin/master | python ./bin/volumes_from_diff.py https://preview.aclanthology.org/${{ steps.extract_branch.outputs.branch }}
     - name: Build website preview
       shell: bash
       env:
@@ -167,7 +178,7 @@ jobs:
         message: |
           Build successful. Some useful links:
           * Complete site preview: https://preview.aclanthology.org/${{ steps.extract_branch.outputs.branch }}
-          * Potential changes of interest: ${{ steps.list_changes.outputs.changes }}
+          ${{ steps.list_changes.outputs.changes }}
 
           This preview will be removed when the branch is merged.
         repo-token: ${{ secrets.GITHUB_TOKEN }}
@@ -238,30 +249,45 @@ jobs:
             }
           );
 
-          const marker = `<!-- ingestion-preview-pr-${pr.number} -->`;
+          // The checklist goes into the issue description, which the issue
+          // author can edit (and so tick off); comments can only be ticked by
+          // their author or by users with write access.
+          const startMarker = `<!-- ingestion-preview-checklist-pr-${pr.number} -->`;
+          const endMarker = `<!-- /ingestion-preview-checklist-pr-${pr.number} -->`;
+          const checklistSection = [
+            startMarker,
+            `## Preview checklist (#${pr.number})`,
+            '',
+            ...previewBlock.split('\n').map(line => line.trim()),
+            endMarker,
+          ].join('\n');
           const commentBody = [
-            'A preview has been generated that requires your attention.',
+            `A preview of this ingestion is ready: ${previewUrl}`,
             '',
-            previewBlock,
-            '',
-            'The preview will be merged once you have completed the checklist.',
-            '',
-            marker,
+            "Please work through the **Preview checklist** added to the end of this issue's description, ticking off each item as you go.",
+            'The PR will be merged once you have completed the checklist.',
           ].join('\n');
 
           for (const issue of result.repository.pullRequest.closingIssuesReferences.nodes) {
             const issueOwner = issue.repository.owner.login;
             const issueRepo = issue.repository.name;
-            const comments = await github.paginate(github.rest.issues.listComments, {
+            const { data: issueData } = await github.rest.issues.get({
               owner: issueOwner,
               repo: issueRepo,
               issue_number: issue.number,
-              per_page: 100,
             });
-            if (comments.some(comment => (comment.body || '').includes(marker))) {
+            const issueBody = issueData.body || '';
+            // Added once only, so that later builds don't reset ticked boxes.
+            if (issueBody.includes(startMarker)) {
               continue;
             }
 
+            await github.rest.issues.update({
+              owner: issueOwner,
+              repo: issueRepo,
+              issue_number: issue.number,
+              body: `${issueBody.trimEnd()}\n\n${checklistSection}\n`,
+            });
             await github.rest.issues.createComment({
               owner: issueOwner,
               repo: issueRepo,

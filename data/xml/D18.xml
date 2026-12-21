@@ -344,7 +344,7 @@
       <author><first>Kyunghyun</first><last>Cho</last></author>
       <author><first>Boliang</first><last>Zhang</last></author>
       <author><first>Heng</first><last>Ji</last></author>
-      <author><first>Kevin</first><last>Knight</last></author>
+      <author id="kevin-knight"><first>Kevin</first><last>Knight</last></author>
       <pages>250–260</pages>
       <pdf hash="ba74292b"/>
       <abstract>We construct a multilingual common semantic space based on distributional semantics, where words from multiple languages are projected into a shared space via which all available resources and knowledge can be shared across multiple languages. Beyond word alignment, we introduce multiple cluster-level alignments and enforce the word clusters to be consistently distributed across multiple languages. We exploit three signals for clustering: (1) neighbor words in the monolingual word embedding space; (2) character-level information; and (3) linguistic properties (e.g., apposition, locative suffix) derived from linguistic structure knowledge bases available for thousands of languages. We introduce a new cluster-consistent correlational neural network to construct the common semantic space by aligning words as well as clusters. Intrinsic evaluation on monolingual and multilingual QVEC tasks shows our approach achieves significantly higher correlation with linguistic features which are extracted from manually crafted lexical resources than state-of-the-art multi-lingual embedding learning methods do. Using low-resource language name tagging as a case study for extrinsic evaluation, our approach achieves up to 14.6% absolute F-score gain over the state of the art on cross-lingual direct transfer. Our approach is also shown to be robust even when the size of bilingual dictionary is small.</abstract>
@@ -485,6 +485,7 @@
       <abstract>Sememes are defined as the minimum semantic units of human languages. As important knowledge sources, sememe-based linguistic knowledge bases have been widely used in many NLP tasks. However, most languages still do not have sememe-based linguistic knowledge bases. Thus we present a task of cross-lingual lexical sememe prediction, aiming to automatically predict sememes for words in other languages. We propose a novel framework to model correlations between sememes and multi-lingual words in low-dimensional semantic space for sememe prediction. Experimental results on real-world datasets show that our proposed model achieves consistent and significant improvements as compared to baseline methods in cross-lingual sememe prediction. The codes and data of this paper are available at <url>https://github.com/thunlp/CL-SP</url>.</abstract>
       <doi>10.18653/v1/D18-1033</doi>
       <bibkey>qi-etal-2018-cross</bibkey>
+      <url type="resource">https://github.com/thunlp/CL-SP</url>
     </paper>
     <paper id="34">
       <!-- https://aclanthology.org/D18-1034/ -->
@@ -595,6 +596,7 @@
       <abstract>With great practical value, the study of Multi-domain Neural Machine Translation (NMT) mainly focuses on using mixed-domain parallel sentences to construct a unified model that allows translation to switch between different domains. Intuitively, words in a sentence are related to its domain to varying degrees, so that they will exert disparate impacts on the multi-domain NMT modeling. Based on this intuition, in this paper, we devote to distinguishing and exploiting word-level domain contexts for multi-domain NMT. To this end, we jointly model NMT with monolingual attention-based domain classification tasks and improve NMT as follows: 1) Based on the sentence representations produced by a domain classifier and an adversarial domain classifier, we generate two gating vectors and use them to construct domain-specific and domain-shared annotations, for later translation predictions via different attention models; 2) We utilize the attention weights derived from target-side domain classifier to adjust the weights of target words in the training objective, enabling domain-related words to have greater impacts during model training. Experimental results on Chinese-English and English-French multi-domain translation tasks demonstrate the effectiveness of the proposed model. Source codes of this paper are available on Github <url>https://github.com/DeepLearnXMU/WDCNMT</url>.</abstract>
       <doi>10.18653/v1/D18-1041</doi>
       <bibkey>zeng-etal-2018-multi</bibkey>
+      <url type="resource">https://github.com/DeepLearnXMU/WDCNMT</url>
     </paper>
     <paper id="42">
       <!-- https://aclanthology.org/D18-1042/ -->
@@ -726,7 +728,7 @@
       <author><first>Tom</first><last>Kwiatkowski</last></author>
       <author id="ankur-parikh"><first>Ankur</first><last>Parikh</last></author>
       <author><first>Ali</first><last>Farhadi</last></author>
-      <author><first>Hannaneh</first><last>Hajishirzi</last></author>
+      <author id="hannaneh-hajishirzi"><first>Hannaneh</first><last>Hajishirzi</last></author>
       <pages>559–564</pages>
       <pdf hash="a04d933f"/>
       <abstract>We formalize a new modular variant of current question answering tasks by enforcing complete independence of the document encoder from the question encoder. This formulation addresses a key challenge in machine comprehension by building a standalone representation of the document discourse. It additionally leads to a significant scalability advantage since the encoding of the answer candidate phrases in the document can be pre-computed and indexed offline for efficient retrieval. We experiment with baseline models for the new task, which achieve a reasonable accuracy but significantly underperform unconstrained QA models. We invite the QA research community to engage in Phrase-Indexed Question Answering (PIQA, pika) for closing the gap. The leaderboard is at: <url>nlp.cs.washington.edu/piqa</url></abstract>
@@ -1608,6 +1610,7 @@
       <video href="D18-1118.mp4"/>
       <doi>10.18653/v1/D18-1118</doi>
       <bibkey>yao-etal-2018-cascaded</bibkey>
+      <url type="resource">https://github.com/FlamingHorizon/CMM-VR</url>
     </paper>
     <paper id="119">
       <!-- https://aclanthology.org/D18-1119/ -->
@@ -1650,6 +1653,7 @@
       <abstract>Entity typing aims to classify semantic types of an entity mention in a specific context. Most existing models obtain training data using distant supervision, and inevitably suffer from the problem of noisy labels. To address this issue, we propose entity typing with language model enhancement. It utilizes a language model to measure the compatibility between context sentences and labels, and thereby automatically focuses more on context-dependent labels. Experiments on benchmark datasets demonstrate that our method is capable of enhancing the entity typing model with information from the language model, and significantly outperforms the state-of-the-art baseline. Code and data for this paper can be found from <url>https://github.com/thunlp/LME</url>.</abstract>
       <doi>10.18653/v1/D18-1121</doi>
       <bibkey>xin-etal-2018-put</bibkey>
+      <url type="resource">https://github.com/thunlp/LME</url>
     </paper>
     <paper id="122">
       <!-- https://aclanthology.org/D18-1122/ -->
@@ -2920,7 +2924,7 @@
       <author><first>Yujia</first><last>Bao</last></author>
       <author><first>Shiyu</first><last>Chang</last></author>
       <author><first>Mo</first><last>Yu</last></author>
-      <author><first>Regina</first><last>Barzilay</last></author>
+      <author id="regina-barzilay"><first>Regina</first><last>Barzilay</last></author>
       <pages>1903–1913</pages>
       <pdf hash="f9133bec"/>
       <attachment type="attachment" hash="d585d4e2">D18-1216.Attachment.zip</attachment>
@@ -3008,6 +3012,7 @@
       <abstract>Concepts, which represent a group of different instances sharing common properties, are essential information in knowledge representation. Most conventional knowledge embedding methods encode both entities (concepts and instances) and relations as vectors in a low dimensional semantic space equally, ignoring the difference between concepts and instances. In this paper, we propose a novel knowledge graph embedding model named TransC by differentiating concepts and instances. Specifically, TransC encodes each concept in knowledge graph as a sphere and each instance as a vector in the same semantic space. We use the relative positions to model the relations between concepts and instances (i.e.,instanceOf), and the relations between concepts and sub-concepts (i.e., subClassOf). We evaluate our model on both link prediction and triple classification tasks on the dataset based on YAGO. Experimental results show that TransC outperforms state-of-the-art methods, and captures the semantic transitivity for instanceOf and subClassOf relation. Our codes and datasets can be obtained from <url>https://github.com/davidlvxin/TransC</url>.</abstract>
       <doi>10.18653/v1/D18-1222</doi>
       <bibkey>lv-etal-2018-differentiating</bibkey>
+      <url type="resource">https://github.com/davidlvxin/TransC</url>
     </paper>
     <paper id="223">
       <!-- https://aclanthology.org/D18-1223/ -->
@@ -3186,7 +3191,7 @@
       <author><first>Maosong</first><last>Sun</last></author>
       <author><first>Hao</first><last>Chen</last></author>
       <author><first>Yantao</first><last>Du</last></author>
-      <author><first>Dekang</first><last>Lin</last></author>
+      <author id="dekang-lin"><first>Dekang</first><last>Lin</last></author>
       <pages>2109–2118</pages>
       <pdf hash="0a0387f9"/>
       <abstract>The task of machine reading comprehension (MRC) has evolved from answering simple questions from well-edited text to answering real questions from users out of web data. In the real-world setting, full-body text from multiple relevant documents in the top search results are provided as context for questions from user queries, including not only questions with a single, short, and factual answer, but also questions about reasons, procedures, and opinions. In this case, multiple answers could be equally valid for a single question and each answer may occur multiple times in the context, which should be taken into consideration when we build MRC system. We propose a multi-answer multi-task framework, in which different loss functions are used for multiple reference answers. Minimum Risk Training is applied to solve the multi-occurrence problem of a single answer. Combined with a simple heuristic passage extraction strategy for overlong documents, our model increases the ROUGE-L score on the DuReader dataset from 44.18, the previous state-of-the-art, to 51.09.</abstract>
@@ -3352,6 +3357,7 @@
       <abstract>Distantly supervised relation extraction employs existing knowledge graphs to automatically collect training data. While distant supervision is effective to scale relation extraction up to large-scale corpora, it inevitably suffers from the wrong labeling problem. Many efforts have been devoted to identifying valid instances from noisy data. However, most existing methods handle each relation in isolation, regardless of rich semantic correlations located in relation hierarchies. In this paper, we aim to incorporate the hierarchical information of relations for distantly supervised relation extraction and propose a novel hierarchical attention scheme. The multiple layers of our hierarchical attention scheme provide coarse-to-fine granularity to better identify valid instances, which is especially effective for extracting those long-tail relations. The experimental results on a large-scale benchmark dataset demonstrate that our models are capable of modeling the hierarchical information of relations and significantly outperform other baselines. The source code of this paper can be obtained from <url>https://github.com/thunlp/HNRE</url>.</abstract>
       <doi>10.18653/v1/D18-1247</doi>
       <bibkey>han-etal-2018-hierarchical</bibkey>
+      <url type="resource">https://github.com/thunlp/HNRE</url>
     </paper>
     <paper id="248">
       <!-- https://aclanthology.org/D18-1248/ -->
@@ -4831,6 +4837,7 @@
       <video href="D18-1355.mp4"/>
       <doi>10.18653/v1/D18-1355</doi>
       <bibkey>zhao-etal-2018-integrating</bibkey>
+      <url type="resource">https://github.com/Sanqiang/text_simplification</url>
     </paper>
     <paper id="356">
       <!-- https://aclanthology.org/D18-1356/ -->
@@ -4893,7 +4900,7 @@
       <author><first>Yi</first><last>Luan</last></author>
       <author><first>Luheng</first><last>He</last></author>
       <author id="mari-ostendorf"><first>Mari</first><last>Ostendorf</last></author>
-      <author><first>Hannaneh</first><last>Hajishirzi</last></author>
+      <author id="hannaneh-hajishirzi"><first>Hannaneh</first><last>Hajishirzi</last></author>
       <pages>3219–3232</pages>
       <pdf hash="f9745a65"/>
       <abstract>We introduce a multi-task setup of identifying entities, relations, and coreference clusters in scientific articles. We create SciERC, a dataset that includes annotations for all three tasks and develop a unified framework called SciIE with shared span representations. The multi-task setup reduces cascading errors between tasks and leverages cross-sentence relations through coreference links. Experiments show that our multi-task model outperforms previous models in scientific information extraction without using any domain-specific features. We further show that the framework supports construction of a scientific knowledge graph, which we use to analyze information in scientific literature.</abstract>
@@ -5300,6 +5307,7 @@
       <abstract>Legal Judgment Prediction (LJP) aims to predict the judgment result based on the facts of a case and becomes a promising application of artificial intelligence techniques in the legal field. In real-world scenarios, legal judgment usually consists of multiple subtasks, such as the decisions of applicable law articles, charges, fines, and the term of penalty. Moreover, there exist topological dependencies among these subtasks. While most existing works only focus on a specific subtask of judgment prediction and ignore the dependencies among subtasks, we formalize the dependencies among subtasks as a Directed Acyclic Graph (DAG) and propose a topological multi-task learning framework, TopJudge, which incorporates multiple subtasks and DAG dependencies into judgment prediction. We conduct experiments on several real-world large-scale datasets of criminal cases in the civil law system. Experimental results show that our model achieves consistent and significant improvements over baselines on all judgment prediction tasks. The source code can be obtained from <url>https://github.com/thunlp/TopJudge</url>.</abstract>
       <doi>10.18653/v1/D18-1390</doi>
       <bibkey>zhong-etal-2018-legal</bibkey>
+      <url type="resource">https://github.com/thunlp/TopJudge</url>
     </paper>
     <paper id="391">
       <!-- https://aclanthology.org/D18-1391/ -->
@@ -5430,6 +5438,7 @@
       <video href="D18-1399.mp4"/>
       <doi>10.18653/v1/D18-1399</doi>
       <bibkey>artetxe-etal-2018-unsupervised</bibkey>
+      <url type="resource">https://github.com/artetxem/monoses</url>
     </paper>
     <paper id="400">
       <!-- https://aclanthology.org/D18-1400/ -->
@@ -5896,6 +5905,7 @@
       <abstract>Neural conversation models tend to generate safe, generic responses for most inputs. This is due to the limitations of likelihood-based decoding objectives in generation tasks with diverse outputs, such as conversation. To address this challenge, we propose a simple yet effective approach for incorporating side information in the form of distributional constraints over the generated responses. We propose two constraints that help generate more content rich responses that are based on a model of syntax and topics (Griffiths et al., 2005) and semantic similarity (Arora et al., 2016). We evaluate our approach against a variety of competitive baselines, using both automatic metrics and human judgments, showing that our proposed approach generates responses that are much less generic without sacrificing plausibility. A working demo of our code can be found at <url>https://github.com/abaheti95/DC-NeuralConversation</url>.</abstract>
       <doi>10.18653/v1/D18-1431</doi>
       <bibkey>baheti-etal-2018-generating</bibkey>
+      <url type="resource">https://github.com/abaheti95/DC-NeuralConversation</url>
     </paper>
     <paper id="432">
       <!-- https://aclanthology.org/D18-1432/ -->
@@ -6080,6 +6090,7 @@
       <abstract>We propose a method to perform automatic document summarisation without using reference summaries. Instead, our method interactively learns from users’ preferences. The merit of preference-based interactive summarisation is that preferences are easier for users to provide than reference summaries. Existing preference-based interactive learning methods suffer from high sample complexity, i.e. they need to interact with the oracle for many rounds in order to converge. In this work, we propose a new objective function, which enables us to leverage active learning, preference learning and reinforcement learning techniques in order to reduce the sample complexity. Both simulation and real-user experiments suggest that our method significantly advances the state of the art. Our source code is freely available at <url>https://github.com/UKPLab/emnlp2018-april</url>.</abstract>
       <doi>10.18653/v1/D18-1445</doi>
       <bibkey>gao-etal-2018-april</bibkey>
+      <url type="resource">https://github.com/UKPLab/emnlp2018-april</url>
     </paper>
     <paper id="446">
       <!-- https://aclanthology.org/D18-1446/ -->
@@ -6697,7 +6708,7 @@
       <author><first>Sachin</first><last>Mehta</last></author>
       <author id="rik-koncel-kedziorski"><first>Rik</first><last>Koncel-Kedziorski</last></author>
       <author><first>Mohammad</first><last>Rastegari</last></author>
-      <author><first>Hannaneh</first><last>Hajishirzi</last></author>
+      <author id="hannaneh-hajishirzi"><first>Hannaneh</first><last>Hajishirzi</last></author>
       <pages>4620–4630</pages>
       <pdf hash="8492f7b1"/>
       <abstract>LSTMs are powerful tools for modeling contextual information, as evidenced by their success at the task of language modeling. However, modeling contexts in very high dimensional space can lead to poor generalizability. We introduce the Pyramidal Recurrent Unit (PRU), which enables learning representations in high dimensional space with more generalization power and fewer parameters. PRUs replace the linear transformation in LSTMs with more sophisticated interactions such as pyramidal or grouped linear transformations. This architecture gives strong results on word-level language modeling while reducing parameters significantly. In particular, PRU improves the perplexity of a recent state-of-the-art language model by up to 1.3 points while learning 15-20% fewer parameters. For similar number of model parameters, PRU outperforms all previous RNN models that exploit different gating mechanisms and transformations. We provide a detailed examination of the PRU and its behavior on the language modeling tasks. Our code is open-source and available at <url>https://sacmehta.github.io/PRU/</url>.</abstract>
@@ -6717,6 +6728,7 @@
       <abstract>Neural networks with tree-based sentence encoders have shown better results on many downstream tasks. Most of existing tree-based encoders adopt syntactic parsing trees as the explicit structure prior. To study the effectiveness of different tree structures, we replace the parsing trees with trivial trees (i.e., binary balanced tree, left-branching tree and right-branching tree) in the encoders. Though trivial trees contain no syntactic information, those encoders get competitive or even better results on all of the ten downstream tasks we investigated. This surprising result indicates that explicit syntax guidance may not be the main contributor to the superior performances of tree-based neural sentence modeling. Further analysis show that tree modeling gives better results when crucial words are closer to the final representation. Additional experiments give more clues on how to design an effective tree-based encoder. Our code is open-source and available at <url>https://github.com/ExplorerFreda/TreeEnc</url>.</abstract>
       <doi>10.18653/v1/D18-1492</doi>
       <bibkey>shi-etal-2018-tree</bibkey>
+      <url type="resource">https://github.com/ExplorerFreda/TreeEnc</url>
     </paper>
     <paper id="493">
       <!-- https://aclanthology.org/D18-1493/ -->
@@ -6796,7 +6808,7 @@
       <title>Multi-Source Domain Adaptation with Mixture of Experts</title>
       <author><first>Jiang</first><last>Guo</last></author>
       <author><first>Darsh</first><last>Shah</last></author>
-      <author><first>Regina</first><last>Barzilay</last></author>
+      <author id="regina-barzilay"><first>Regina</first><last>Barzilay</last></author>
       <pages>4694–4703</pages>
       <pdf hash="e0382e9b"/>
       <abstract>We propose a mixture-of-experts approach for unsupervised domain adaptation from multiple sources. The key idea is to explicitly capture the relationship between a target example and different source domains. This relationship, expressed by a point-to-set metric, determines how to combine predictors trained on various domains. The metric is learned in an unsupervised fashion using meta-training. Experimental results on sentiment analysis and part-of-speech tagging demonstrate that our approach consistently outperforms multiple baselines and can robustly handle negative transfer.</abstract>
@@ -6871,6 +6883,7 @@
       <video href="D18-1503.mp4"/>
       <doi>10.18653/v1/D18-1503</doi>
       <bibkey>tran-etal-2018-importance</bibkey>
+      <url type="resource">https://github.com/ketranm/fan_vs_rnn</url>
     </paper>
     <paper id="504">
       <!-- https://aclanthology.org/D18-1504/ -->
@@ -7675,6 +7688,7 @@
       <abstract>This paper describes SentencePiece, a language-independent subword tokenizer and detokenizer designed for Neural-based text processing, including Neural Machine Translation. It provides open-source C++ and Python implementations for subword units. While existing subword segmentation tools assume that the input is pre-tokenized into word sequences, SentencePiece can train subword models directly from raw sentences, which allows us to make a purely end-to-end and language independent system. We perform a validation experiment of NMT on English-Japanese machine translation, and find that it is possible to achieve comparable accuracy to direct subword training from raw sentences. We also compare the performance of subword training and segmentation with various configurations. SentencePiece is available under the Apache 2 license at <url>https://github.com/google/sentencepiece</url>.</abstract>
       <doi>10.18653/v1/D18-2012</doi>
       <bibkey>kudo-richardson-2018-sentencepiece</bibkey>
+      <url type="resource">https://github.com/google/sentencepiece</url>
     </paper>
     <paper id="13">
       <!-- https://aclanthology.org/D18-2013/ -->
@@ -7965,7 +7979,7 @@
       <title>Standardized Tests as benchmarks for Artificial Intelligence</title>
       <author><first>Mrinmaya</first><last>Sachan</last></author>
       <author><first>Minjoon</first><last>Seo</last></author>
-      <author><first>Hannaneh</first><last>Hajishirzi</last></author>
+      <author id="hannaneh-hajishirzi"><first>Hannaneh</first><last>Hajishirzi</last></author>
       <author id="eric-xing"><first>Eric</first><last>Xing</last></author>
       <abstract>Standardized tests have recently been proposed as replacements to the Turing test as a driver for progress in AI (Clark, 2015). These include tests on understanding passages and stories and answering questions about them (Richardson et al., 2013; Rajpurkar et al., 2016a, inter alia), science question answering (Schoenick et al., 2016, inter alia), algebra word problems (Kushman et al., 2014, inter alia), geometry problems (Seo et al., 2015; Sachan et al., 2016), visual question answering (Antol et al., 2015), etc. Many of these tests require sophisticated understanding of the world, aiming to push the boundaries of AI. For this tutorial, we broadly categorize these tests into two categories: open domain tests such as reading comprehensions and elementary school tests where the goal is to find the support for an answer from the student curriculum, and closed domain tests such as intermediate level math and science tests (algebra, geometry, Newtonian physics problems, etc.). Unlike open domain tests, closed domain tests require the system to have significant domain knowledge and reasoning capabilities. For example, geometry questions typically involve a number of geometry primitives (lines, quadrilaterals, circles, etc) and require students to use axioms and theorems of geometry (Pythagoras theorem, alternating angles, etc) to solve them. These closed domains often have a formal logical basis and the question can be mapped to a formal language by semantic parsing. The formal question representation can then provided as an input to an expert system to solve the question.</abstract>
       <bibkey>sachan-etal-2018-standardized</bibkey>
