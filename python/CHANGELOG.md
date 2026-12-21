@@ -6,19 +6,32 @@
 
 - Support for Python 3.15.
 - `MarkupText.as_html()` now takes a `render_paragraphs` argument; if True, the text is wrapped in `<p>` tags, with `<par/>` starting a new paragraph.
+- `CollectionItem.namespec_item_ids` gives the IDs of all items that the persons in `namespecs` are linked to (e.g., a volume's editors are also linked to its frontmatter).
 
 ### Changed
 
+- `Volume` and `Paper` now inherit from a common abstract base class `CollectionItem`, which defines their shared attributes (`id`, `parent`, `title`, `doi`, `urls`, `pdf`, `ingest_date`) and properties (`collection_id`, `full_id`, `root`).  `Volume` additionally inherits from `ContainerItem`.
+- The dictionary-like functionality of `SlottedDict` was moved into a new mixin class `DictMixin`, so it can be combined with other slotted classes.
+- `namespecs` and `get_namespec_for()` are now implemented generically in `CollectionItem`, and code in `acl_anthology.people` uses `CollectionItem` instead of checking for `Paper`/`Volume` explicitly.
 - `MarkupText.as_html()` now renders `<par/>` as a single space (instead of `<br/><br/>`) when `render_paragraphs` is False.
 - `remove_extra_whitespace()` now replaces newlines with a space instead of deleting them, so `MarkupText` no longer glues together words separated only by a line break.
 - `MarkupText.as_text()` and `MarkupText.as_html()` now collapse consecutive `<par/>` and drop it at the beginning or end of the text.
 - Bugfix: `MarkupText.as_html()` no longer returns a cached result that was rendered with a different `allow_url` setting.
+- Bugfix: Changing `Volume.editors` now also updates the person links of the volume's frontmatter.
+- Bugfix: Removing a name from a paper's authors or editors, or changing the name or ID of a name specification, no longer unlinks that paper from the person if they are still listed in the other role.
+- Bugfix: Setting a name specification's name or ID to a value that cannot be resolved now reverts the change before raising the exception, instead of leaving the name specification in an unresolvable state.
+- Bugfix: `Volume.create_paper()` no longer links the volume's editors to every newly created paper, but only to newly created frontmatter, consistent with how the person index is built.
 
 ## [1.3.5] — 2026-11-26
 
 ### Added
 
 - Papers can now carry an editorial note, such as an expression of concern, via `Paper.editorial_note` (a `PaperEditorialNote`, serialized as `<editorial-note type="concern" date="...">`).
+- Papers and volumes can now link to code/data via `<url type="resource">`.  Such URLs must start with `https://github.com/`, `https://zenodo.org/`, or `https://doi.org/10.5281/zenodo.` (enforced by the schema).
+
+### Changed
+
+- The schema now only allows these `type` values on `<url>`: `dataset`, `handbook`, `poster`, `presentation`, `resource`, `slides`, `video`, `website`.
 
 ## [1.3.4] — 2026-10-16
 
