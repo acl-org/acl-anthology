@@ -9,6 +9,10 @@
 {{ $fellow_matches := slice }}
 {{ $lifetime_award_matches := slice }}
 {{ $service_award_matches := slice }}
+{{ $paper_award_count := 0 }}
+{{ with $person.award_papers }}
+  {{ $paper_award_count = len . }}
+{{ end }}
 {{ with hugo.Data.honors }}
   {{ $fellow_matches = where .people "id" $person.slug }}
   {{ $lifetime_award_matches = where .lifetime_achievement_awards "id" $person.slug }}
@@ -45,6 +49,12 @@
       {{ range first 1 $service_award_matches }}
         <a class="acl-service-award-author-icon" href="{{ relref $ (printf "/people/%s/awards" $person.slug) }}" title="{{ .award_name }}, {{ .year }}" aria-label="{{ .award_name }}, {{ .year }}">
           <i class="fas fa-wrench fa-xs align-middle ms-1" aria-hidden="true"></i>
+        </a>
+      {{ end }}
+      {{ if $paper_award_count }}
+        {{ $paper_award_title := printf "Author of %d award-winning paper%s" $paper_award_count (cond (eq $paper_award_count 1) "" "s") }}
+        <a class="acl-paper-award-author-icon" href="{{ relref $ (printf "/people/%s/awards" $person.slug) }}" title="{{ $paper_award_title }}" aria-label="{{ $paper_award_title }}">
+          <i class="fas fa-award fa-xs align-middle ms-1" aria-hidden="true"></i>
         </a>
       {{ end }}
     </h2>
