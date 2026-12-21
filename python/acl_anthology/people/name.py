@@ -37,7 +37,7 @@ from ..utils.latex import latex_encode
 if TYPE_CHECKING:
     import rich
     from ..anthology import Anthology
-    from ..collections import Volume, Paper, Talk
+    from ..collections import CollectionItem, Talk
     from ..people import Person
 
 
@@ -524,7 +524,9 @@ class NameSpecification:
         default=None,
         validator=v.optional([v.instance_of(str), v.matches_re(RE_VERIFIED_PERSON_ID)]),
     )
-    parent: Optional[Paper | Volume | Talk] = field(default=None, repr=False, eq=False)
+    parent: Optional[CollectionItem[Any] | Talk] = field(
+        default=None, repr=False, eq=False
+    )
     orcid: Optional[str] = field(
         default=None,
         converter=convert_orcid,
@@ -555,27 +557,11 @@ class NameSpecification:
 
     @name.setter
     def name(self, value: Any) -> None:
-        # TODO: hasattr check pending the CollectionItem refactoring
-        if (
-            self.id is None
-            and self.parent is not None
-            and hasattr(self.parent, "full_id_tuple")
-            and self.root.people.is_data_loaded
-        ):
-            person_before = self.resolve()
+        if self.id is not None:
+            # Name change cannot affect which person this resolves to
             self._name = _Name_from(value)
-            person_after = self.root.people._resolve_namespec(self, allow_creation=True)
-            if person_before != person_after:
-                person_before.item_ids.discard(self.parent.full_id_tuple)
-                person_after.item_ids.add(self.parent.full_id_tuple)
-                if (
-                    hasattr(self.parent, "frontmatter")
-                    and (frontmatter := self.parent.frontmatter) is not None
-                ):
-                    person_before.item_ids.discard(frontmatter.full_id_tuple)
-                    person_after.item_ids.add(frontmatter.full_id_tuple)
         else:
-            self._name = _Name_from(value)
+            self._set_and_relink("_name", _Name_from(value))
 
     @property
     def id(self) -> Optional[str]:
@@ -584,26 +570,37 @@ class NameSpecification:
 
     @id.setter
     def id(self, value: Optional[str]) -> None:
-        # TODO: duplicates code from above, should probably be refactored
-        if (
-            self.parent is not None
-            and hasattr(self.parent, "full_id_tuple")
-            and self.root.people.is_data_loaded
-        ):
-            person_before = self.resolve()
-            self._id = value
-            person_after = self.root.people._resolve_namespec(self, allow_creation=True)
-            if person_before != person_after:
-                person_before.item_ids.discard(self.parent.full_id_tuple)
-                person_after.item_ids.add(self.parent.full_id_tuple)
-                if (
-                    hasattr(self.parent, "frontmatter")
-                    and (frontmatter := self.parent.frontmatter) is not None
-                ):
-                    person_before.item_ids.discard(frontmatter.full_id_tuple)
-                    person_after.item_ids.add(frontmatter.full_id_tuple)
-        else:
-            self._id = value
+        self._set_and_relink("_id", value)
+
+    def _set_and_relink(self, attr_name: Literal["_name", "_id"], value: Any) -> None:
+        """Set an attribute that can affect which person this resolves to, and update the persons' `item_ids` accordingly.
+
+        Compares the persons that all name specifications on the parent item resolve to before and after the change, so that a person who is still linked via another name specification on the same item (e.g. as both author and editor) keeps their link.  If the changed name specification cannot be resolved, the change is reverted and the exception is re-raised.
+        """
+        from ..collections import CollectionItem
+        from ..collections.collectionitem import _relink_persons
+
+        item = self.parent
+        if not (isinstance(item, CollectionItem) and self.root.people.is_data_loaded):
+            setattr(self, attr_name, value)
+            return
+
+        person_index = self.root.people
+        persons_before = {namespec.resolve() for namespec in item.namespecs}
+        old_value = getattr(self, attr_name)
+        setattr(self, attr_name, value)
+        try:
+            # Resolve this namespec first, so that an invalid change is
+            # reverted and doesn't leave the item in an unresolvable state
+            person_index._resolve_namespec(self, allow_creation=True)
+        except Exception:
+            setattr(self, attr_name, old_value)
+            raise
+        persons_after = {
+            person_index._resolve_namespec(namespec, allow_creation=True)
+            for namespec in item.namespecs
+        }
+        _relink_persons(item, persons_before, persons_after)
 
     @property
     def first(self) -> Optional[str]:

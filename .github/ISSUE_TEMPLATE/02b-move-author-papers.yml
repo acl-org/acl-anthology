@@ -11,21 +11,11 @@ body:
         The easiest way to fill out this form is from the yellow "Fix author" button on the author page where the
         papers currently appear (e.g., https://aclanthology.org/people/matt-post/), which fills in the fields below.
         To link an author page to an ORCID iD, use the "Verify Author Page" form instead.
+        Before submitting, please make sure that the names on each affected paper's Anthology page match the PDF exactly, including any middle names and/or initials; if not, first correct them with the "Fix data" button on that paper's page (e.g., https://aclanthology.org/1962.earlymt-1.6/). Sometimes this alone puts papers on the right page.
   - type: markdown
     attributes:
       value: >
         For processing times and issue status labels, see [When will my correction be processed?](https://aclanthology.org/faq/correction-timeframe/).
-  - type: checkboxes
-    id: name_correction_check
-    attributes:
-      label: Confirming that Paper Metadata is Correct
-      description: |
-        Anthology policy is that the metadata (i.e., what appears on the web pages) should match what is displayed on the PDF exactly, including any middle names and/or initials of authors.
-        If this is not the case, **you must first use the "Fix data" button on each affected paper's page to correct this** (e.g., https://aclanthology.org/1962.earlymt-1.6/).
-        Sometimes this alone puts papers on the right page.
-      options:
-        - label: I confirm that all affected papers show the exact same names on the website as on the PDF.
-          required: true
   - type: input
     id: source_page
     attributes:
