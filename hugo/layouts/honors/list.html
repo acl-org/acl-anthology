@@ -14,6 +14,7 @@
     {{ if gt . $latest_service_award_year }}{{ $latest_service_award_year = . }}{{ end }}
   {{ end }}
 {{ end }}
+{{ $latest_year := math.Max $latest_fellow_year $latest_award_year $latest_service_award_year }}
 
 <main class="acl-honors">
   <article>
@@ -24,27 +25,33 @@
   </article>
 
   <section class="acl-honors-section" aria-labelledby="recent-honorees">
-    <h2 id="recent-honorees">{{ $latest_fellow_year }} Honorees</h2>
-    <h3 class="acl-honors-group-label">{{ $latest_award_year }} ACL Lifetime Achievement Award</h3>
+    <h2 id="recent-honorees">{{ $latest_year }} Honorees</h2>
+    {{ if eq $latest_award_year $latest_year }}
+    <h3 class="acl-honors-group-label">{{ $latest_year }} ACL Lifetime Achievement Award</h3>
     <div class="acl-honors-gallery acl-honors-gallery--recent">
-      {{ range where $honorees "lifetime_achievement_award_year" $latest_award_year }}
+      {{ range where $honorees "lifetime_achievement_award_year" $latest_year }}
         {{ partial "honors/card.html" (dict "page" $ "honoree" .) }}
       {{ end }}
     </div>
+    {{ end }}
 
-    <h3 class="acl-honors-group-label">{{ $latest_service_award_year }} ACL Dragomir Radev Distinguished Service Award</h3>
+    {{ if eq $latest_service_award_year $latest_year }}
+    <h3 class="acl-honors-group-label">{{ $latest_year }} ACL Dragomir Radev Distinguished Service Award</h3>
     <div class="acl-honors-gallery acl-honors-gallery--recent">
-      {{ range where $honorees "distinguished_service_award_year" $latest_service_award_year }}
+      {{ range where $honorees "distinguished_service_award_year" $latest_year }}
         {{ partial "honors/card.html" (dict "page" $ "honoree" .) }}
       {{ end }}
     </div>
+    {{ end }}
 
-    <h3 class="acl-honors-group-label">{{ $latest_fellow_year }} ACL Fellows</h3>
+    {{ if eq $latest_fellow_year $latest_year }}
+    <h3 class="acl-honors-group-label">{{ $latest_year }} ACL Fellows</h3>
     <div class="acl-honors-gallery acl-honors-gallery--recent">
-      {{ range where $honorees "fellow_year" $latest_fellow_year }}
+      {{ range where $honorees "fellow_year" $latest_year }}
         {{ partial "honors/card.html" (dict "page" $ "honoree" .) }}
       {{ end }}
     </div>
+    {{ end }}
   </section>
 
   <section class="acl-honors-section" aria-labelledby="all-honorees">
