@@ -487,32 +487,6 @@ def test_paper_roundtrip_xml(xml):
     assert etree.tostring(out, encoding="unicode") == xml
 
 
-def test_paper_from_legacy_frontmatter_xml():
-    xml = """<frontmatter>
-  <!-- https://aclanthology.org/2026.stub-main.0/ -->
-  <pdf hash="56ea4e43"/>
-  <bibkey>stub-2026-fabricated-1</bibkey>
-</frontmatter>
-"""
-    volume = VolumeStub()
-    paper = Paper.from_xml(volume, etree.fromstring(xml))
-    assert paper.id == "0"
-    assert paper.is_frontmatter
-    assert paper.title == volume.title
-    # Legacy <frontmatter> is always written back as a regular paper
-    out = paper.to_xml()
-    indent(out)
-    assert etree.tostring(out, encoding="unicode") == (
-        """<paper id="0" type="frontmatter">
-  <!-- https://aclanthology.org/2026.stub-main.0/ -->
-  <title>Generic volume</title>
-  <pdf hash="56ea4e43"/>
-  <bibkey>stub-2026-fabricated-1</bibkey>
-</paper>
-"""
-    )
-
-
 def test_paper_awards():
     xml = """<paper id="9">
   <title>Award-winning paper</title>

@@ -742,6 +742,9 @@ class Paper(CollectionItem["Volume"]):
         )
 
     @classmethod
+    @deprecated(
+        "Paper.from_frontmatter_xml() is deprecated because <frontmatter> blocks are deprecated"
+    )
     def from_frontmatter_xml(cls, parent: Volume, paper: etree._Element) -> Paper:
         """Instantiates a new paper from a legacy `<frontmatter>` block in the XML.
 
