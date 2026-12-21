@@ -17,7 +17,7 @@ from __future__ import annotations
 from attrs import define, field
 from collections import Counter, defaultdict
 import itertools as it
-from msgspec import json
+from msgspec import convert, json
 from pathlib import Path
 from rich.progress import track
 from typing import Any, Iterable, Optional, TYPE_CHECKING
@@ -39,7 +39,7 @@ from ..utils.ids import AnthologyIDTuple, is_verified_person_id
 from ..utils.json import collapse_names
 from ..utils.logging import get_logger
 from ..utils.similarity import SimilarityGroups
-from . import Person, Name, NameLink, NameSpecification
+from . import Person, PersonHonor, Name, NameLink, NameSpecification
 
 if TYPE_CHECKING:
     from _typeshed import StrPath
@@ -348,6 +348,7 @@ class PersonIndex(SlottedDict[Person]):
                     degree=entry.pop("degree", None),
                     similar_ids=entry.pop("similar", []),
                     disable_name_matching=entry.pop("disable_name_matching", False),
+                    honors=convert(entry.pop("honors", []), type=list[PersonHonor]),
                     is_explicit=True,
                 )
             )
@@ -763,6 +764,7 @@ class PersonIndex(SlottedDict[Person]):
                 "comment": person.comment,
                 "degree": person.degree,
                 "disable_name_matching": person.disable_name_matching,
+                "honors": person.honors,
                 "orcid": person.orcid,
                 "similar": person.similar_ids,
             }

@@ -7,6 +7,7 @@
 - Support for Python 3.15.
 - `MarkupText.as_html()` now takes a `render_paragraphs` argument; if True, the text is wrapped in `<p>` tags, with `<par/>` starting a new paragraph.
 - `CollectionItem.namespec_item_ids` gives the IDs of all items that the persons in `namespecs` are linked to (e.g., a volume's editors are also linked to its frontmatter).
+- `Person.honors` exposes personal honors as `PersonHonor` records stored in `people.json`, separately from `Paper.awards`.
 
 ### Changed
 

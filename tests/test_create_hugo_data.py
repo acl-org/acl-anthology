@@ -34,7 +34,6 @@ from bin.create_hugo_data import (
     homepage_venue_sort_key,
     homepage_stats,
     latest_owned_ingest_date,
-    load_honors,
     newly_ingested_years,
     paper_to_dict,
     publication_decades,
@@ -85,10 +84,9 @@ def test_awarded_paper_ids_filters_unawarded_papers():
 
 
 def test_acl_fellows_are_complete_resolved_and_have_timelines(anthology):
-    honors_path = Path(__file__).parent.parent / "data" / "json" / "honors.json"
     static_path = Path(__file__).parent.parent / "hugo" / "static"
 
-    data = honors_to_dict(anthology, honors_path)
+    data = honors_to_dict(anthology)
     fellows = data["people"]
 
     assert len(fellows) == 118
@@ -114,9 +112,11 @@ def test_acl_fellows_are_complete_resolved_and_have_timelines(anthology):
         fellow["timeline_available"] == ("/unverified" not in fellow["id"])
         for fellow in fellows
     )
-    assert [fellow["year"] for fellow in fellows] == sorted(
-        (fellow["year"] for fellow in fellows), reverse=True
-    )
+    roster_order = [
+        (-fellow["year"], anthology.people[fellow["id"]].canonical_name.last.casefold())
+        for fellow in fellows
+    ]
+    assert roster_order == sorted(roster_order)
 
     timeline_fellows = [fellow for fellow in fellows if fellow["timeline_available"]]
     assert all(
@@ -148,24 +148,25 @@ def test_acl_fellows_are_complete_resolved_and_have_timelines(anthology):
 
 
 def test_honors_awards_are_complete_and_interspersed(anthology):
-    honors_path = Path(__file__).parent.parent / "data" / "json" / "honors.json"
     static_path = Path(__file__).parent.parent / "hugo" / "static"
-    source_data = load_honors(honors_path)
-    data = honors_to_dict(anthology, honors_path)
+    data = honors_to_dict(anthology)
     fellows = data["people"]
     awards = data["lifetime_achievement_awards"]
     service_awards = data["distinguished_service_awards"]
     honorees = data["honorees"]
 
-    assert set(source_data) == {
-        "fellows",
-        "lifetime_achievement_awards",
-        "distinguished_service_awards",
+    recipients = [person for person in anthology.people.values() if person.honors]
+    assert {person.id for person in recipients} == {honoree["id"] for honoree in honorees}
+    assert all(person.is_explicit for person in recipients)
+    source_honors = [honor for person in recipients for honor in person.honors]
+    assert Counter(honor.kind for honor in source_honors) == {
+        "acl-fellow": 118,
+        "acl-lifetime-achievement-award": 24,
+        "acl-distinguished-service-award": 6,
     }
     assert all(
-        section["source"].startswith("https://") for section in source_data.values()
+        honor.source and honor.source.startswith("https://") for honor in source_honors
     )
-    assert source_data["distinguished_service_awards"]["recipients_by_year"]["2024"] == []
     assert len(fellows) == 118
     assert len(awards) == 24
     assert len(service_awards) == 6

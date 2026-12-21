@@ -14,7 +14,13 @@
 
 import pytest
 from acl_anthology.exceptions import AnthologyException, AnthologyInvalidIDError
-from acl_anthology.people import Name, NameLink, Person, UNVERIFIED_PID_FORMAT
+from acl_anthology.people import (
+    Name,
+    NameLink,
+    Person,
+    PersonHonor,
+    UNVERIFIED_PID_FORMAT,
+)
 
 
 def test_person_names(anthology_stub):
@@ -365,6 +371,10 @@ def test_person_merge_into_verified_verified(anthology, pid1, pid2):
     person1 = anthology.get_person(pid1)
     person2 = anthology.get_person(pid2)
     expected_canonical_name = person2.canonical_name
+    fellowship = PersonHonor("acl-fellow", 2024)
+    achievement_award = PersonHonor("acl-lifetime-achievement-award", 2025)
+    person1.honors = [fellowship, achievement_award]
+    person2.honors = [fellowship]
 
     person1.merge_into(person2)
 
@@ -383,6 +393,7 @@ def test_person_merge_into_verified_verified(anthology, pid1, pid2):
     assert person2.canonical_name == expected_canonical_name
     assert person2.degree == "Fakerhausen University"
     assert person2.orcid == "0009-0001-4567-8902"
+    assert person2.honors == [fellowship, achievement_award]
 
     # Old person should no longer exist in index
     assert anthology.people.get_by_orcid("0009-0001-4567-8902") is person2
