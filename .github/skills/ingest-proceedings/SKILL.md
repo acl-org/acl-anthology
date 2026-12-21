@@ -24,7 +24,7 @@ Fill in the template variables:
 
 - `{{REPO}}` — the acl-anthology checkout (e.g. `/Users/you/code/acl-anthology`)
 - `{{WS}}` — archive-ready source directory
-  `{{REPO}}/ingestion/YYYY-MM-DD-VENUE`, using the ingestion date and venue
+  `{{REPO}}/ingestion/YYYY-MM-DD-VENUE`, using today's local date and the venue
   identifier (e.g. `ingestion/2026-12-14-cleartext`)
 - `{{PARENT_EVENT}}` — *workshops only*: parent event id to colocate under
   (e.g. `acl-2026`). Omit for a main/standalone event.
@@ -185,6 +185,11 @@ Then confirm post-ingest (§4).
 
 ## 3. Ingest + commit, one at a time
 
+Use today's local date for `ingest-date`: omit `--ingest-date` (`-d`) so
+`bin/ingest.py` uses its default. Never use a date from the ingestion issue,
+including a requested publication date, as the ingest date. Conference dates
+belong in event metadata (`--event-dates`), not in `ingest-date`.
+
 Pick the mode based on what you're ingesting:
 
 ### 3a. Main / standalone event (e.g. the conference itself)
@@ -198,7 +203,7 @@ cd {{REPO}}
   --event-dates "July 2–7, 2026" \
   --event-website "https://2026.aclweb.org" \
   --event-handbook "/path/to/acl-2026-handbook.pdf"
-git add data && git commit -m "Ingested <name>"     # only on success
+# Commit only after the checks below.
 ```
 
 The event options create or update the collection's **`<event>` block**, which
@@ -216,7 +221,7 @@ parent's `<event>`).
 ```bash
 cd {{REPO}}
 {{PY}} bin/ingest.py "<ROOT>" -w --parent-event {{PARENT_EVENT}}
-git add data && git commit -m "Ingested ws_<name>"  # only on success
+# Commit only after the checks below.
 ```
 
 `--parent-event` colocates the volume: the parent collection XML
@@ -228,6 +233,10 @@ lexicographically; confirm the new volume appears in order rather than merely
 being appended.
 
 ### Both modes
+Before staging, verify via the public API that each volume's `ingest_date`
+matches today's local date (`date +%F`). A future ingest date can hide existing
+author pages in Hugo and break the preview build.
+
 Stage **only `data/`**. A driver that ingests a list and commits each on success,
 logging failures without committing (and `git clean -fdq data` to drop a stray
 venue file from a failed run), is reproducible — but keep the pre-flight fixes

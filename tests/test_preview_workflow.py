@@ -58,7 +58,9 @@ import assert from 'node:assert/strict';
 const heading = 'Navigate to the preview site and check the following:';
 const linkedHeading = 'Navigate to [the preview](https://preview.aclanthology.org/preview-branch) site and check the following:';
 const checklist = '   - [x] Preserve this completed check';
-const marker = '<!-- ingestion-preview-pr-7 -->';
+const startMarker = '<!-- ingestion-preview-checklist-pr-7 -->';
+const endMarker = '<!-- /ingestion-preview-checklist-pr-7 -->';
+const initialIssueBody = 'Please ingest SampleConf.';
 const pr = {
   number: 7,
   title: 'Ingest SampleConf',
@@ -69,8 +71,8 @@ const context = {
   payload: { pull_request: { number: 7, title: 'Old title', body: 'Old body' } },
 };
 const updates = [];
+const issueUpdates = [];
 const comments = [];
-const listComments = () => {};
 const github = {
   rest: {
     pulls: {
@@ -81,7 +83,17 @@ const github = {
       update: async args => { updates.push(args); },
     },
     issues: {
-      listComments,
+      get: async args => {
+        assert.deepEqual(args, { owner: 'sample', repo: 'anthology', issue_number: 12 });
+        return {
+          data: {
+            body: alreadyNotified
+              ? `${initialIssueBody}\\n\\n${startMarker}\\n${endMarker}\\n`
+              : initialIssueBody,
+          },
+        };
+      },
+      update: async args => { issueUpdates.push(args); },
       createComment: async args => { comments.push(args); },
     },
   },
@@ -91,11 +103,6 @@ const github = {
       number: 12, repository: { name: 'anthology', owner: { login: 'sample' } },
     }] } } } };
   },
-  paginate: async (method, args) => {
-    assert.equal(method, listComments);
-    assert.equal(args.issue_number, 12);
-    return alreadyNotified ? [{ body: marker }] : [];
-  },
 };
 async function notify() {
 """
@@ -104,11 +111,15 @@ async function notify() {
 await notify();
 assert.equal(updates.length, 1);
 assert.equal(updates[0].body, pr.body.replace(heading, linkedHeading));
+assert.equal(issueUpdates.length, alreadyNotified ? 0 : 1);
 assert.equal(comments.length, alreadyNotified ? 0 : 1);
 if (!alreadyNotified) {
+  assert.equal(issueUpdates[0].issue_number, 12);
+  assert.ok(issueUpdates[0].body.startsWith(`${initialIssueBody}\\n\\n${startMarker}\\n`));
+  assert.ok(issueUpdates[0].body.includes(`${linkedHeading}\\n${checklist.trim()}`));
+  assert.ok(issueUpdates[0].body.includes(endMarker));
   assert.equal(comments[0].issue_number, 12);
-  assert.ok(comments[0].body.includes(`${linkedHeading}\\n${checklist}`));
-  assert.ok(comments[0].body.includes(marker));
+  assert.ok(comments[0].body.includes('https://preview.aclanthology.org/preview-branch'));
 }
 """
     source = (
