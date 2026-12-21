@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import shutil
 import sys
+from types import SimpleNamespace
 from urllib.error import HTTPError
 
 import pytest
@@ -25,6 +26,21 @@ def load_script(name):
 common = load_script("common")
 server = load_script("server")
 metadata = load_script("metadata")
+
+
+@pytest.fixture
+def ample_disk_space(monkeypatch):
+    """Pretend the staging filesystem has plenty of free space.
+
+    The download code keeps a 20 GiB reserve, which a small tmpfs /tmp (where
+    pytest puts tmp_path) can never satisfy.
+    """
+    free = 1024**4
+    monkeypatch.setattr(
+        server.shutil,
+        "disk_usage",
+        lambda path: SimpleNamespace(total=free, used=0, free=free),
+    )
 
 
 def test_title_normalization_preserves_significant_digits():
@@ -346,7 +362,7 @@ def test_library_save_reload_preserves_other_metadata_and_video_order(
 
 
 def test_local_hls_transport_downloads_and_reuses_verified_original_segments(
-    tmp_path, monkeypatch
+    tmp_path, monkeypatch, ample_disk_space
 ):
     report, staging = tmp_path / "report", tmp_path / "staging"
     report.mkdir()
@@ -380,7 +396,7 @@ def test_local_hls_transport_downloads_and_reuses_verified_original_segments(
 
 
 def test_truncated_original_segment_does_not_become_a_verified_source(
-    tmp_path, monkeypatch
+    tmp_path, monkeypatch, ample_disk_space
 ):
     report, staging = tmp_path / "report", tmp_path / "staging"
     report.mkdir()
