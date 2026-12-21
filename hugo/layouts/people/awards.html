@@ -63,10 +63,14 @@
       </section>
       {{ else }}
       {{ $heading_id := printf "paper-award-%s-%d" (replace .paper_id "." "-") .award_index }}
+      {{ $venue_acronyms := slice }}
+      {{ range complement (slice "ws") .paper.venue }}
+        {{ $venue_acronyms = $venue_acronyms | append (index hugo.Data.venues . "acronym") }}
+      {{ end }}
       <section class="acl-person-award" aria-labelledby="{{ $heading_id }}">
         <header class="acl-person-award-header">
           <h3 id="{{ $heading_id }}"><i class="fas fa-award" aria-hidden="true"></i> {{ .award.name }}</h3>
-          <p class="acl-person-award-year">Awarded {{ .year }}</p>
+          <p class="acl-person-award-year">{{ with $venue_acronyms }}{{ delimit . " / " }}, {{ else }}Awarded {{ end }}{{ .year }}</p>
         </header>
         <div class="acl-person-award-details">
           <h4>Paper</h4>
