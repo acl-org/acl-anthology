@@ -499,6 +499,15 @@ class Paper(CollectionItem["Volume"]):
         # else:
         return "paper-conference"
 
+    @property
+    def _propagates_volume_editors(self) -> bool:
+        """True if this paper should use the volume's editors as authors for citation purposes."""
+        return (
+            self.type in (PaperType.BACKMATTER, PaperType.FRONTMATTER)
+            and not self.authors
+            and not self._editors
+        )
+
     @cached_property
     def citeproc_dict(self) -> dict[str, Any]:
         """The citation object corresponding to this paper for use with CiteProcJSON."""
@@ -506,7 +515,11 @@ class Paper(CollectionItem["Volume"]):
             "id": self.bibkey,
             "title": self.title.as_text(),
             "type": self.csltype,
-            "author": [namespec.citeproc_dict for namespec in self.authors],
+            "author": (
+                [namespec.citeproc_dict for namespec in self.authors]
+                if not self._propagates_volume_editors
+                else [namespec.citeproc_dict for namespec in self.parent.editors]
+            ),
             "editor": [namespec.citeproc_dict for namespec in self.editors],
             "publisher": self.publisher,
             "publisher-place": self.address,
@@ -695,7 +708,14 @@ class Paper(CollectionItem["Volume"]):
         # BibTeX entry, for reproducibility
         bibtex_fields: list[tuple[str, SerializableAsBibTeX]] = [
             ("title", self.title),
-            ("author", self.authors),
+            (
+                "author",
+                (
+                    self.authors
+                    if not self._propagates_volume_editors
+                    else self.parent.editors
+                ),
+            ),
             ("editor", self.editors),
         ]
         match self.parent.type:
@@ -736,7 +756,7 @@ class Paper(CollectionItem["Volume"]):
         return render_markdown_citation(
             self.title.as_text(),
             self.web_url,
-            self.authors,
+            self.authors if not self._propagates_volume_editors else self.parent.editors,
             self.parent.venue_acronym,
             self.year,
         )

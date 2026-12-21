@@ -577,6 +577,9 @@ test_cases_paper_to_bibtex = (
         False,
         """@inproceedings{aksoy-etal-2022-front-matter,
     title = "Front Matter",
+    author = "Aksoy, Selin  and
+      Pretto, Dario  and
+      Ferris, Nadia",
     editor = "Aksoy, Selin  and
       Pretto, Dario  and
       Ferris, Nadia",
@@ -725,7 +728,7 @@ test_cases_papercitation_markdown = (
     # Frontmatter in conference proceedings
     (
         "2022.facl-short.0",
-        "[Front Matter](https://aclanthology.org/2022.facl-short.0/) (FACL 2022)",
+        "[Front Matter](https://aclanthology.org/2022.facl-short.0/) (Aksoy et al., FACL 2022)",
     ),
     # Article in proceedings, two authors
     (
