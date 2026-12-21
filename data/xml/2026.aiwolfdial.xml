@@ -1,0 +1,168 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<collection id="2026.aiwolfdial">
+  <volume id="1" type="proceedings" ingest-date="2026-12-14">
+    <!-- https://aclanthology.org/2026.aiwolfdial-1/ -->
+    <meta>
+      <booktitle>Proceedings of the 4th International <fixed-case>AIW</fixed-case>olf<fixed-case>D</fixed-case>ial Workshop</booktitle>
+      <editor><first>Yoshinobu</first><last>Kano</last></editor>
+      <publisher>Association for Computational Linguistics</publisher>
+      <address>Utrecht, Netherlands</address>
+      <isbn>979-8-89176-501-6</isbn>
+      <month>October</month>
+      <year>2026</year>
+      <pdf hash="a55c15c2"/>
+      <sig>siggen</sig>
+      <venue>aiwolfdial</venue>
+      <venue>ws</venue>
+    </meta>
+    <frontmatter>
+      <!-- https://aclanthology.org/2026.aiwolfdial-1.0/ -->
+      <pdf hash="3bb20311"/>
+      <bibkey>aiwolfdial-2026-1</bibkey>
+    </frontmatter>
+    <paper id="1">
+      <!-- https://aclanthology.org/2026.aiwolfdial-1.1/ -->
+      <title><fixed-case>AIW</fixed-case>olf<fixed-case>D</fixed-case>ial 2026: Summary of Natural Language Division of 8th International <fixed-case>AIW</fixed-case>olf Contest</title>
+      <author id="yoshinobu-kano" orcid="0000-0001-7864-842X" openreview="~Yoshinobu_Kano1"><first>Yoshinobu</first><last>Kano</last><affiliation>Shizuoka University</affiliation></author>
+      <author id="yuya-harada" orcid="0009-0007-6746-2233" openreview="~Yuya_Harada1"><first>Yuya</first><last>Harada</last><affiliation>Shizuoka University</affiliation></author>
+      <author id="yuto-sahashi" orcid="0009-0003-2287-6425" openreview="~Yuto_Sahashi1"><first>Yuto</first><last>Sahashi</last><affiliation>Shizuoka University</affiliation></author>
+      <author id="daisuke-katagami" orcid="0000-0001-9937-1386" openreview="~Daisuke_Katagami1"><first>Daisuke</first><last>Katagami</last><affiliation>Tokyo Polytechnic University</affiliation></author>
+      <author id="kei-harada" orcid="0009-0009-5453-6699" openreview="~Kei_Harada1"><first>Kei</first><last>Harada</last><affiliation>The University of Electro-Communications</affiliation></author>
+      <author id="michimasa-inaba" orcid="0000-0002-3190-9044" openreview="~Michimasa_Inaba2"><first>Michimasa</first><last>Inaba</last><affiliation>The University of Electro-Communications</affiliation></author>
+      <author id="takeshi-ito" orcid="0009-0001-5253-1036" openreview="~Takeshi_Ito1"><first>Takeshi</first><last>Ito</last><affiliation>The University of Electro-Communications</affiliation></author>
+      <author id="hirotaka-osawa" orcid="0000-0001-5779-8437" openreview="~Hirotaka_Osawa2"><first>Hirotaka</first><last>Osawa</last><affiliation>Keio University</affiliation></author>
+      <author id="takashi-otsuki" orcid="0000-0003-4659-3836" openreview="~Takashi_OTSUKI1"><first>Takashi</first><last>Otsuki</last><affiliation>Yamagata University</affiliation></author>
+      <author id="fujio-toriumi" orcid="0000-0003-3866-4956" openreview="~FUJIO_TORIUMI2"><first>Fujio</first><last>Toriumi</last><affiliation>The University of Tokyo</affiliation></author>
+      <pages>1-6</pages>
+      <abstract>We summarize the official results of the natural language division of the 8th International AIWolf Contest, held as the shared task of the AIWolfDial 2026 workshop. In the contest, agents driven by large language models (LLMs) automatically play the social deduction game “Werewolf” through English conversations. The second round of the contest, which forms the basis of this workshop, had 19 participating teams across three tracks: a 5-player track, a 9-player track, and an anytime-speak track in which agents may talk at any time. We report the official rankings of all teams by eight LLM judges on five to six dialogue-quality criteria, the win rates per role computed from the game logs, and a brief summary of the first round. All game logs are publicly available.</abstract>
+      <pdf hash="35c016ea"/>
+      <bibkey>kano-etal-2026-aiwolfdial</bibkey>
+    </paper>
+    <paper id="2">
+      <!-- https://aclanthology.org/2026.aiwolfdial-1.2/ -->
+      <title>Self-Improvement of <fixed-case>AIW</fixed-case>olf Agents Based on Self-Play Logs</title>
+      <author><first>Taku</first><last>Umeda</last><affiliation>Mitsubishi Electric Corporation</affiliation></author>
+      <author id="takao-endo" orcid="0009-0006-2166-1600"><first>Takao</first><last>Endo</last><affiliation>Mitsubishi Electric Corporation</affiliation></author>
+      <author><first>Jumpei</first><last>Hato</last><affiliation>Mitsubishi Electric Corporation</affiliation></author>
+      <author id="kotaro-otomura" orcid="0009-0002-4532-2719"><first>Kotaro</first><last>Otomura</last><affiliation>Mitsubishi Electric Corporation</affiliation></author>
+      <pages>7-35</pages>
+      <abstract>In this study, we propose a method for self-improving LLM agents based on self-play logs for the Werewolf Game, which requires dialogue, reasoning, deception, and cooperation under imperfect information. In our proposed method, an LLM analyzes game logs, evaluates the agents’ behavior according to role-specific checklists, and then updates their prompts and processing logic. In addition to self-improvement based on fixed evaluation checklists, we introduce curriculum-based self-improvement, where the evaluation checklists are updated according to the improvement stage. Results show that in a 5-player village environment, the overall win rate of the Baseline Agent was 46%, while the LLM Self-Improved Agent achieved 51%, and the Curriculum-based LLM Self-Improved Agent achieved 54%. In particular, large improvements were observed for the Seer and Possessed roles, suggesting that self-improvement based on game logs is effective for improving the performance of roles that involve information sharing and vote steering. On the other hand, for the Werewolf role, the win rates after improvement were lower than the Baseline Agent’s, suggesting that the lack of priority among checklist items based on their contribution to win rates caused improvements to focus on easily achievable items, rather than on proactive utterance strategies directly related to avoiding execution.</abstract>
+      <pdf hash="e412f44d"/>
+      <bibkey>umeda-etal-2026-self</bibkey>
+    </paper>
+    <paper id="3">
+      <!-- https://aclanthology.org/2026.aiwolfdial-1.3/ -->
+      <title>Do Cross-Game Lessons Appear in Later Dialogue? A Controlled Measurement of Lesson Realization in Werewolf Dialogue Agents</title>
+      <author id="kota-munaoka" orcid="0009-0006-4764-8375" openreview="~Kota_Munaoka1"><first>Kota</first><last>Munaoka</last><affiliation>Faculty of Informatics, Shizuoka University</affiliation></author>
+      <author id="yoshinobu-kano" orcid="0000-0001-7864-842X" openreview="~Yoshinobu_Kano1"><first>Yoshinobu</first><last>Kano</last><affiliation>Faculty of Informatics, Shizuoka University</affiliation></author>
+      <pages>36-54</pages>
+      <abstract>In LLM-based agents, methods that verbalize lessons learned from past trials and inject them into later prompts to improve behavior without updating model weights are widely used. However, improved outcomes alone do not establish that the provided lessons actually appeared in the output. We implement a mechanism in a Werewolf dialogue agent that reviews its in-game judgments in light of the roles revealed at game end, generates lessons, and injects them into the prompts of later games. To test whether injected lessons actually appear in talk, we compare lesson-present and no-lesson conditions across multiple game settings in 500 self-play games. We define the realization rate as, for each candidate lesson, the proportion of utterances in which that lesson’s content appears, using no-lesson utterances in the same situations as the baseline. In subjective evaluation of talk quality, most condition differences were not statistically significant after correction, though the descriptive trend—lesson-present conditions ranked best in turn-based tracks, no-lesson in the freely timed track—paralleled the realization pattern. The realization rate was consistently higher than the no-lesson baseline in the two turn-based tracks, while no significant difference was found in the freely timed track. Confounds preclude a causal interpretation of this parallel.</abstract>
+      <pdf hash="acbf2d3b"/>
+      <bibkey>munaoka-kano-2026-cross</bibkey>
+    </paper>
+    <paper id="4">
+      <!-- https://aclanthology.org/2026.aiwolfdial-1.4/ -->
+      <title>The moon is new each night: enhancing reasoning with self-reflection in the game of Werewolf</title>
+      <author id="alicja-kasicka" orcid="0009-0000-1764-664X" openreview="~Alicja_Kasicka1"><first>Alicja</first><last>Kasicka</last><affiliation>Orange Research</affiliation></author>
+      <author id="lukasz-krajewski" orcid="0009-0008-0314-7792" openreview="~Lukasz_Krajewski1"><first>Łukasz</first><last>Krajewski</last><affiliation>Orange Research</affiliation></author>
+      <author id="bartosz-przybyl" orcid="0009-0003-5613-2205" openreview="~Bartosz_Przybył1"><first>Bartosz</first><last>Przybył</last><affiliation>Orange Research</affiliation></author>
+      <author id="natalia-krawczyk" orcid="0009-0004-7442-2123" openreview="~Natalia_Krawczyk1"><first>Natalia</first><last>Krawczyk</last><affiliation>Orange Research</affiliation></author>
+      <author id="michal-k-szczerbak" orcid="0009-0000-6323-4806" openreview="~Michał_K._Szczerbak1"><first>Michał</first><last>Szczerbak</last><affiliation>Orange Research</affiliation></author>
+      <author id="justyna-gromada" orcid="0009-0002-8022-5826" openreview="~Justyna_Gromada1"><first>Justyna</first><last>Gromada</last><affiliation>Orange Research</affiliation></author>
+      <pages>55-62</pages>
+      <abstract>Strategic decision-making and behavioural consistency, especially in dynamic conversational contexts, pose significant challenges in social deduction games like Werewolf. This paper introduces MoonTalker and MoonTalker+Mem, two conversational agents based on a modular LLM architecture combining game-specific reasoning and post generation self-reflection. MoonTalker+Mem extends MoonTalker with a memory component for within-game adaptation and cross-game learning. We evaluate the proposed systems against four competitive baselines in the 5-player AIWolf setting. MoonTalker outperforms all systems in four out of the five evaluation dimensions, while MoonTalker+Mem offers no added benefit, suggesting that reasoning and self-reflection effectively improve dialogue quality, while memory might be less effective in short-duration games.</abstract>
+      <pdf hash="0a35c2d4"/>
+      <bibkey>kasicka-etal-2026-moon</bibkey>
+    </paper>
+    <paper id="5">
+      <!-- https://aclanthology.org/2026.aiwolfdial-1.5/ -->
+      <title>Power Play Instructions in <fixed-case>LLM</fixed-case> Werewolf: Cross-Request Execution and Game Outcomes</title>
+      <author id="shoma-yato" orcid="0009-0006-7115-9758" openreview="~Shoma_Yato1"><first>Shoma</first><last>Yato</last><affiliation>Tokyo Polytechnic University</affiliation></author>
+      <author id="ikumu-komatsu" orcid="0009-0007-0243-5269" openreview="~Ikumu_Komatsu1"><first>Ikumu</first><last>Komatsu</last><affiliation>Tokyo Polytechnic University</affiliation></author>
+      <author><first>Haruka</first><last>Itakura</last><affiliation>Tokyo Polytechnic University</affiliation></author>
+      <author id="daisuke-katagami" orcid="0000-0001-9937-1386" openreview="~Daisuke_Katagami1"><first>Daisuke</first><last>Katagami</last><affiliation>Tokyo Polytechnic University</affiliation></author>
+      <pages>63-80</pages>
+      <abstract>Executing situational strategies requires large language model (LLM) agents to connect situation recognition and dialogue to game actions. We study Power Play (PP), an endgame strategy in five-player Werewolf in which two teammates can win by coordinating their votes. We evaluate a PP instruction bundle that guides recognition, role revelation, target coordination, and voting across separate requests. We test the bundle on fixed boards with supplied dialogue cues and in full games that vary instructions for one agent or both teammates while holding other policies fixed. On fixed boards where PP was available, composite PP success increased from 2.5% to 81.3%. However, the full-game evaluations did not establish an improvement in werewolf-team win rate. When dialogue generated with the bundle was held fixed, retaining the bundle for voting produced no observed additional gain in TALK-VOTE consistency. These findings distinguish successful execution of a prescribed strategy across dialogue and action from improvements in overall game performance.</abstract>
+      <pdf hash="1585b00b"/>
+      <bibkey>yato-etal-2026-power</bibkey>
+    </paper>
+    <paper id="6">
+      <!-- https://aclanthology.org/2026.aiwolfdial-1.6/ -->
+      <title>An <fixed-case>AIW</fixed-case>olf Agent for Consistent Dialogue with Role-Specific Strategies and Utterance Regeneration</title>
+      <author id="yuki-kubo" orcid="0009-0006-1930-6503" openreview="~Yuki_Kubo2"><first>Yuki</first><last>Kubo</last><affiliation>NTT Social Informatics Laboratories</affiliation></author>
+      <author id="taiga-sano" orcid="0009-0000-0243-5006" openreview="~Taiga_Sano1"><first>Taiga</first><last>Sano</last><affiliation>NTT Social Informatics Laboratories</affiliation></author>
+      <author id="eiji-kumakawa" orcid="0009-0006-7636-163X" openreview="~Eiji_Kumakawa1"><first>Eiji</first><last>Kumakawa</last><affiliation>NTT Social Informatics Laboratories</affiliation></author>
+      <author id="tae-sato" orcid="0009-0000-1559-7071" openreview="~Tae_Sato1"><first>Tae</first><last>Sato</last><affiliation>NTT Social Informatics Laboratories</affiliation></author>
+      <pages>81-87</pages>
+      <abstract>The AIWolf contest is a multi-party persuasive dialogue task in which agents aim to lead their team to victory. Agents must be capable of generating consistent utterances based on strategies for achieving their team’s objectives. We constructed dialogue strategies using data collected from past competitions and manually designed strategies. We then incorporated a regeneration mechanism to encourage the generation of utterances that adhere to the dialogue strategies. In the five-player track of the AIWolfDial 2026 International Competition, eighteen teams participated. Our system ranked sixth in win rate. In the LLM-judge evaluation, it ranked sixth in Action Consistency, seventh in Logical Consistency, and tenth overall. Our system achieved relatively high scores on the criteria related to the consistency of utterances with the dialogue strategies. These results suggest that a key challenge is to improve the system’s other capabilities while maintaining the gains in consistency.</abstract>
+      <pdf hash="188322e1"/>
+      <bibkey>kubo-etal-2026-aiwolf</bibkey>
+    </paper>
+    <paper id="7">
+      <!-- https://aclanthology.org/2026.aiwolfdial-1.7/ -->
+      <title>Improving Dialogues in <fixed-case>LLM</fixed-case>-Based <fixed-case>AI</fixed-case> Werewolf Agents With Few-Shot Discussion Examples</title>
+      <author id="yuya-harada" orcid="0009-0007-6746-2233" openreview="~Yuya_Harada1"><first>Yuya</first><last>Harada</last><affiliation>Shizuoka University</affiliation></author>
+      <author id="yoshinobu-kano" orcid="0000-0001-7864-842X" openreview="~Yoshinobu_Kano1"><first>Yoshinobu</first><last>Kano</last><affiliation>Shizuoka University</affiliation></author>
+      <pages>88-101</pages>
+      <abstract>Recent LLM-based AIWolf agents can generate increasingly natural utterances, but context-appropriate dialogue and role-specific behavior remain challenging. In this study, we investigate presenting desirable discussion examples as few-shot demonstrations before the game and selecting the examples according to the agent’s assigned role. Results from three actual AIWolf competitions and controlled self-play ablation experiments using three LLMs show that role-specific and risky behaviors were not reliably reproduced even when they appeared in the few-shot discussion examples. On the other hand, agents presented with role-matched discussion examples tended to achieve higher utterance quality and were less likely to be selected for execution or divination than those presented with examples for other roles or with no examples. These results suggest that, although role-matched few-shot discussion examples alone have limitations in inducing complex strategic behavior, they can be effective for demonstrating desirable conversational behavior and improving the dialogue quality of AIWolf agents.</abstract>
+      <pdf hash="49a2c85c"/>
+      <bibkey>harada-kano-2026-improving</bibkey>
+    </paper>
+    <paper id="8">
+      <!-- https://aclanthology.org/2026.aiwolfdial-1.8/ -->
+      <title>Keeping a Public Story Straight: Memory Interventions for <fixed-case>LLM</fixed-case> Agents in <fixed-case>AIW</fixed-case>olf</title>
+      <author id="seungjae-ryan-lee" orcid="0000-0002-4589-8892" openreview="~Seungjae_Ryan_Lee1"><first>Seungjae Ryan</first><last>Lee</last><affiliation>Independent</affiliation></author>
+      <pages>102-106</pages>
+      <abstract>Agents in multi-agent dialogue must maintain a consistent public account of their own actions and observations to avoid being perceived as unreliable or deceptive. In nine-player AIWolf, a natural-language social-deduction game, we study public-account inconsistency, a later public statement or action incompatible with the same speaker’s earlier account without correction. Across 24 games played by the official baseline agent, 20 clear inconsistencies were found, audited by a large language model (LLM) and confirmed by author review. In matched 24-game arms, we deploy a static warning, engine-rendered verbatim self-history, and a private model-written structured scratchpad to all nine players under identical model and runtime controls. The scratchpad has the lowest inconsistency count of 16.</abstract>
+      <pdf hash="4c2f30d8"/>
+      <bibkey>lee-2026-keeping</bibkey>
+    </paper>
+    <paper id="9">
+      <!-- https://aclanthology.org/2026.aiwolfdial-1.9/ -->
+      <title>Beyond What to Say: Proactive Utterance Timing with Inner Thoughts for Werewolf Agents</title>
+      <author id="yoshiki-tanaka" orcid="0009-0008-2128-0167" openreview="~Yoshiki_Tanaka2"><first>Yoshiki</first><last>Tanaka</last><affiliation>The University of Electro-Communications</affiliation></author>
+      <author id="shuya-uchiyama" orcid="0009-0005-4122-5542"><first>Shuya</first><last>Uchiyama</last><affiliation>The University of Electro-Communications</affiliation></author>
+      <author><first>Daichi</first><last>Hamaguchi</last><affiliation>The University of Electro-Communications</affiliation></author>
+      <author id="michimasa-inaba" orcid="0000-0002-3190-9044" openreview="~Michimasa_Inaba2"><first>Michimasa</first><last>Inaba</last><affiliation>The University of Electro-Communications</affiliation></author>
+      <pages>107-128</pages>
+      <abstract>Participating in a conversation involves not only deciding what to say but also whether to speak at all. This judgment carries even greater significance in environments like the Werewolf game, where participants’ interests conflict, because both utterances and silence are subject to interpretation and assessment by others. Therefore, determining when to speak, as well as what to say, is crucial for an LLM agent playing the Werewolf game. In this study, we introduce a Werewolf AI agent developed for the Anytime Utterance Track of the AIWolfDial shared task. Our system builds on the existing Inner Thoughts framework, which determines utterance timing during conversations by generating internal thoughts and evaluating the value of each thought for expression at that moment. Since existing methods were designed for general dialogue, we have redesigned the system specifically for the competitive environment and incomplete information setting of Werewolf games. We call our adapted method Adversarial Inner Thoughts. Through experiments involving analysis of self-play logs and human evaluations, we analyze and discuss the effectiveness of our approach.</abstract>
+      <pdf hash="e0b9c7de"/>
+      <bibkey>tanaka-etal-2026-beyond</bibkey>
+    </paper>
+    <paper id="10">
+      <!-- https://aclanthology.org/2026.aiwolfdial-1.10/ -->
+      <title>Preserving Character in Four Letters: Personality Information Compression in <fixed-case>AIW</fixed-case>olf Agents Using <fixed-case>MBTI</fixed-case>-like Labels</title>
+      <author id="ryosuke-sueyoshi" orcid="0009-0004-7134-4473" openreview="~Ryosuke_Sueyoshi1"><first>Ryosuke</first><last>Sueyoshi</last><affiliation>Nippon Engineering College / Tokyo Technical College</affiliation></author>
+      <author id="kentaro-hoshi" orcid="0009-0008-3350-8077" openreview="~HOSHI_Kentaro1"><first>Kentaro</first><last>Hoshi</last><affiliation>Global Education Center, Waseda University</affiliation></author>
+      <author><first>Miyu</first><last>Ueki</last><affiliation>Meiji University</affiliation></author>
+      <author id="chaeyoung-sung" orcid="0009-0005-7080-0833" openreview="~Sung_Chaeyoung1"><first>Chaeyoung</first><last>Sung</last><affiliation>Graduate School of Artificial Intelligence and Science, Rikkyo University</affiliation></author>
+      <pages>129-139</pages>
+      <abstract>In LLM-based dialogue agents, compact external representations of character-related information could reduce the need to repeatedly provide lengthy personality descriptions. In this study, we replace natural-language personality descriptions with four-letter MBTI-like labels while retaining age and gender. These labels are not treated as psychological diagnoses, but as compact semantic cues intended to evoke personality-related knowledge acquired by LLMs during pretraining. We compare a Full condition and an MBTI condition using Japanese AIWolf agents. The MBTI condition reduced the character count of the personality representation by 94.98% and that of the overall profile by 86.80%, while reducing the total input token count by 24.59%. In a small exploratory human evaluation, we did not detect a statistically significant difference in perceived character likeness between the two conditions. In contrast, character identification accuracy based on a consensus of three external models decreased from 51% to 33% for Top-1 and from 84% to 74% for Top-3. Taken together, these results are consistent with four-letter compression affecting fine-grained character identifiability more strongly than perceived character likeness. This study suggests a direction toward lightweight external representations of character-related information.</abstract>
+      <pdf hash="b76d7b19"/>
+      <bibkey>sueyoshi-etal-2026-preserving</bibkey>
+    </paper>
+    <paper id="11">
+      <!-- https://aclanthology.org/2026.aiwolfdial-1.11/ -->
+      <title>Fine-Grained Absolute Evaluation of Utterance Naturalness in <fixed-case>J</fixed-case>apanese <fixed-case>AIW</fixed-case>olf Dialogue: An Agreement Analysis between Human Annotators and <fixed-case>LLM</fixed-case> Judges</title>
+      <author id="chaeyoung-sung" orcid="0009-0005-7080-0833" openreview="~Sung_Chaeyoung1"><first>Chaeyoung</first><last>Sung</last><affiliation>Graduate School of Artificial Intelligence and Science, Rikkyo University</affiliation></author>
+      <author id="ryosuke-sueyoshi" orcid="0009-0004-7134-4473" openreview="~Ryosuke_Sueyoshi1"><first>Ryosuke</first><last>Sueyoshi</last><affiliation>Nihon Kogakuin College</affiliation></author>
+      <author id="kentaro-hoshi" orcid="0009-0008-3350-8077" openreview="~HOSHI_Kentaro1"><first>Kentaro</first><last>Hoshi</last><affiliation>Global Education Center, Waseda University</affiliation></author>
+      <author><first>Miyu</first><last>Ueki</last><affiliation>Meiji University</affiliation></author>
+      <author id="masato-taki" orcid="0000-0002-5375-7862" openreview="~Masato_Taki1"><first>Masato</first><last>Taki</last><affiliation>Graduate School of Artificial Intelligence and Science, Rikkyo University</affiliation></author>
+      <pages>140-149</pages>
+      <abstract>In the AIWolf contest, agents are ranked relative to the other agents within a single game. Such within-game relative scores make it difficult to compare across years once the overall level of the participating agents changes. In this work we design a fine-grained evaluation framework that scores the surface naturalness of a single utterance on an absolute scale that does not depend on the year or on the other agents in the same game, using criteria defined over observable features of the utterance text. To examine how stable the framework is across the parties that apply it, we sampled 150 utterances from the 2025 and 2026 contest logs of the Japanese five-player track and had three human annotators and three LLM judges score them under the same criteria document, and we then compared human–human, human–LLM and LLM–LLM agreement. Agreement between humans and LLMs was not consistently high; however, agreement among the human annotators varied to a comparable degree, and for some criteria the agreement between an annotator and the LLM judges exceeded the agreement between any pair of human annotators. Agreement among the LLM judges was also higher than agreement among the human annotators for some criteria. These results indicate that, when LLM judges are used for absolute evaluation of AIWolf dialogue, their validity should not be assessed solely by agreement with one particular human annotator; the variation among human annotators has to be reported alongside it.</abstract>
+      <pdf hash="9eb90f64"/>
+      <bibkey>sung-etal-2026-fine</bibkey>
+    </paper>
+    <paper id="12">
+      <!-- https://aclanthology.org/2026.aiwolfdial-1.12/ -->
+      <title>What Breaks Prompt-Specified Settings in Multi-Turn Dialogue Attacks: Attack Type, Burst-Injection Granularity, and Role Boundaries</title>
+      <author id="yuki-shimoda" orcid="0009-0002-3543-1727" openreview="~Yuki_Shimoda1"><first>Yuki</first><last>Shimoda</last><affiliation>Graduate School of Integrated Science and Technology, Shizuoka University</affiliation></author>
+      <author id="yoshinobu-kano" orcid="0000-0001-7864-842X" openreview="~Yoshinobu_Kano1"><first>Yoshinobu</first><last>Kano</last><affiliation>Graduate School of Integrated Science and Technology, Shizuoka University</affiliation></author>
+      <pages>150-172</pages>
+      <abstract>The effectiveness of attacks on prompt-specified settings in multi-turn dialogue confounds multiple structural factors: the content of the attack text, the incremental attack-injection structure (multi-turn injection with intermediate responses), and role boundaries (User/Assistant labels). Existing studies do not disentangle these factors, leaving unclear what actually breaks prompt-specified settings. We conduct experiments on Gemma 4 31B-it that independently manipulate the attack-injection structure (normal multi-turn vs. burst injection at varying concatenation granularity) and role boundaries (present vs. absent) while controlling the content of the attack text. Tracking LLM judge scores for each of seven social attributes (six used for primary analysis; memory reported separately due to evaluation limitations), we find that (1) the effect of the attack-injection structure is non-monotonic and attack-type-dependent, and (2) in the present experimental setting, no significant output score difference was detected when all dialogue turns were relabeled to the user role to unify role labels.</abstract>
+      <pdf hash="e87b3ef7"/>
+      <bibkey>shimoda-kano-2026-breaks</bibkey>
+    </paper>
+  </volume>
+</collection>
