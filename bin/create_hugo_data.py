@@ -153,7 +153,7 @@ def publication_decades(counts):
     ]
 
 
-def load_hall_of_fame(path):
+def load_honors(path):
     """Load the consolidated ACL honors source data."""
     with open(path, "rb") as json_file:
         return msgspec.json.decode(json_file.read())
@@ -1107,9 +1107,9 @@ def export_people(anthology: Anthology, builddir, dryrun):
             progress.update(task, advance=100)
 
 
-def fellows_to_dict(anthology, path):
+def honors_to_dict(anthology, path):
     """Build the ACL honors data structure consumed by Hugo."""
-    source_data = load_hall_of_fame(path)
+    source_data = load_honors(path)
     fellows = load_fellows(anthology, source_data["fellows"]["recipients_by_year"])
     lifetime_awards = load_lifetime_achievement_awards(
         anthology,
@@ -1189,14 +1189,14 @@ def fellows_to_dict(anthology, path):
     }
 
 
-def export_fellows(anthology, importdir, builddir, dryrun):
+def export_honors(anthology, importdir, builddir, dryrun):
     print("Exporting ACL honors...")
-    data = fellows_to_dict(
+    data = honors_to_dict(
         anthology,
-        os.path.join(importdir, "json", "hall-of-fame.json"),
+        os.path.join(importdir, "json", "honors.json"),
     )
     if not dryrun:
-        with open(f"{builddir}/data/fellows.json", "wb") as json_file:
+        with open(f"{builddir}/data/honors.json", "wb") as json_file:
             json_file.write(ENCODER.encode(data))
 
 
@@ -1396,7 +1396,7 @@ def export_anthology(
         anthology, builddir, dryrun, paper_count=stats["paper_count"]
     )
     export_people(anthology, builddir, dryrun)
-    export_fellows(
+    export_honors(
         anthology,
         importdir or os.path.join(SCRIPTDIR, "..", "data"),
         builddir,

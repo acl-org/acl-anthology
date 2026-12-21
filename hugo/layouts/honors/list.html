@@ -1,5 +1,5 @@
 {{ define "main" }}
-{{ $honorees := hugo.Data.fellows.honorees }}
+{{ $honorees := hugo.Data.honors.honorees }}
 {{ $latest_fellow_year := 0 }}
 {{ $latest_award_year := 0 }}
 {{ $latest_service_award_year := 0 }}
@@ -15,7 +15,7 @@
   {{ end }}
 {{ end }}
 
-<main class="acl-fellows">
+<main class="acl-honors">
   <article>
     <header>
       <h1>{{ .Title }}</h1>
@@ -23,41 +23,41 @@
     {{ .Content }}
   </article>
 
-  <section class="acl-fellows-section" aria-labelledby="recent-honorees">
+  <section class="acl-honors-section" aria-labelledby="recent-honorees">
     <h2 id="recent-honorees">{{ $latest_fellow_year }} Honorees</h2>
-    <h3 class="acl-fellows-group-label">{{ $latest_award_year }} ACL Lifetime Achievement Award</h3>
-    <div class="acl-fellows-gallery acl-fellows-gallery--recent">
+    <h3 class="acl-honors-group-label">{{ $latest_award_year }} ACL Lifetime Achievement Award</h3>
+    <div class="acl-honors-gallery acl-honors-gallery--recent">
       {{ range where $honorees "lifetime_achievement_award_year" $latest_award_year }}
-        {{ partial "fellows/card.html" (dict "page" $ "honoree" .) }}
+        {{ partial "honors/card.html" (dict "page" $ "honoree" .) }}
       {{ end }}
     </div>
 
-    <h3 class="acl-fellows-group-label">{{ $latest_service_award_year }} ACL Dragomir Radev Distinguished Service Award</h3>
-    <div class="acl-fellows-gallery acl-fellows-gallery--recent">
+    <h3 class="acl-honors-group-label">{{ $latest_service_award_year }} ACL Dragomir Radev Distinguished Service Award</h3>
+    <div class="acl-honors-gallery acl-honors-gallery--recent">
       {{ range where $honorees "distinguished_service_award_year" $latest_service_award_year }}
-        {{ partial "fellows/card.html" (dict "page" $ "honoree" .) }}
+        {{ partial "honors/card.html" (dict "page" $ "honoree" .) }}
       {{ end }}
     </div>
 
-    <h3 class="acl-fellows-group-label">{{ $latest_fellow_year }} ACL Fellows</h3>
-    <div class="acl-fellows-gallery acl-fellows-gallery--recent">
+    <h3 class="acl-honors-group-label">{{ $latest_fellow_year }} ACL Fellows</h3>
+    <div class="acl-honors-gallery acl-honors-gallery--recent">
       {{ range where $honorees "fellow_year" $latest_fellow_year }}
-        {{ partial "fellows/card.html" (dict "page" $ "honoree" .) }}
+        {{ partial "honors/card.html" (dict "page" $ "honoree" .) }}
       {{ end }}
     </div>
   </section>
 
-  <section class="acl-fellows-section" aria-labelledby="all-honorees">
-    <div class="acl-fellows-section-heading">
+  <section class="acl-honors-section" aria-labelledby="all-honorees">
+    <div class="acl-honors-section-heading">
       <h2 id="all-honorees">All honorees</h2>
       <div class="btn-group btn-group-sm" role="group" aria-label="Sort all honorees">
         <button class="btn btn-outline-primary" type="button" data-honoree-sort="chronological" aria-pressed="false">Chronological</button>
         <button class="btn btn-outline-primary active" type="button" data-honoree-sort="alphabetical" aria-pressed="true">Alphabetical</button>
       </div>
     </div>
-    <div class="acl-fellows-gallery" data-all-honorees>
+    <div class="acl-honors-gallery" data-all-honorees>
       {{ range sort $honorees "name" "asc" }}
-        {{ partial "fellows/card.html" (dict "page" $ "honoree" .) }}
+        {{ partial "honors/card.html" (dict "page" $ "honoree" .) }}
       {{ end }}
     </div>
   </section>

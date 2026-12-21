@@ -29,12 +29,12 @@ from bin.create_hugo_data import (
     export_author_metrics,
     export_homepage_stats,
     export_venue_index,
-    fellows_to_dict,
+    honors_to_dict,
     homepage_venue_group,
     homepage_venue_sort_key,
     homepage_stats,
     latest_owned_ingest_date,
-    load_hall_of_fame,
+    load_honors,
     newly_ingested_years,
     paper_to_dict,
     publication_decades,
@@ -85,22 +85,26 @@ def test_awarded_paper_ids_filters_unawarded_papers():
 
 
 def test_acl_fellows_are_complete_resolved_and_have_timelines(anthology):
-    hall_of_fame_path = (
-        Path(__file__).parent.parent / "data" / "json" / "hall-of-fame.json"
-    )
+    honors_path = Path(__file__).parent.parent / "data" / "json" / "honors.json"
     static_path = Path(__file__).parent.parent / "hugo" / "static"
 
-    data = fellows_to_dict(anthology, hall_of_fame_path)
+    data = honors_to_dict(anthology, honors_path)
     fellows = data["people"]
 
-    assert len(fellows) == 107
-    assert {fellow["year"] for fellow in fellows} == set(range(2011, 2026))
+    assert len(fellows) == 118
+    assert {fellow["year"] for fellow in fellows} == set(range(2011, 2027))
     assert len({fellow["id"] for fellow in fellows}) == len(fellows)
     assert all(anthology.get_person(fellow["id"]) is not None for fellow in fellows)
     assert all(fellow["reason"].startswith("For ") for fellow in fellows)
-    assert all(fellow["photo"].startswith("images/fellows/") for fellow in fellows)
-    assert all(fellow["photo_source"].startswith("http") for fellow in fellows)
-    for fellow in fellows:
+    photographed_fellows = [fellow for fellow in fellows if "photo" in fellow]
+    assert all(
+        fellow["photo"].startswith("images/honors/") for fellow in photographed_fellows
+    )
+    assert all(
+        fellow["photo_source"].startswith("http") for fellow in photographed_fellows
+    )
+    assert all(fellow["initials"] for fellow in fellows if "photo" not in fellow)
+    for fellow in photographed_fellows:
         photo_path = static_path / fellow["photo"]
         assert photo_path.is_file()
         with Image.open(photo_path) as photo:
@@ -143,13 +147,11 @@ def test_acl_fellows_are_complete_resolved_and_have_timelines(anthology):
     )
 
 
-def test_hall_of_fame_awards_are_complete_and_interspersed(anthology):
-    hall_of_fame_path = (
-        Path(__file__).parent.parent / "data" / "json" / "hall-of-fame.json"
-    )
+def test_honors_awards_are_complete_and_interspersed(anthology):
+    honors_path = Path(__file__).parent.parent / "data" / "json" / "honors.json"
     static_path = Path(__file__).parent.parent / "hugo" / "static"
-    source_data = load_hall_of_fame(hall_of_fame_path)
-    data = fellows_to_dict(anthology, hall_of_fame_path)
+    source_data = load_honors(honors_path)
+    data = honors_to_dict(anthology, honors_path)
     fellows = data["people"]
     awards = data["lifetime_achievement_awards"]
     service_awards = data["distinguished_service_awards"]
@@ -164,14 +166,14 @@ def test_hall_of_fame_awards_are_complete_and_interspersed(anthology):
         section["source"].startswith("https://") for section in source_data.values()
     )
     assert source_data["distinguished_service_awards"]["recipients_by_year"]["2024"] == []
-    assert len(fellows) == 107
+    assert len(fellows) == 118
     assert len(awards) == 24
     assert len(service_awards) == 6
-    assert len(honorees) == 119
+    assert len(honorees) == 130
     assert len({honoree["id"] for honoree in honorees}) == len(honorees)
     assert {award["year"] for award in awards} == set(range(2002, 2026))
     assert all(award["honor"] == "lifetime-achievement-award" for award in awards)
-    assert all(award["photo"].startswith("images/fellows/") for award in awards)
+    assert all(award["photo"].startswith("images/honors/") for award in awards)
     assert all(award["photo_source"].startswith("http") for award in awards)
     for award in awards:
         with Image.open(static_path / award["photo"]) as photo:
@@ -227,7 +229,7 @@ def test_hall_of_fame_awards_are_complete_and_interspersed(anthology):
     )
     assert awards_by_year[2025]["talk_url"].startswith("https://direct.mit.edu/")
     assert all("talk_url" not in awards_by_year[year] for year in (2002, 2003))
-    assert awards_by_year[2018]["photo"] == "images/fellows/mark-steedman.webp"
+    assert awards_by_year[2018]["photo"] == "images/honors/mark-steedman.webp"
 
     assert {award["year"]: award["id"] for award in service_awards} == {
         2019: "min-yen-kan",
@@ -260,7 +262,7 @@ def test_hall_of_fame_awards_are_complete_and_interspersed(anthology):
         for award in service_awards
     )
     min_yen_kan = next(award for award in service_awards if award["id"] == "min-yen-kan")
-    assert min_yen_kan["photo"] == "images/fellows/min-yen-kan.webp"
+    assert min_yen_kan["photo"] == "images/honors/min-yen-kan.webp"
     assert min_yen_kan["photo_source"] == "https://www.comp.nus.edu.sg/~kanmy/"
     with Image.open(static_path / min_yen_kan["photo"]) as photo:
         assert photo.format == "WEBP"

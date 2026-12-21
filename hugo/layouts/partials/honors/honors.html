@@ -1,0 +1,22 @@
+<div class="acl-honoree-honors">
+  {{ with .fellow_year }}
+  <span class="acl-honoree-year">ACL Fellow, {{ . }}</span>
+  {{ end }}
+  {{ with .lifetime_achievement_award_year }}
+  <span class="acl-honoree-year">ACL Lifetime Achievement Award, {{ . }}</span>
+  {{ end }}
+  {{ with .distinguished_service_award_year }}
+  <span class="acl-honoree-year">{{ $.distinguished_service_award_name }}, {{ . }}</span>
+  {{ end }}
+</div>
+<div class="acl-honoree-details">
+  {{ if and .fellow_year .reason }}
+  <h4 class="acl-honoree-citation-label">ACL Fellow citation</h4>
+  {{ partial "honors/citation.html" $ }}
+  {{ end }}
+  {{ partial "honors/acceptance-speech.html" . }}
+  {{ with .distinguished_service_award_reason }}
+  <h4 class="acl-honoree-citation-label">{{ $.distinguished_service_award_name }} citation</h4>
+  {{ partial "honors/distinguished-service-citation.html" $ }}
+  {{ end }}
+</div>

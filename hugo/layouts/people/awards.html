@@ -1,6 +1,6 @@
 {{ define "main" }}
 {{ $person := index hugo.Data.people .Params.name }}
-{{ $honorees := where hugo.Data.fellows.honorees "id" .Params.name }}
+{{ $honorees := where hugo.Data.honors.honorees "id" .Params.name }}
 {{ $honoree := dict }}
 {{ range first 1 $honorees }}
   {{ $honoree = . }}
@@ -30,14 +30,14 @@
   <div class="acl-person-awards-list">
     {{ range sort $awards "year" "desc" }}
       {{ if eq .kind "fellow" }}
-      <section class="acl-person-award" aria-labelledby="acl-fellow-heading">
+      <section class="acl-person-award" aria-labelledby="acl-honoree-heading">
         <header class="acl-person-award-header">
-          <h3 id="acl-fellow-heading"><i class="fas fa-award" aria-hidden="true"></i> ACL Fellow</h3>
+          <h3 id="acl-honoree-heading"><i class="fas fa-award" aria-hidden="true"></i> ACL Fellow</h3>
           <p class="acl-person-award-year">Inducted {{ .year }}</p>
         </header>
         <div class="acl-person-award-details">
           <h4>Citation</h4>
-          {{ partial "fellows/citation.html" $honoree }}
+          {{ partial "honors/citation.html" $honoree }}
         </div>
       </section>
       {{ else if eq .kind "lifetime-achievement" }}
@@ -47,7 +47,7 @@
           <p class="acl-person-award-year">Awarded {{ .year }}</p>
         </header>
         <div class="acl-person-award-details">
-          {{ partial "fellows/acceptance-speech.html" $honoree }}
+          {{ partial "honors/acceptance-speech.html" $honoree }}
         </div>
       </section>
       {{ else if eq .kind "distinguished-service" }}
@@ -58,7 +58,7 @@
         </header>
         <div class="acl-person-award-details">
           <h4>Citation</h4>
-          {{ partial "fellows/distinguished-service-citation.html" $honoree }}
+          {{ partial "honors/distinguished-service-citation.html" $honoree }}
         </div>
       </section>
       {{ else }}
@@ -73,7 +73,7 @@
           <p class="acl-person-award-paper"><a href="{{ relref $ (printf "/papers/%s" .paper_id) }}">{{ .paper.title_html | safeHTML }}</a></p>
           {{ with .award.reasoning }}
           <h4>Citation</h4>
-          <p class="acl-fellow-reason">{{ . }}</p>
+          <p class="acl-honoree-reason">{{ . }}</p>
           {{ end }}
         </div>
       </section>

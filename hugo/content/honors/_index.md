@@ -1,8 +1,9 @@
 ---
-title: ACL Hall of Fame
+title: ACL Honors
 css_container: container-xl
 aliases:
   - /fellows/
+  - /hall-of-fame/
 ---
 
 The ACL Fellows program recognizes members whose work has made extraordinary
