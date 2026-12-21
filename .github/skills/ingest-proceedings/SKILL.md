@@ -294,7 +294,12 @@ venue file from a failed run), is reproducible — but keep the pre-flight fixes
   description for the citing ingestion issue. This makes GitHub close the issue
   when the PR merges; a plain issue reference such as `Refs #<issue-number>`
   does not. Do not close the issue manually before the merge.
+- When the ingestion is ready for PR, ensure the issue has `pending` and not
+  `waiting`: remove `waiting` if present and add `pending` if absent. Keep
+  category labels such as `ingestion`.
 - After the PR merges, archive the retained sources with
-  `make archive DIR={{WS}}`; do not remove them before archiving.
+  `make archive DIR={{WS}}`; do not remove them before archiving. To archive
+  every directory under `ingestion/`, run `make archive` without `DIR` only when
+  all of those sources are ready to archive.
 - Report per-volume status (DONE / FAIL+reason) and every venue/volume/name
   decision you made, so a human can review.
