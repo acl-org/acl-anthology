@@ -1,22 +1,27 @@
 {{ $page := .page }}
 {{ $honoree := .honoree }}
-<article class="acl-honoree-card acl-honoree-card--{{ $honoree.honor }}" data-honoree-name="{{ $honoree.name }}" data-honoree-year="{{ $honoree.year }}">
-  <div class="acl-honoree-portrait">
-    {{ with $honoree.photo }}
-      {{ $photo_url := cond (hasPrefix . "http") . (relURL .) }}
-      <img src="{{ $photo_url }}" alt="{{ default (printf "Portrait of %s" $honoree.name) $honoree.photo_alt }}" width="400" height="600" loading="lazy" decoding="async">
-    {{ else }}
-      <span aria-hidden="true">{{ $honoree.initials }}</span>
+<article class="acl-honoree-card acl-honoree-card--{{ $honoree.honor }}
+  {{- if $honoree.lifetime_achievement_award_year }} acl-honoree-card--has-lifetime-award{{ end }}
+  {{- if $honoree.distinguished_service_award_year }} acl-honoree-card--has-service-award{{ end }}"
+  data-honoree-name="{{ $honoree.name }}" data-honoree-year="{{ $honoree.year }}">
+  <figure class="acl-honoree-photo">
+    <div class="acl-honoree-portrait">
+      {{ with $honoree.photo }}
+        {{ $photo_url := cond (hasPrefix . "http") . (relURL .) }}
+        <img src="{{ $photo_url }}" alt="{{ default (printf "Portrait of %s" $honoree.name) $honoree.photo_alt }}" width="400" height="600" loading="lazy" decoding="async">
+      {{ else }}
+        <span aria-hidden="true">{{ $honoree.initials }}</span>
+      {{ end }}
+    </div>
+    {{ with $honoree.photo_source }}
+    <figcaption class="acl-honoree-credit">
+      <a href="{{ . }}" rel="external noopener">{{ default "Photo source" $honoree.photo_credit }}</a>
+    </figcaption>
     {{ end }}
-  </div>
+  </figure>
 
   <div class="acl-honoree-copy">
     <h3><a href="{{ relref $page (printf "/people/%s" $honoree.id) }}">{{ $honoree.name }}</a></h3>
     {{ partial "honors/honors.html" $honoree }}
-    <div class="acl-honoree-details">
-      {{ with $honoree.photo_source }}
-      <a class="acl-honoree-credit" href="{{ . }}" rel="external noopener">{{ default "Photo source" $honoree.photo_credit }}</a>
-      {{ end }}
-    </div>
   </div>
 </article>

@@ -44,11 +44,24 @@
   padding: .75rem;
   border: 1px solid var(--acl-line);
   border-radius: .25rem;
+
+  &--has-lifetime-award {
+    background-color: $acl-soft-yellow;
+    border-color: $orange;
+  }
+
+  &--has-service-award {
+    border-color: $acl-muted-blue;
+  }
+}
+
+.acl-honoree-photo {
+  width: 5.5rem;
+  margin: 0;
 }
 
 .acl-honoree-portrait {
   display: grid;
-  width: 5.5rem;
   overflow: hidden;
   border: 1px solid var(--acl-line);
   border-radius: .2rem;
@@ -106,9 +119,15 @@
 }
 
 .acl-honoree-credit {
-  color: var(--acl-muted);
+  margin-top: .25rem;
   font-size: .65rem;
-  text-decoration: underline;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+
+  a {
+    color: var(--acl-muted);
+    text-decoration: underline;
+  }
 }
 
 .acl-person-awards {
@@ -193,7 +212,7 @@
     padding: 1.25rem 0;
   }
 
-  .acl-honoree-portrait {
+  .acl-honoree-photo {
     width: 5rem;
   }
 }
