@@ -187,48 +187,59 @@ sync:
 	rsync -azve ssh --remove-source-files --exclude .DS_Store $(SYNC_BASEDIR)/pdf $(SYNC_BASEDIR)/attachments $(SYNC_BASEDIR)/handbooks $(SYNC_DEST)
 
 # Archive ingestion materials with:
+#   make archive
 #   make archive DIR=~/Downloads/2026-07-13-brigap
+# Without DIR, archive each directory directly under ingestion/.
 DROPBOX_REMOTE ?= dropbox
 
 .PHONY: archive
 archive:
 	@set -euo pipefail; \
-	source_dir="$(DIR)"; \
-	if [[ -z "$$source_dir" ]]; then \
-	  echo "ERROR    Specify the ingestion directory with DIR=PATH"; \
-	  echo "Usage:    make archive DIR=~/Downloads/2026-07-13-brigap"; \
-	  exit 2; \
+	source_dirs=(); \
+	if [[ -n "$(DIR)" ]]; then \
+	  source_dirs=("$(DIR)"); \
+	else \
+	  shopt -s nullglob dotglob; \
+	  for source_dir in ingestion/*; do \
+	    if [[ -d "$$source_dir" ]]; then source_dirs+=("$$source_dir"); fi; \
+	  done; \
+	  if [[ $${#source_dirs[@]} -eq 0 ]]; then \
+	    echo "INFO     No ingestion directories to archive."; \
+	    exit 0; \
+	  fi; \
 	fi; \
-	if [[ "$$source_dir" == "~/"* ]]; then \
-	  source_dir="$$HOME/$${source_dir#\~/}"; \
-	fi; \
-	if [[ ! -d "$$source_dir" ]]; then \
-	  echo "ERROR    Directory does not exist: $$source_dir"; \
-	  exit 2; \
-	fi; \
-	basename="$$(basename "$${source_dir%/}")"; \
-	if [[ ! "$$basename" =~ ^([0-9]{4})([-_.]|$$) ]]; then \
-	  echo "ERROR    Cannot infer year from directory name: $$basename"; \
-	  echo "         Expected the basename to begin with a four-digit year."; \
-	  exit 2; \
-	fi; \
-	year="$${BASH_REMATCH[1]}"; \
-	if ! command -v rclone >/dev/null 2>&1; then \
-	  echo "ERROR    rclone is not installed."; \
-	  echo "         On macOS: brew install rclone"; \
-	  echo "         Then run: rclone config"; \
-	  echo "         Create a Dropbox remote named '$(DROPBOX_REMOTE)'."; \
-	  exit 2; \
-	fi; \
-	if ! rclone listremotes | grep -Fqx '$(DROPBOX_REMOTE):'; then \
-	  echo "ERROR    rclone remote '$(DROPBOX_REMOTE):' does not exist."; \
-	  echo "         Run: rclone config"; \
-	  echo "         Create a Dropbox remote named '$(DROPBOX_REMOTE)'."; \
-	  exit 2; \
-	fi; \
-	destination="$(DROPBOX_REMOTE):Anthology/ingests/$$year/$$basename"; \
-	echo "INFO     Archiving $$source_dir to $$destination"; \
-	rclone copy "$$source_dir" "$$destination" --progress
+	for source_dir in "$${source_dirs[@]}"; do \
+	  if [[ "$$source_dir" == "~/"* ]]; then \
+	    source_dir="$$HOME/$${source_dir#\~/}"; \
+	  fi; \
+	  if [[ ! -d "$$source_dir" ]]; then \
+	    echo "ERROR    Directory does not exist: $$source_dir"; \
+	    exit 2; \
+	  fi; \
+	  basename="$$(basename "$${source_dir%/}")"; \
+	  if [[ ! "$$basename" =~ ^([0-9]{4})([-_.]|$$) ]]; then \
+	    echo "ERROR    Cannot infer year from directory name: $$basename"; \
+	    echo "         Expected the basename to begin with a four-digit year."; \
+	    exit 2; \
+	  fi; \
+	  year="$${BASH_REMATCH[1]}"; \
+	  if ! command -v rclone >/dev/null 2>&1; then \
+	    echo "ERROR    rclone is not installed."; \
+	    echo "         On macOS: brew install rclone"; \
+	    echo "         Then run: rclone config"; \
+	    echo "         Create a Dropbox remote named '$(DROPBOX_REMOTE)'."; \
+	    exit 2; \
+	  fi; \
+	  if ! rclone listremotes | grep -Fqx '$(DROPBOX_REMOTE):'; then \
+	    echo "ERROR    rclone remote '$(DROPBOX_REMOTE):' does not exist."; \
+	    echo "         Run: rclone config"; \
+	    echo "         Create a Dropbox remote named '$(DROPBOX_REMOTE)'."; \
+	    exit 2; \
+	  fi; \
+	  destination="$(DROPBOX_REMOTE):Anthology/ingests/$$year/$$basename"; \
+	  echo "INFO     Archiving $$source_dir to $$destination"; \
+	  rclone copy "$$source_dir" "$$destination" --progress; \
+	done
 
 .PHONY: test-scripts
 test-scripts:
