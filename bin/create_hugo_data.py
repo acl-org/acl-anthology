@@ -59,7 +59,7 @@ from acl_anthology.collections.volume import Volume
 from acl_anthology.constants import UNKNOWN_INGEST_DATE
 from acl_anthology.people import Person
 from acl_anthology.utils.logging import setup_rich_logging
-from acl_anthology.utils.ids import build_id, is_verified_person_id
+from acl_anthology.utils.ids import is_verified_person_id
 from acl_anthology.utils.text import (
     interpret_pages,
     month_str2num,
@@ -306,10 +306,6 @@ def volume_to_dict(volume):
         data["shortbooktitle"] = volume.shorttitle.as_text()
     if volume.editors:
         data["editor"] = [person_to_dict(ns.resolve().id, ns) for ns in volume.editors]
-    if "0" not in volume:
-        # Frontmatter conventionally has ID 0; volumes without it (e.g. because
-        # empty frontmatter was removed) redirect its URL to the volume page
-        data["redirected_paper_ids"] = [build_id(volume.collection_id, volume.id, "0")]
     if volume.type != VolumeType.JOURNAL and (events := volume.get_events()):
         data["events"] = sorted(event.id for event in events)
     if sigs := volume.get_sigs():

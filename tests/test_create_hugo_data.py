@@ -84,20 +84,6 @@ def test_volume_to_dict_includes_own_citation(anthology):
     assert volume.web_url in data["citation"]
 
 
-def test_volume_to_dict_redirects_missing_frontmatter(anthology):
-    # Volumes without frontmatter redirect its conventional URL to the volume page
-    assert volume_to_dict(anthology.get_volume("2023.woah-1"))[
-        "redirected_paper_ids"
-    ] == ["2023.woah-1.0"]
-    # Old-style ID
-    assert volume_to_dict(anthology.get_volume("J19-2"))["redirected_paper_ids"] == [
-        "J19-2000"
-    ]
-    assert "redirected_paper_ids" not in volume_to_dict(
-        anthology.get_volume("2024.scalellm-1")
-    )
-
-
 def test_homepage_stats_are_exported(anthology, tmp_path):
     data_dir = tmp_path / "data"
     data_dir.mkdir()
