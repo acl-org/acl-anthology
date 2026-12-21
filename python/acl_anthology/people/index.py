@@ -20,7 +20,7 @@ import itertools as it
 from msgspec import json
 from pathlib import Path
 from rich.progress import track
-from typing import cast, Any, Iterable, Optional, TYPE_CHECKING
+from typing import Any, Iterable, Optional, TYPE_CHECKING
 import warnings
 
 from ..config import primary_console
@@ -44,7 +44,7 @@ from . import Person, Name, NameLink, NameSpecification
 if TYPE_CHECKING:
     from _typeshed import StrPath
     from ..anthology import Anthology
-    from ..collections import Paper, Volume, Collection
+    from ..collections import Collection, CollectionItem
 
 log = get_logger()
 PEOPLE_INDEX_FILE = "json/people.json"
@@ -191,26 +191,21 @@ class PersonIndex(SlottedDict[Person]):
         Returns:
             A Counter mapping **IDs** of other persons Y to the number of papers this person has co-authored with Y.
         """
-        from ..collections import Paper, Volume
-
         if not self.is_data_loaded:
             self.load()
+        from ..collections import Volume
+
         if isinstance(person, str):
             person = self.data[person]
         coauthors: Counter[str] = Counter()
-        for item_id in person.item_ids:
-            item = cast("Volume | Paper", self.parent.get(item_id))
+        for item in person.anthology_items():
             if (
                 not include_volumes
-                and item.full_id_tuple[-1] is None  # item is a Volume
-                and not cast("Volume", item).has_frontmatter
+                and isinstance(item, Volume)
+                and not item.has_frontmatter
             ):
                 continue
-            if isinstance(item, Volume):
-                coauthors.update(self._resolve_namespec(ns).id for ns in item.editors)
-            elif isinstance(item, Paper):
-                coauthors.update(self._resolve_namespec(ns).id for ns in item.authors)
-                coauthors.update(self._resolve_namespec(ns).id for ns in item._editors)
+            coauthors.update(self._resolve_namespec(ns).id for ns in item.namespecs)
         del coauthors[person.id]
         return coauthors
 
@@ -308,23 +303,16 @@ class PersonIndex(SlottedDict[Person]):
         raised_exceptions = []
         for collection in iterator:
             for volume in collection.volumes():
-                context: Paper | Volume = volume
+                context: CollectionItem[Any] = volume
                 try:
-                    self._add_to_index(
-                        volume.editors, volume.full_id_tuple, during_build=True
+                    items: Iterable[CollectionItem[Any]] = it.chain(
+                        (volume,), volume.papers()
                     )
-                    for paper in volume.papers():
-                        context = paper
-                        name_specs = (
-                            # Associate explicitly given authors/editors with the paper
-                            it.chain(paper.authors, paper._editors)
-                            # For frontmatter, also associate the volume editors with it
-                            if not paper.is_frontmatter
-                            else paper.editors
-                        )
-                        self._add_to_index(
-                            name_specs, paper.full_id_tuple, during_build=True
-                        )
+                    for item in items:
+                        context = item
+                        namespecs = item.namespecs
+                        for item_id in item.namespec_item_ids:
+                            self._add_to_index(namespecs, item_id, during_build=True)
                 except Exception as exc:  # pragma: no cover
                     exc.add_note(
                         f"Raised in {context.__class__.__name__} {context.full_id}"

@@ -2437,7 +2437,7 @@
       <title>Evidentiality-guided Generation for Knowledge-Intensive <fixed-case>NLP</fixed-case> Tasks</title>
       <author openreview="~Akari_Asai2"><first>Akari</first><last>Asai</last></author>
       <author openreview="~Matt_Gardner1"><first>Matt</first><last>Gardner</last></author>
-      <author openreview="~Hannaneh_Hajishirzi1"><first>Hannaneh</first><last>Hajishirzi</last></author>
+      <author id="hannaneh-hajishirzi" openreview="~Hannaneh_Hajishirzi1"><first>Hannaneh</first><last>Hajishirzi</last></author>
       <pages>2226-2243</pages>
       <abstract>Retrieval-augmented generation models have shown state-of-the-art performance across many knowledge-intensive NLP tasks such as open-domain question answering and fact verification. These models are trained to generate a final output given retrieved passages that can be irrelevant to an input query, leading to learning spurious cues or memorization. This work introduces a method to incorporate <i>evidentiality</i> of passages—whether a passage contains correct evidence to support the output—into training the generator. We introduce a multi-task learning framework to jointly generate the final output and predict the <i>evidentiality</i> of each passage. Furthermore, we introduce a new task-agnostic method for obtaining high-quality <i>silver</i> evidentiality labels, addressing the issues of gold evidentiality labels being unavailable in most domains. Our experiments on five datasets across three knowledge-intensive tasks show that our new evidentiality-guided generator significantly outperforms its direct counterpart on all of them, and advances the state of the art on three of them. Our analysis shows that multi-task learning and silver evidentiality mining play key roles. Our code is available at <url>https://github.com/AkariAsai/evidentiality_qa</url></abstract>
       <pdf hash="be7c3f9a"/>
@@ -2994,7 +2994,7 @@
       <author openreview="~Sewon_Min1"><first>Sewon</first><last>Min</last></author>
       <author openreview="~Mike_Lewis1"><first>Mike</first><last>Lewis</last></author>
       <author id="luke-zettlemoyer" openreview="~Luke_Zettlemoyer1"><first>Luke</first><last>Zettlemoyer</last></author>
-      <author openreview="~Hannaneh_Hajishirzi1"><first>Hannaneh</first><last>Hajishirzi</last></author>
+      <author id="hannaneh-hajishirzi" openreview="~Hannaneh_Hajishirzi1"><first>Hannaneh</first><last>Hajishirzi</last></author>
       <pages>2791-2809</pages>
       <abstract>We introduce MetaICL (Meta-training for In-Context Learning), a new meta-training framework for few-shot learning where a pretrained language model is tuned to do in-context learning on a large set of training tasks. This meta-training enables the model to more effectively learn a new task in context at test time, by simply conditioning on a few training examples with no parameter updates or task-specific templates. We experiment on a large, diverse collection of tasks consisting of 142 NLP datasets including classification, question answering, natural language inference, paraphrase detection and more, across seven different meta-training/target splits. MetaICL outperforms a range of baselines including in-context learning without meta-training and multi-task learning followed by zero-shot transfer. We find that the gains are particularly significant for target tasks that have domain shifts from the meta-training tasks, and that using a diverse set of the meta-training tasks is key to improvements. We also show that MetaICL approaches (and sometimes beats) the performance of models fully finetuned on the target task training data, and outperforms much bigger models with nearly 8x parameters.</abstract>
       <pdf hash="fe97cc8a"/>
@@ -4026,7 +4026,7 @@
       <author openreview="~Lianhui_Qin1"><first>Lianhui</first><last>Qin</last></author>
       <author id="kyle-richardson" orcid="0009-0002-6586-8786" openreview="~Kyle_Richardson1"><first>Kyle</first><last>Richardson</last></author>
       <author id="sean-welleck" orcid="0009-0003-1744-0096" openreview="~Sean_Welleck1"><first>Sean</first><last>Welleck</last></author>
-      <author openreview="~Hannaneh_Hajishirzi1"><first>Hannaneh</first><last>Hajishirzi</last></author>
+      <author id="hannaneh-hajishirzi" openreview="~Hannaneh_Hajishirzi1"><first>Hannaneh</first><last>Hajishirzi</last></author>
       <author openreview="~Tushar_Khot1"><first>Tushar</first><last>Khot</last></author>
       <author id="ashish-sabharwal" orcid="0009-0007-5303-991X" openreview="~Ashish_Sabharwal1"><first>Ashish</first><last>Sabharwal</last></author>
       <author id="sameer-singh" orcid="0000-0003-0621-6323" openreview="~Sameer_Singh1"><first>Sameer</first><last>Singh</last></author>
@@ -6604,7 +6604,7 @@
       <author id="prithviraj-ammanabrolu" orcid="0000-0003-1950-0454" openreview="~Prithviraj_Ammanabrolu1"><first>Prithviraj</first><last>Ammanabrolu</last></author>
       <author id="liwei-jiang" orcid="0009-0006-8296-0014" openreview="~Liwei_Jiang2"><first>Liwei</first><last>Jiang</last></author>
       <author id="maarten-sap" orcid="0000-0002-0701-4654" openreview="~Maarten_Sap1"><first>Maarten</first><last>Sap</last></author>
-      <author openreview="~Hannaneh_Hajishirzi1"><first>Hannaneh</first><last>Hajishirzi</last></author>
+      <author id="hannaneh-hajishirzi" openreview="~Hannaneh_Hajishirzi1"><first>Hannaneh</first><last>Hajishirzi</last></author>
       <author openreview="~Yejin_Choi1"><first>Yejin</first><last>Choi</last></author>
       <pages>5994-6017</pages>
       <abstract>We focus on creating agents that act in alignment with socially beneficial norms and values in interactive narratives or text-based games—environments wherein an agent perceives and interacts with a world through natural language. Such interactive agents are often trained via reinforcement learning to optimize task performance, even when such rewards may lead to agent behaviors that violate societal norms—causing harm either to the agent itself or other entities in the environment. Social value alignment refers to creating agents whose behaviors conform to expected moral and social norms for a given context and group of people—in our case, it means agents that behave in a manner that is less harmful and more beneficial for themselves and others. We build on the Jiminy Cricket benchmark (Hendrycks et al. 2021), a set of 25 annotated interactive narratives containing thousands of morally salient scenarios covering everything from theft and bodily harm to altruism. We introduce the GALAD (Game-value ALignment through Action Distillation) agent that uses the social commonsense knowledge present in specially trained language models to contextually restrict its action space to only those actions that are aligned with socially beneficial values. An experimental study shows that the GALAD agent makes decisions efficiently enough to improve state-of-the-art task performance by 4% while reducing the frequency of socially harmful behaviors by 25% compared to strong contemporary value alignment approaches.</abstract>
@@ -7138,7 +7138,7 @@
     <!-- https://aclanthology.org/2022.naacl-demo/ -->
     <meta>
       <booktitle>Proceedings of the 2022 Conference of the <fixed-case>N</fixed-case>orth <fixed-case>A</fixed-case>merican Chapter of the <fixed-case>A</fixed-case>ssociation for <fixed-case>C</fixed-case>omputational <fixed-case>L</fixed-case>inguistics: Human Language Technologies: System Demonstrations</booktitle>
-      <editor><first>Hannaneh</first><last>Hajishirzi</last></editor>
+      <editor id="hannaneh-hajishirzi"><first>Hannaneh</first><last>Hajishirzi</last></editor>
       <editor><first>Qiang</first><last>Ning</last></editor>
       <editor id="avirup-sil"><first>Avi</first><last>Sil</last></editor>
       <publisher>Association for Computational Linguistics</publisher>
