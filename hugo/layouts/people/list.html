@@ -66,6 +66,23 @@
     </div>
   </dl>
 
+  {{ with hugo.Data.honors }}
+  {{ with .honorees }}
+  <a class="acl-people-honors" href="{{ relref $ "/honors" }}">
+    {{ partial "honors/laurel-icon.html" }}
+    <span>
+      <strong class="acl-people-honors__title d-block">ACL Honors</strong>
+      <small class="d-block">Fellows and award recipients</small>
+    </span>
+    <span class="acl-people-honors__count text-end">
+      <strong>{{ lang.FormatNumberCustom 0 (len .) }}</strong>
+      <small class="d-block">honoree{{ if ne (len .) 1 }}s{{ end }}</small>
+    </span>
+    <i class="fas fa-arrow-right fa-sm" aria-hidden="true"></i>
+  </a>
+  {{ end }}
+  {{ end }}
+
   {{ with $stats.first_paper_year_hist }}
   {{ $peak := index (sort . "count" "desc") 0 }}
   {{ $maxCount := $peak.count }}
