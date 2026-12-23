@@ -848,6 +848,8 @@ def venue_to_dict(venue_id, venue, explicitly_colocated_ids, current_date=None):
         except KeyError:
             data["volumes_by_year"][year] = [volume_id]
     data["years"] = list(data["volumes_by_year"].keys())
+    data["volume_count"] = len(sorted_volumes)
+    data.update(author_stats(sorted_volumes))
     data["newly_ingested_years"] = newly_ingested_years(sorted_volumes, current_date)
     newly_ingested_owned_years = newly_ingested_years(
         sorted_volumes,

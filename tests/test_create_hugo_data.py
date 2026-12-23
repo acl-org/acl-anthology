@@ -378,6 +378,20 @@ def test_venue_data_uses_latest_owned_volume_ingest_date(anthology):
     assert data["newly_ingested_years"] == newly_ingested_years(venue.volumes())
 
 
+def test_venue_data_exports_summary_counts(anthology):
+    venue = anthology.venues["law"]
+    data = venue_to_dict("law", venue, explicitly_colocated_volume_ids(anthology))
+    volumes = list(venue.volumes())
+    papers = [p for volume in volumes for p in volume.papers() if not p.is_frontmatter]
+
+    assert data["volume_count"] == len(volumes)
+    assert data["paper_count"] == len(papers)
+    assert data["author_count"] == len(
+        {ns.resolve() for paper in papers for ns in paper.authors}
+    )
+    assert data["years"] == sorted({volume.year for volume in volumes})
+
+
 def test_venue_top_authors_rank_by_distinct_years(anthology):
     venue = anthology.venues["acl"]
     top = venue_top_authors(anthology, venue, limit=10, min_years=2)

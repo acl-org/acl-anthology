@@ -3,9 +3,10 @@
   <h2 id="title">
     {{ .Title }} ({{ .Params.acronym }})
   </h2>
+  {{ $venue := index hugo.Data.venues .Params.venue }}
+  {{ partial "author_stats.html" (dict "ctx" . "data" $venue "years" $venue.years "prefix" "In our database:") }}
   <hr />
 
-  {{ $venue := index hugo.Data.venues .Params.venue }}
   <div class="row acl-paper-details">
     <div class="col">
     <dl>
