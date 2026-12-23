@@ -831,6 +831,8 @@ def venue_to_dict(venue_id, venue, explicitly_colocated_ids, current_date=None):
         data["type"] = venue.type
     if related := venue.related():
         data["related"] = set(r.id for r in related)
+    if sigs := venue.sigs():
+        data["sigs"] = sorted(sig.acronym for sig in sigs)
     data["volumes_by_year"] = {}
     sorted_volumes = sorted(
         venue.volumes(),
@@ -1083,6 +1085,8 @@ def export_sigs(anthology: Anthology, builddir, dryrun):
             data["description"] = sig.description
         if related := sig.related():
             data["related"] = set(r.acronym for r in related)
+        if sig.venue_ids:
+            data["venues"] = list(sig.venue_ids)
         for year, meetings in sig.get_meetings_by_year().items():
             data["volumes_by_year"][year] = []
             for meeting in meetings:

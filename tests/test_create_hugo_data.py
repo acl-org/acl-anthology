@@ -24,6 +24,7 @@ from bin.create_hugo_data import (
     export_author_index,
     export_author_metrics,
     export_homepage_stats,
+    export_sigs,
     export_venue_index,
     homepage_venue_group,
     homepage_venue_sort_key,
@@ -390,6 +391,29 @@ def test_venue_data_exports_summary_counts(anthology):
         {ns.resolve() for paper in papers for ns in paper.authors}
     )
     assert data["years"] == sorted({volume.year for volume in volumes})
+
+
+def test_venue_data_lists_associated_sigs(anthology):
+    explicitly_colocated_ids = explicitly_colocated_volume_ids(anthology)
+    siglex = anthology.sigs["siglex"]
+    sigsem = anthology.sigs["sigsem"]
+
+    gems = venue_to_dict("gems", anthology.venues["gems"], explicitly_colocated_ids)
+    assert gems["sigs"] == sorted([siglex.acronym, sigsem.acronym])
+
+    acl = venue_to_dict("acl", anthology.venues["acl"], explicitly_colocated_ids)
+    assert "sigs" not in acl
+
+
+def test_sig_data_lists_associated_venues(anthology, tmp_path):
+    (tmp_path / "data").mkdir()
+    export_sigs(anthology, tmp_path, dryrun=False)
+    with open(tmp_path / "data" / "sigs.json") as f:
+        sigs = json.load(f)
+
+    siggen = anthology.sigs["siggen"]
+    assert sigs[siggen.acronym]["venues"] == list(siggen.venue_ids)
+    assert "venues" not in sigs[anthology.sigs["semitic"].acronym]
 
 
 def test_venue_top_authors_rank_by_distinct_years(anthology):

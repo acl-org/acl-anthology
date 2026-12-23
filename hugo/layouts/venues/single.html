@@ -18,6 +18,18 @@
       <dt>URL:</dt>
       <dd><a href="{{ . }}">{{ . }}</a></dd>
       {{ end }}
+      {{ with $venue.sigs }}
+      <dt>{{ if gt (len .) 1 }}SIGs:{{ else }}SIG:{{ end }}</dt>
+      <dd>
+        {{- $len := (len .) -}}
+        {{- range $index, $sig := . -}}
+          {{ $slug := index hugo.Data.sigs $sig "slug" }}
+          {{ $name := index hugo.Data.sigs $sig "name" }}
+          <a href="{{ relref $ (printf "/sigs/%s" $slug) }}" title="{{ $name }}">{{ $sig }}</a>
+          {{ if ne (add $index 1) $len }} | {{ end }}
+        {{- end -}}
+      </dd>
+      {{ end }}
     </dl>
     </div>
   </div>
