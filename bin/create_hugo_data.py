@@ -864,12 +864,61 @@ def venue_to_dict(venue_id, venue, explicitly_colocated_ids, current_date=None):
     return data
 
 
+VENUE_TOP_AUTHORS_LIMIT = 25
+VENUE_TOP_AUTHORS_MIN_YEARS = 2
+# Catch-all venues whose authors share no common community to rank
+VENUE_TOP_AUTHORS_EXCLUDED = {"ws"}
+
+
+def venue_top_authors(
+    anthology: Anthology,
+    venue,
+    limit=VENUE_TOP_AUTHORS_LIMIT,
+    min_years=VENUE_TOP_AUTHORS_MIN_YEARS,
+):
+    """Return the venue's most persistent authors.
+
+    Authors are ranked by the number of distinct years in which they published
+    a paper at the venue, then by their number of papers there.  Frontmatter
+    and retracted or removed papers are not counted.
+
+    Returns:
+        A list of `[person_id, n_years, n_papers]` entries for at most `limit`
+        authors who published at the venue in at least `min_years` years.
+    """
+    years: dict[str, set[str]] = {}
+    papers: Counter[str] = Counter()
+    for volume in venue.volumes():
+        for paper in volume.papers():
+            if paper.is_frontmatter or paper.is_deleted:
+                continue
+            for namespec in paper.authors:
+                person_id = anthology.people.get_by_namespec(namespec).id
+                years.setdefault(person_id, set()).add(paper.year)
+                papers[person_id] += 1
+
+    def sort_key(person_id):
+        person = anthology.people[person_id]
+        return (
+            -len(years[person_id]),
+            -papers[person_id],
+            person.canonical_name.last,
+            person.canonical_name.as_last_first(),
+            person_id,
+        )
+
+    ranked = sorted((pid for pid in years if len(years[pid]) >= min_years), key=sort_key)
+    return [[pid, len(years[pid]), papers[pid]] for pid in ranked[:limit]]
+
+
 def export_venues(anthology: Anthology, builddir, dryrun):
     all_venues = {}
     explicitly_colocated_ids = explicitly_colocated_volume_ids(anthology)
     print("Exporting venues...")
     for venue_id, venue in anthology.venues.items():
         all_venues[venue_id] = venue_to_dict(venue_id, venue, explicitly_colocated_ids)
+        if venue_id not in VENUE_TOP_AUTHORS_EXCLUDED:
+            all_venues[venue_id]["top_authors"] = venue_top_authors(anthology, venue)
 
     if not dryrun:
         with open(f"{builddir}/data/venues.json", "wb") as f:

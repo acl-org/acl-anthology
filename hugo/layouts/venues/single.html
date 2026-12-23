@@ -35,7 +35,8 @@
   {{- end -}}
   <hr />
 
-  <div>
+  <div class="row">
+  <div class="{{ with $venue.top_authors }}col-lg-9{{ else }}col{{ end }}">
     {{ range $year := sort (index $venue "years") "value" "desc" }}
     {{ $volumes := index $venue "volumes_by_year" $year }}
     <div class="row">
@@ -58,6 +59,31 @@
       </div>
     </div>
     {{ end }}
+  </div>
+
+  {{ with $venue.top_authors }}
+  <div class="col-lg-3">
+    <div class="card mb-2">
+      <h5 class="card-header" title="Authors who published at {{ $venue.acronym }} in the most different years">Top authors</h5>
+      <ul class="list-group list-group-flush list-group-compact">
+        {{ range first 5 . }}
+        {{ partial "venue_top_author_item.html" (dict "ctx" $ "entry" .) }}
+        {{ end }}
+        {{ if gt (len .) 5 }}
+        <button type="button" class="list-group-item list-group-item-action list-group-toggle-btn py-1" data-bs-toggle="collapse" data-bs-target="#more-top-authors" aria-expanded="false" aria-controls="more-top-authors">
+          show more...
+        </button>
+        <div class="collapse border-top" id="more-top-authors">
+        {{ range after 5 . }}
+        {{ partial "venue_top_author_item.html" (dict "ctx" $ "entry" .) }}
+        {{ end }}
+        </div>
+        {{ end }}
+      </ul>
+      <div class="card-footer small text-muted">Ranked by number of years with a paper at {{ $venue.acronym }}</div>
+    </div>
+  </div>
+  {{ end }}
   </div>
 </section>
 {{ end }}

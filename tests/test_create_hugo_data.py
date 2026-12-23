@@ -32,6 +32,7 @@ from bin.create_hugo_data import (
     newly_ingested_years,
     paper_to_dict,
     venue_to_dict,
+    venue_top_authors,
 )
 
 from acl_anthology import Anthology, config
@@ -374,6 +375,34 @@ def test_venue_data_uses_latest_owned_volume_ingest_date(anthology):
         < max(volume.ingest_date for volume in venue.volumes()).isoformat()
     )
     assert data["newly_ingested_years"] == newly_ingested_years(venue.volumes())
+
+
+def test_venue_top_authors_rank_by_distinct_years(anthology):
+    venue = anthology.venues["acl"]
+    top = venue_top_authors(anthology, venue, limit=10, min_years=2)
+
+    assert 0 < len(top) <= 10
+    assert all(n_years >= 2 and n_papers >= n_years for _, n_years, n_papers in top)
+    assert [(-y, -p) for _, y, p in top] == sorted((-y, -p) for _, y, p in top)
+
+    person_id, n_years, n_papers = top[0]
+    papers = [
+        paper
+        for volume in venue.volumes()
+        for paper in volume.papers()
+        if not paper.is_frontmatter
+        and not paper.is_deleted
+        and any(
+            anthology.people.get_by_namespec(ns).id == person_id for ns in paper.authors
+        )
+    ]
+    assert n_papers == len(papers)
+    assert n_years == len({paper.year for paper in papers})
+
+
+def test_venue_top_authors_respects_min_years(anthology):
+    venue = anthology.venues["acl"]
+    assert venue_top_authors(anthology, venue, min_years=1000) == []
 
 
 def test_venue_data_exports_workshop_type(anthology):
