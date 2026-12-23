@@ -866,8 +866,30 @@ def venue_to_dict(venue_id, venue, explicitly_colocated_ids, current_date=None):
 
 VENUE_TOP_AUTHORS_LIMIT = 25
 VENUE_TOP_AUTHORS_MIN_YEARS = 2
-# Catch-all venues whose authors share no common community to rank
-VENUE_TOP_AUTHORS_EXCLUDED = {"ws"}
+VENUE_SIMILAR_LIMIT = 5
+VENUE_SIMILAR_MIN_AUTHORS = 10
+# Catch-all venues whose authors share no common community; they get no
+# author-based sidebar and are never suggested as similar venues
+VENUE_AUTHOR_STATS_EXCLUDED = {"ws"}
+
+
+def venue_author_counts(anthology: Anthology, venue) -> dict[str, Counter[str]]:
+    """Count each author's papers at the venue, per year.
+
+    Frontmatter and retracted or removed papers are not counted.
+
+    Returns:
+        A dict mapping person IDs to Counters of year -> number of papers.
+    """
+    counts: dict[str, Counter[str]] = {}
+    for volume in venue.volumes():
+        for paper in volume.papers():
+            if paper.is_frontmatter or paper.is_deleted:
+                continue
+            for namespec in paper.authors:
+                person_id = anthology.people.get_by_namespec(namespec).id
+                counts.setdefault(person_id, Counter())[paper.year] += 1
+    return counts
 
 
 def venue_top_authors(
@@ -875,50 +897,97 @@ def venue_top_authors(
     venue,
     limit=VENUE_TOP_AUTHORS_LIMIT,
     min_years=VENUE_TOP_AUTHORS_MIN_YEARS,
+    author_counts=None,
 ):
     """Return the venue's most persistent authors.
 
     Authors are ranked by the number of distinct years in which they published
-    a paper at the venue, then by their number of papers there.  Frontmatter
-    and retracted or removed papers are not counted.
+    a paper at the venue, then by their number of papers there.
+
+    Parameters:
+        author_counts: The result of `venue_author_counts()` for this venue,
+            if already computed.
 
     Returns:
         A list of `[person_id, n_years, n_papers]` entries for at most `limit`
         authors who published at the venue in at least `min_years` years.
     """
-    years: dict[str, set[str]] = {}
-    papers: Counter[str] = Counter()
-    for volume in venue.volumes():
-        for paper in volume.papers():
-            if paper.is_frontmatter or paper.is_deleted:
-                continue
-            for namespec in paper.authors:
-                person_id = anthology.people.get_by_namespec(namespec).id
-                years.setdefault(person_id, set()).add(paper.year)
-                papers[person_id] += 1
+    if author_counts is None:
+        author_counts = venue_author_counts(anthology, venue)
+    stats = {
+        pid: (len(years), sum(years.values()))
+        for pid, years in author_counts.items()
+        if len(years) >= min_years
+    }
 
     def sort_key(person_id):
-        person = anthology.people[person_id]
-        return (
-            -len(years[person_id]),
-            -papers[person_id],
-            person.canonical_name.last,
-            person.canonical_name.as_last_first(),
-            person_id,
-        )
+        name = anthology.people[person_id].canonical_name
+        n_years, n_papers = stats[person_id]
+        return (-n_years, -n_papers, name.last, name.as_last_first(), person_id)
 
-    ranked = sorted((pid for pid in years if len(years[pid]) >= min_years), key=sort_key)
-    return [[pid, len(years[pid]), papers[pid]] for pid in ranked[:limit]]
+    ranked = sorted(stats, key=sort_key)
+    return [[pid, *stats[pid]] for pid in ranked[:limit]]
+
+
+def similar_venues(
+    author_sets: dict[str, set[str]],
+    limit=VENUE_SIMILAR_LIMIT,
+    min_authors=VENUE_SIMILAR_MIN_AUTHORS,
+):
+    """Find each venue's most similar venues by Jaccard similarity of authors.
+
+    Only venues with at least `min_authors` authors are considered, both as
+    the venue being compared and as candidates; venues sharing no authors are
+    never listed.
+
+    Returns:
+        A dict mapping venue IDs to lists of `[venue_id, jaccard, n_shared]`
+        entries for at most `limit` venues, most similar first.
+    """
+    eligible = {
+        venue_id: authors
+        for venue_id, authors in author_sets.items()
+        if len(authors) >= min_authors
+    }
+    venues_by_author: dict[str, list[str]] = {}
+    for venue_id, authors in eligible.items():
+        for person_id in authors:
+            venues_by_author.setdefault(person_id, []).append(venue_id)
+    shared: dict[str, Counter[str]] = {venue_id: Counter() for venue_id in eligible}
+    for venue_ids in venues_by_author.values():
+        for venue_id in venue_ids:
+            shared[venue_id].update(other for other in venue_ids if other != venue_id)
+
+    result = {}
+    for venue_id, overlaps in shared.items():
+        size = len(eligible[venue_id])
+        scored = [
+            (n / (size + len(eligible[other]) - n), n, other)
+            for other, n in overlaps.items()
+        ]
+        scored.sort(key=lambda item: (-item[0], -item[1], item[2]))
+        result[venue_id] = [
+            [other, round(jaccard, 4), n] for jaccard, n, other in scored[:limit]
+        ]
+    return result
 
 
 def export_venues(anthology: Anthology, builddir, dryrun):
     all_venues = {}
+    author_sets = {}
     explicitly_colocated_ids = explicitly_colocated_volume_ids(anthology)
     print("Exporting venues...")
     for venue_id, venue in anthology.venues.items():
         all_venues[venue_id] = venue_to_dict(venue_id, venue, explicitly_colocated_ids)
-        if venue_id not in VENUE_TOP_AUTHORS_EXCLUDED:
-            all_venues[venue_id]["top_authors"] = venue_top_authors(anthology, venue)
+        if venue_id in VENUE_AUTHOR_STATS_EXCLUDED:
+            continue
+        author_counts = venue_author_counts(anthology, venue)
+        author_sets[venue_id] = set(author_counts)
+        all_venues[venue_id]["top_authors"] = venue_top_authors(
+            anthology, venue, author_counts=author_counts
+        )
+    for venue_id, similar in similar_venues(author_sets).items():
+        all_venues[venue_id]["similar_venues"] = similar
 
     if not dryrun:
         with open(f"{builddir}/data/venues.json", "wb") as f:

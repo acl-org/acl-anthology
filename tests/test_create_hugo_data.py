@@ -31,6 +31,7 @@ from bin.create_hugo_data import (
     latest_owned_ingest_date,
     newly_ingested_years,
     paper_to_dict,
+    similar_venues,
     venue_to_dict,
     venue_top_authors,
 )
@@ -403,6 +404,34 @@ def test_venue_top_authors_rank_by_distinct_years(anthology):
 def test_venue_top_authors_respects_min_years(anthology):
     venue = anthology.venues["acl"]
     assert venue_top_authors(anthology, venue, min_years=1000) == []
+
+
+def test_similar_venues_rank_by_jaccard_similarity():
+    author_sets = {
+        "a": {"p1", "p2", "p3", "p4"},
+        "b": {"p1", "p2", "p3", "p5"},  # J(a,b) = 3/5
+        "c": {"p1", "p6", "p7", "p8"},  # J(a,c) = 1/7
+        "d": {"p9", "p10", "p11", "p12"},  # shares no authors
+    }
+    result = similar_venues(author_sets, limit=5, min_authors=4)
+
+    assert result["a"] == [["b", 0.6, 3], ["c", round(1 / 7, 4), 1]]
+    assert result["d"] == []
+    assert [
+        v for v, _, _ in similar_venues(author_sets, limit=1, min_authors=4)["a"]
+    ] == ["b"]
+
+
+def test_similar_venues_ignore_small_venues():
+    author_sets = {
+        "big1": {"p1", "p2", "p3"},
+        "big2": {"p1", "p2", "p4"},
+        "small": {"p1", "p2"},
+    }
+    result = similar_venues(author_sets, min_authors=3)
+
+    assert set(result) == {"big1", "big2"}
+    assert result["big1"] == [["big2", 0.5, 2]]
 
 
 def test_venue_data_exports_workshop_type(anthology):

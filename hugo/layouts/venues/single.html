@@ -36,7 +36,8 @@
   <hr />
 
   <div class="row">
-  <div class="{{ with $venue.top_authors }}col-lg-9{{ else }}col{{ end }}">
+  {{ $has_sidebar := or $venue.top_authors $venue.similar_venues }}
+  <div class="{{ if $has_sidebar }}col-lg-9{{ else }}col{{ end }}">
     {{ range $year := sort (index $venue "years") "value" "desc" }}
     {{ $volumes := index $venue "volumes_by_year" $year }}
     <div class="row">
@@ -61,8 +62,9 @@
     {{ end }}
   </div>
 
-  {{ with $venue.top_authors }}
+  {{ if $has_sidebar }}
   <div class="col-lg-3">
+    {{ with $venue.top_authors }}
     <div class="card mb-2">
       <h5 class="card-header" title="Authors who published at {{ $venue.acronym }} in the most different years">Top authors</h5>
       <ul class="list-group list-group-flush list-group-compact">
@@ -82,6 +84,26 @@
       </ul>
       <div class="card-footer small text-muted">Ranked by number of years with a paper at {{ $venue.acronym }}</div>
     </div>
+    {{ end }}
+
+    {{ with $venue.similar_venues }}
+    <div class="card mb-2">
+      <h5 class="card-header" title="Venues whose authors overlap most with those of {{ $venue.acronym }}">Similar venues</h5>
+      <ul class="list-group list-group-flush list-group-compact">
+        {{ range . }}
+        {{ $other := index hugo.Data.venues (index . 0) }}
+        {{ $jaccard := index . 1 }}
+        {{ $shared := index . 2 }}
+        <li class="list-group-item">
+          <a href="{{ relref $ (printf "/venues/%s" $other.slug) }}" title="{{ $other.name }}" class="align-middle">
+            {{- $other.acronym -}}
+          </a><span class="badge text-bg-secondary align-middle ms-2" title="{{ $shared }} shared {{ cond (eq $shared 1) "author" "authors" }} (Jaccard similarity {{ $jaccard }})">{{ lang.FormatNumber 2 $jaccard }}</span>
+        </li>
+        {{ end }}
+      </ul>
+      <div class="card-footer small text-muted">Ranked by Jaccard similarity of author sets</div>
+    </div>
+    {{ end }}
   </div>
   {{ end }}
   </div>
