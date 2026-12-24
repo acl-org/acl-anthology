@@ -155,6 +155,8 @@ def paper_to_dict(paper):
     }
     if paper.ingest_date != UNKNOWN_INGEST_DATE:
         data["ingest_date"] = paper.ingest_date.isoformat()
+    if paper.is_frontmatter:
+        data["is_frontmatter"] = True
     editors = [person_to_dict(ns.resolve().id, ns) for ns in paper.editors]
     if BIBLIMIT is None or int(paper.id) <= BIBLIMIT:
         data["bibtex"] = paper.to_bibtex(with_abstract=True)

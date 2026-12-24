@@ -658,11 +658,24 @@
         <span class="px-1">Video</span>
       </a>
       {{ end }}
+      {{ if $paper.is_frontmatter }}
+      <a class="btn btn-warning d-flex flex-wrap justify-content-center disabled" role="link" aria-disabled="true" tabindex="-1"
+        aria-describedby="fix-data-frontmatter-note">
+        <span class="d-none d-sm-inline"><i class="fas fa-edit"></i></span>
+        <span class="ps-md-2">Fix data</span>
+      </a>
+      <p class="small text-muted w-100 mx-1 mx-lg-0 mb-2" id="fix-data-frontmatter-note">
+        Front matter can't be corrected here; please
+        {{ with $paper.parent_volume_id }}<a href="{{ relref $ (printf "/volumes/%s" .) }}">edit the volume page</a>{{ else }}edit the volume page{{ end }}
+        instead.
+      </p>
+      {{ else }}
       <a class="btn btn-warning d-flex flex-wrap justify-content-center" href=#
         title="Correct problems with title, author list, abstract, and code/data links" onclick="showMetadataDialog()" aria-label="Suggest a correction for this paper's metadata">
         <span class="d-none d-sm-inline"><i class="fas fa-edit"></i></span>
         <span class="ps-md-2">Fix data</span>
       </a>
+      {{ end }}
     </div>
   </div>
   <hr />

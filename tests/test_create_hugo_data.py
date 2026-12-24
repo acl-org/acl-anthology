@@ -431,6 +431,14 @@ def test_homepage_group_excludes_parent_event_updates(anthology):
     assert ws["homepage_group"] == 4
 
 
+def test_paper_data_flags_frontmatter(anthology):
+    volume = anthology.get_volume("2024.acl-long")
+    assert volume.frontmatter is not None
+
+    assert paper_to_dict(volume.frontmatter)["is_frontmatter"] is True
+    assert "is_frontmatter" not in paper_to_dict(volume.get("1"))
+
+
 def test_external_paper_url_is_not_exported_as_pdf(anthology):
     data = paper_to_dict(anthology.get_paper("1998.amta-papers.1"))
 

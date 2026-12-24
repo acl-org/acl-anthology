@@ -118,8 +118,9 @@ dd.acl-button-row .btn {
     display: block !important; // .d-lg-block
   }
 
-  a,
-  button {
+  // Only the buttons themselves, not links inside notes in this block
+  > a,
+  > button {
     // Replaces @extend .flex-fill
     // Removed flex: 1 1 auto to prevent vertical stretching
     flex: 1 1 auto !important;
