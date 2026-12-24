@@ -16,11 +16,12 @@
 # limitations under the License.
 
 """
-Shows a word-level diff between the current metadata of a paper and the changes
-requested in a metadata correction issue (title, abstract, authors, resources).
+Shows a word-level diff between the current metadata of a paper or volume and the
+changes requested in a metadata correction issue (title, abstract, authors,
+resources; for volumes, title and editors).
 
 The issue body is expected to contain the JSON block produced by the "Fix data"
-dialog on paper pages (see 99-bulk-metadata-correction.yml).
+dialog on paper and volume pages (see 99-bulk-metadata-correction.yml).
 
 Usage:
   diff_metadata_issue.py [--format FMT] --body-file FILE
@@ -48,6 +49,7 @@ import sys
 from docopt import docopt
 
 from acl_anthology import Anthology
+from acl_anthology.collections import Paper, Volume
 
 # Marker so that the GitHub workflow can find and update its own comment
 COMMENT_MARKER = "<!-- metadata-correction-diff -->"
@@ -120,10 +122,15 @@ def describe_changes(anthology: Anthology, changes: dict, fmt: str) -> str:
     """Render the requested changes as a diff against the current metadata."""
     md = fmt == "markdown"
     anthology_id = changes.get("anthology_id")
-    paper = anthology.get_paper(anthology_id) if anthology_id else None
-    if paper is None:
-        return f"Paper not found in the Anthology: {html.escape(str(anthology_id))}"
+    paper = anthology.get(anthology_id) if isinstance(anthology_id, str) else None
+    if not isinstance(paper, (Paper, Volume)):
+        return f"Paper or volume not found in the Anthology: {html.escape(str(anthology_id))}"
     assert anthology_id is not None
+    # Corrections to a volume, or (in older requests) to its frontmatter, change
+    # the volume's title and editors
+    volume = paper if isinstance(paper, Volume) else None
+    if isinstance(paper, Paper) and paper.is_frontmatter:
+        volume = paper.parent
 
     sections = []
 
@@ -136,12 +143,12 @@ def describe_changes(anthology: Anthology, changes: dict, fmt: str) -> str:
             sections.append(f"\x1b[1m{label}:\x1b[0m\n{body}")
 
     if "title" in changes:
-        title = paper.parent.title if paper.is_frontmatter else paper.title
+        title = volume.title if volume is not None else paper.title
         old = title.as_xml()
-        label = "Volume title" if paper.is_frontmatter else "Title"
+        label = "Volume title" if volume is not None else "Title"
         section(label, word_diff(old, changes["title"], fmt), old == changes["title"])
 
-    if "abstract" in changes:
+    if "abstract" in changes and isinstance(paper, Paper):
         old = paper.abstract.as_xml() if paper.abstract else ""
         section(
             "Abstract",
@@ -150,21 +157,20 @@ def describe_changes(anthology: Anthology, changes: dict, fmt: str) -> str:
         )
 
     if "authors" in changes:
-        old_names = [
-            f"{ns.name.first or ''} {ns.name.last}".strip() for ns in paper.authors
-        ]
+        people = volume.editors if volume is not None else paper.authors
+        old_names = [f"{ns.name.first or ''} {ns.name.last}".strip() for ns in people]
         new_names = [
             f"{a.get('first', '')} {a.get('last', '')}".strip()
             for a in changes["authors"]
         ]
         sep = "<br>" if md else "\n"
         section(
-            "Authors",
+            "Editors" if volume is not None else "Authors",
             sep.join(list_diff(old_names, new_names, fmt)),
             old_names == new_names,
         )
 
-    if "resources" in changes:
+    if "resources" in changes and isinstance(paper, Paper):
         old_urls = [ref.name for kind, ref in paper.urls if kind == "resource"]
         new_urls = list(changes["resources"])
         sep = "<br>" if md else "\n"

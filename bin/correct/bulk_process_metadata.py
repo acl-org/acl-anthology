@@ -24,6 +24,8 @@ It then goes through them, looking for ones that
 + have both "metadata" and "correction" labels,
 + a "JSON code block" in the description, and
 + are approved by at least one member of the Anthology group ("approved" label).
+Corrections may target a paper (title, authors, abstract, code/data links) or a
+volume (title and editors, the latter given under the "authors" key).
 It then creates a new PR on a branch labeled bulk-corrections-YYYY-MM-DD,
 where it makes a single PR from changes from all matching issues.
 Note: if you have non-staged changes, the script will try to stash them before switching
@@ -64,7 +66,7 @@ import lxml.etree as etree
 from xml.sax.saxutils import escape as xml_escape
 
 from acl_anthology import Anthology
-from acl_anthology.collections import Paper
+from acl_anthology.collections import Paper, Volume
 from acl_anthology.files import URLReference
 from acl_anthology.people import NameSpecification, Name
 from acl_anthology.text import MarkupText
@@ -98,7 +100,8 @@ METADATA_JSON_SCHEMA = {
     "properties": {
         "anthology_id": {
             "type": "string",
-            "pattern": "^([.a-z0-9-]+\\.[0-9]+|[A-Z][0-9][0-9]-[0-9]+)$",
+            # paper IDs, or volume IDs (whose editors are given as AUTHORS)
+            "pattern": "^([.a-z0-9-]+|[A-Z][0-9][0-9]-[0-9]+)$",
         },
         AUTHORS: {
             "type": "array",
@@ -272,10 +275,17 @@ class AnthologyMetadataUpdater:
             return False
 
         # more semantic checks
-        # - Paper needs to be known to anthology
+        # - Paper or volume needs to be known to anthology
         anthology_id = json_block[ANTHOLOGY_ID]
-        if self.anthology.get_paper(anthology_id) is None:
-            log.warning(f"-> Paper not found: {anthology_id}")
+        item = self._get_item(anthology_id)
+        if item is None:
+            log.warning(f"-> Paper or volume not found: {anthology_id}")
+            return False
+        # - Volumes can only have their title and editors corrected
+        if isinstance(item, Volume) and (
+            fields := [key for key in (ABSTRACT, RESOURCES) if key in json_block]
+        ):
+            log.warning(f"-> Volume {anthology_id} cannot have these corrected: {fields}")
             return False
 
         # - XML needs to match schema
@@ -296,6 +306,7 @@ class AnthologyMetadataUpdater:
                 <meta>
                         <booktitle>Dummy Vol Title</booktitle>
                         <venue>acl</venue><year>2000</year>
+                        <bibkey>dummy-volume</bibkey>
                 </meta>
                 <paper id="1">
                     <title>Dummy Paper Title</title>
@@ -313,6 +324,11 @@ class AnthologyMetadataUpdater:
 
         return True
 
+    def _get_item(self, anthology_id: str) -> Paper | Volume | None:
+        """Look up the paper or volume a correction request refers to."""
+        item = self.anthology.get(anthology_id)
+        return item if isinstance(item, (Paper, Volume)) else None
+
     def evaluate_issue(
         self,
         issue: Issue,
@@ -320,11 +336,11 @@ class AnthologyMetadataUpdater:
         dry_run: bool = True,
         skip_validation: bool = False,
         close_old_issues: bool = False,
-    ) -> Optional[Tuple[Paper, Dict[str, str]]]:
+    ) -> Optional[Tuple[Paper | Volume, Dict[str, str]]]:
         """
-        Filters issues if eligible, retrieves Paper and change request on the way
+        Filters issues if eligible, retrieves Paper or Volume and change request on the way
 
-        returns respective paper and changes asked for in case of success, None otherwise
+        returns respective paper/volume and changes asked for in case of success, None otherwise
         """
 
         def is_approved(issue: Issue):
@@ -369,14 +385,24 @@ class AnthologyMetadataUpdater:
             return None
         anthology_id = json_block.get(ANTHOLOGY_ID)
         assert anthology_id is not None, "Input validation already performed"
-        paper = self.anthology.get_paper(anthology_id)
+        paper = self._get_item(anthology_id)
         assert paper is not None, "Input validation already performed"
 
         return paper, json_block
 
-    def _update_paper_authors(self, paper: Paper, changes: dict) -> Paper:
+    @staticmethod
+    def _current_authors(paper: Paper | Volume):
+        """The name specifications that an AUTHORS correction applies to."""
+        if isinstance(paper, Volume):
+            return paper.editors
+        # frontmatter (in older requests) stands for its volume's editors
+        return paper.authors or paper.parent.editors
+
+    def _update_paper_authors(
+        self, paper: Paper | Volume, changes: dict
+    ) -> Paper | Volume:
         """
-        Update authors of the paper as specified by changes.
+        Update authors of the paper (or editors of the volume) as specified by changes.
         Logic assumes the given ID for each author is the *current* ID.
         This ID is used for matching entries in the new author list against
         the old one to retain existing hidden data (e.g. affiliation, orcid etc).
@@ -410,7 +436,7 @@ class AnthologyMetadataUpdater:
         # check that if current author list contains duplicate (unverified) author IDs,
         # they do not have hidden attributes like affiliations attached
         current_author_namespecs_by_id = {}
-        for current_author in paper.authors or paper.parent.editors:
+        for current_author in self._current_authors(paper):
             person = current_author.resolve()
             if person.id in current_author_namespecs_by_id:
                 # duplicate. check that namespecs are identical
@@ -423,7 +449,7 @@ class AnthologyMetadataUpdater:
                 current_author_namespecs_by_id[person.id] = current_author
 
         # edit current namespecs for non-added authors. this retains any existing hidden attributes like orcid
-        for current_author in paper.authors or paper.parent.editors:
+        for current_author in self._current_authors(paper):
             person = current_author.resolve()
             if person.id in retained_author_json_by_id:
                 retained_author_json_by_id[person.id]["namespec"] = current_author
@@ -469,18 +495,30 @@ class AnthologyMetadataUpdater:
             )
 
         # replace the old list of authors/editors with the new one
-        if paper.is_frontmatter:
+        if isinstance(paper, Volume):
+            paper.editors = final_authors
+        elif paper.is_frontmatter:
             paper.parent.editors = final_authors
         else:  # assume it is normal Paper with authors field
             paper.authors = final_authors
 
         return paper
 
-    def _apply_changes_to_paper(self, paper: Paper, changes: dict) -> Paper:
-        """Apply the specified changes to the paper."""
+    def _apply_changes_to_paper(
+        self, paper: Paper | Volume, changes: dict
+    ) -> Paper | Volume:
+        """Apply the specified changes to the paper (or volume)."""
 
         def str_to_markup(text: str) -> MarkupText:  # raises lxml.etree.XMLSyntaxError
             return MarkupText.from_xml(etree.fromstring(f"<dummy>{text}</dummy>"))
+
+        if isinstance(paper, Volume):
+            # only title and editors; validation has rejected other fields
+            if TITLE in changes:
+                paper.title = str_to_markup(changes[TITLE])
+            if AUTHORS in changes:
+                paper = self._update_paper_authors(paper=paper, changes=changes)
+            return paper
 
         if TITLE in changes:
             if paper.is_frontmatter:
