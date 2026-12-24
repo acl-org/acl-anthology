@@ -45,17 +45,9 @@
   border: 1px solid var(--acl-line);
   border-radius: .25rem;
 
-  &--has-lifetime-award {
-    background-color: $acl-soft-yellow;
-    border-color: $orange;
-  }
-
-  &--has-service-award {
+  &--has-service-award:not(.acl-honoree-card--has-lifetime-award) {
     border-color: $acl-muted-blue;
-
-    &:not(.acl-honoree-card--has-lifetime-award) {
-      background-color: $acl-soft-blue;
-    }
+    background-color: $acl-soft-blue;
   }
 }
 
@@ -101,6 +93,14 @@
   display: grid;
   gap: .5rem;
   margin-bottom: .5rem;
+}
+
+.acl-honoree-lifetime-award {
+  padding: .35rem .45rem;
+  border: 1px solid $orange;
+  border-radius: .25rem;
+  background-color: $acl-soft-yellow;
+  overflow-wrap: anywhere;
 }
 
 .acl-honoree-year {
