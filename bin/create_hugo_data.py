@@ -57,6 +57,7 @@ from acl_anthology.collections import CollectionItem
 from acl_anthology.collections.types import EventLink, PaperDeletionType, VolumeType
 from acl_anthology.collections.volume import Volume
 from acl_anthology.constants import UNKNOWN_INGEST_DATE
+from acl_anthology.people import Person
 from acl_anthology.utils.logging import setup_rich_logging
 from acl_anthology.utils.ids import is_verified_person_id
 from acl_anthology.utils.text import (
@@ -157,28 +158,16 @@ def paper_to_dict(paper):
     editors = [person_to_dict(ns.resolve().id, ns) for ns in paper.editors]
     if BIBLIMIT is None or int(paper.id) <= BIBLIMIT:
         data["bibtex"] = paper.to_bibtex(with_abstract=True)
-    if paper.is_frontmatter:
-        # Editors are considered authors for the frontmatter
-        if editors:
-            data["author"] = editors
-    else:
-        if paper.authors:
-            data["author"] = [person_to_dict(ns.resolve().id, ns) for ns in paper.authors]
-        if editors:
-            data["editor"] = editors
+    if paper.authors:
+        data["author"] = [person_to_dict(ns.resolve().id, ns) for ns in paper.authors]
+    if editors:
+        data["editor"] = editors
     if "author" in data:
         data["author_string"] = ", ".join(author["full"] for author in data["author"])
     for key in ("doi", "journal_issue", "journal_title", "note", "month"):
         # TODO: 'journal_*' keys are currently unused on Hugo templates
         if (value := getattr(paper, key)) is not None:
             data[key] = value
-    # Frontmatter inherits DOI from volume ... not sure if it should, and this is a bit messy
-    if (
-        paper.is_frontmatter
-        and "doi" not in data
-        and (value := paper.parent.doi) is not None
-    ):
-        data["doi"] = value
     if (language_name := paper.language_name) is not None:
         data["language"] = language_name
     if (abstract := paper.abstract) is not None:
@@ -290,6 +279,11 @@ def volume_to_dict(volume):
     """
     data = {
         **author_stats([volume]),
+        "bibkey": volume.bibkey,
+        "bibtype": volume.bibtype,
+        "bibtex": volume.to_bibtex(),
+        "citation": volume.to_markdown_citation(),
+        "citation_acl": volume.to_citation(),
         "has_abstracts": volume.has_abstracts,
         "meta_date": volume.year,  # may be overwritten below
         "papers": [paper.full_id for paper in volume.papers()],
@@ -437,7 +431,8 @@ def export_papers_and_volumes(anthology: Anthology, builddir, dryrun, paper_coun
                 # this information on every paper?
                 # --- this also applies to some information from paper_to_dict()
                 # which may be fetched from the volume if not set for the paper
-                volume_bibtex[volume.full_id] = []
+                # The volume's own entry comes first, followed by its papers
+                volume_bibtex[volume.full_id] = [volume.to_bibtex()]
                 volume_data = {
                     "booktitle": volume.title.as_text(),
                     "parent_volume_id": volume.full_id,
@@ -591,7 +586,7 @@ def build_author_search_index(people):
         row = [
             person["full"],
             encode_author_id(person_id, person["full"]),
-            len(person["papers"]),
+            len(person["items"]),
             orcid,
             alternate_names,
             comment,
@@ -692,6 +687,16 @@ def export_author_metrics(anthology: Anthology, builddir, dryrun=False):
     return stats
 
 
+def person_items(person: Person) -> list[CollectionItem[Any]]:
+    """Return the papers a person authored or edited and the volumes they edited, newest first."""
+    return sorted(
+        [*person.papers(), *person.volumes()],
+        # TODO: Sort by month as well? Converting from string first?
+        key=lambda item: (item.year, item.full_id),
+        reverse=True,
+    )
+
+
 def export_people(anthology: Anthology, builddir, dryrun):
     with make_progress() as progress:
         # Just to make progress bars nicer
@@ -704,18 +709,13 @@ def export_people(anthology: Anthology, builddir, dryrun):
         people = {}
         for person_id, person in anthology.people.items():
             cname = person.canonical_name
-            papers = sorted(
-                person.papers(),
-                # TODO: Sort by month as well? Converting from string first?
-                key=lambda paper: (paper.year, paper.full_id),
-                reverse=True,
-            )
+            items = person_items(person)
             data = {
                 "first": cname.first,
                 "last": cname.last,
                 "full": cname.as_full(),
                 "slug": person_id,
-                "papers": [paper.full_id for paper in papers],
+                "items": [item.full_id for item in items],
                 "coauthors": sorted(
                     anthology.people.find_coauthors_counter(
                         person, include_volumes=False
@@ -729,18 +729,18 @@ def export_people(anthology: Anthology, builddir, dryrun):
                 ),
                 "venues": sorted(
                     Counter(
-                        venue for paper in papers for venue in paper.venue_ids
+                        venue for item in items for venue in item.venue_ids
                     ).most_common(),
                     key=lambda item: (-item[1], item[0]),
                 ),
             }
-            latest_ingest_date = latest_owned_ingest_date(papers, [])
+            latest_ingest_date = latest_owned_ingest_date(items, [])
             if latest_ingest_date == UNKNOWN_INGEST_DATE:
                 # Write 2018-01-01 by default (earliest recorded ingest date is in 2019)
                 # instead of 1900-01-01, which may be disregarded by search engines
                 latest_ingest_date = date(2018, 1, 1)
             data["latest_ingest_date"] = latest_ingest_date.isoformat()
-            debut_years = [int(paper.year) for paper in papers if paper.year.isdigit()]
+            debut_years = [int(item.year) for item in items if item.year.isdigit()]
             if debut_years:
                 data["first_year"] = min(debut_years)
             if len(person.names) > 1:

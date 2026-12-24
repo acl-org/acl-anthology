@@ -51,7 +51,7 @@ from ..utils.attrs import (
     into_namespec_tuple,
     track_modifications,
 )
-from ..utils.citation import citeproc_render_html, render_acl_citation
+from ..utils.citation import render_markdown_citation
 from ..utils.ids import AnthologyIDTuple
 from ..utils.latex import make_bibtex_entry
 from ..utils.logging import get_logger
@@ -59,7 +59,6 @@ from .collectionitem import CollectionItem, _update_person_itemids
 from .types import EditorialNoteType, PaperDeletionType, PaperType, VolumeType
 
 if TYPE_CHECKING:
-    from ..people import Person
     from ..utils.latex import SerializableAsBibTeX
     from . import Event, Volume, Collection
 
@@ -331,16 +330,6 @@ def _into_award_tuple(value: Iterable[str | Award]) -> tuple[Award, ...]:
     )
 
 
-def _update_bibkey_index(paper: Paper, attr: attrs.Attribute[Any], value: str) -> str:
-    """Update the bibkey in [BibkeyIndex][acl_anthology.collections.bibkeys.BibkeyIndex].
-
-    Intended to be called from `on_setattr` of an [attrs.field][].
-    """
-    bibkey_index = paper.root.collections.bibkeys
-    value = bibkey_index._index_paper(value, paper)
-    return value
-
-
 @attach_custom_repr
 @define(
     field_transformer=auto_validate_types,
@@ -355,7 +344,7 @@ class Paper(CollectionItem["Volume"]):
     Attributes: Required Attributes:
         id: The ID of this paper (e.g. "1" or "42").
         parent: The Volume object that this paper belongs to.
-        bibkey: Bibliography key, e.g. for BibTeX.  Must be unique across all papers in the Anthology.
+        bibkey: Bibliography key, e.g. for BibTeX.  Must be unique across all items in the Anthology.
         title: The title of the paper.
 
     Attributes: Tuple Attributes:
@@ -377,15 +366,10 @@ class Paper(CollectionItem["Volume"]):
         note: A note attached to this paper.  Used very sparingly.
         pages: Page numbers of this paper within its volume.
         pdf: A reference to the paper's PDF.
-        type: The paper's type, currently used to mark frontmatter and backmatter.
+        type: The paper's type, used to mark frontmatter and backmatter.
     """
 
     _namespec_fields: ClassVar[tuple[str, ...]] = ("authors", "_editors")
-
-    bibkey: str = field(
-        validator=v.matches_re(constants.RE_BIBKEY),
-        on_setattr=[setters.validate, track_modifications, _update_bibkey_index],
-    )
 
     attachments: tuple[tuple[str, AttachmentReference], ...] = field(
         default=(),
@@ -499,14 +483,10 @@ class Paper(CollectionItem["Volume"]):
     @property
     def bibtype(self) -> str:
         """The BibTeX entry type for this paper."""
-        match self.is_frontmatter, self.parent.type:
-            case (True, VolumeType.JOURNAL):
-                return "book"
-            case (False, VolumeType.JOURNAL):
+        match self.parent.type:
+            case VolumeType.JOURNAL:
                 return "article"
-            case (True, VolumeType.PROCEEDINGS):
-                return "proceedings"
-            case (False, VolumeType.PROCEEDINGS):
+            case VolumeType.PROCEEDINGS:
                 return "inproceedings"
             case _:  # pragma: no cover
                 raise ValueError(f"Unknown volume type: {self.parent.type}")
@@ -514,12 +494,19 @@ class Paper(CollectionItem["Volume"]):
     @property
     def csltype(self) -> str:
         """The [CSL type](https://docs.citationstyles.org/en/stable/specification.html#appendix-iii-types) for this paper."""
-        if self.is_frontmatter:
-            return "book"
         if self.parent.type == VolumeType.JOURNAL:
             return "article-journal"
         # else:
         return "paper-conference"
+
+    @property
+    def _propagates_volume_editors(self) -> bool:
+        """True if this paper should use the volume's editors as authors for citation purposes."""
+        return (
+            self.type in (PaperType.BACKMATTER, PaperType.FRONTMATTER)
+            and not self.authors
+            and not self._editors
+        )
 
     @cached_property
     def citeproc_dict(self) -> dict[str, Any]:
@@ -528,7 +515,11 @@ class Paper(CollectionItem["Volume"]):
             "id": self.bibkey,
             "title": self.title.as_text(),
             "type": self.csltype,
-            "author": [namespec.citeproc_dict for namespec in self.authors],
+            "author": (
+                [namespec.citeproc_dict for namespec in self.authors]
+                if not self._propagates_volume_editors
+                else [namespec.citeproc_dict for namespec in self.parent.editors]
+            ),
             "editor": [namespec.citeproc_dict for namespec in self.editors],
             "publisher": self.publisher,
             "publisher-place": self.address,
@@ -539,8 +530,6 @@ class Paper(CollectionItem["Volume"]):
             "ISBN": self.parent.isbn,
             "page": self.pages,
         }
-        if self.is_frontmatter:
-            data["author"] = data["editor"]
         match self.parent.type:
             case VolumeType.JOURNAL:
                 data["container-title"] = self.journal_title
@@ -701,41 +690,6 @@ class Paper(CollectionItem["Volume"]):
     def get_journal_title(self) -> str:  # pragma: no cover
         return self.journal_title or ""
 
-    def get_namespec_for(self, person: Person) -> NameSpecification:
-        """Find the NameSpecification on this paper that refers to a given Person.
-
-        Arguments:
-            person: A person that is an author/editor on this paper.
-
-        Returns:
-            The first NameSpecification that resolves to the given Person.
-
-        Raises:
-            ValueError: If none of the authors/editors resolve to the given Person.  For frontmatter, this includes the editors of the parent volume.
-        """
-        namespecs = (
-            # Volume editors are also linked to the frontmatter; see Volume.namespec_item_ids
-            it.chain(self.namespecs, self.parent.namespecs)
-            if self.is_frontmatter
-            else self.namespecs
-        )
-        for namespec in namespecs:
-            if namespec.resolve() is person:
-                return namespec
-        raise ValueError(f"No NameSpecification on {self.full_id} resolves to {person}")
-
-    def refresh_bibkey(self) -> str:
-        """Replace this paper's bibkey with a unique, automatically-generated one.
-
-        Can be used to re-generate a bibkey after the title or author information has been modified.
-
-        Returns:
-            The new bibkey.  (May be identical to the current one.)
-        """
-        # Triggers the re-creation of the bibkey via on_setattr mechanism
-        self.bibkey = constants.NO_BIBKEY
-        return self.bibkey
-
     def to_bibtex(self, with_abstract: bool = False) -> str:
         """Generate a BibTeX entry for this paper.
 
@@ -754,21 +708,27 @@ class Paper(CollectionItem["Volume"]):
         # BibTeX entry, for reproducibility
         bibtex_fields: list[tuple[str, SerializableAsBibTeX]] = [
             ("title", self.title),
-            ("author", self.authors),
+            (
+                "author",
+                (
+                    self.authors
+                    if not self._propagates_volume_editors
+                    else self.parent.editors
+                ),
+            ),
             ("editor", self.editors),
         ]
-        if not self.is_frontmatter:
-            match self.parent.type:
-                case VolumeType.JOURNAL:
-                    bibtex_fields.extend(
-                        [
-                            ("journal", self.journal_title),
-                            ("volume", self.journal_volume),
-                            ("number", self.journal_issue),
-                        ]
-                    )
-                case VolumeType.PROCEEDINGS:
-                    bibtex_fields.append(("booktitle", self.parent.title))
+        match self.parent.type:
+            case VolumeType.JOURNAL:
+                bibtex_fields.extend(
+                    [
+                        ("journal", self.journal_title),
+                        ("volume", self.journal_volume),
+                        ("number", self.journal_issue),
+                    ]
+                )
+            case VolumeType.PROCEEDINGS:
+                bibtex_fields.append(("booktitle", self.parent.title))
         bibtex_fields.extend(
             [
                 ("month", self.month),
@@ -787,53 +747,35 @@ class Paper(CollectionItem["Volume"]):
             bibtex_fields.append(("abstract", self.abstract))
         return make_bibtex_entry(self.bibtype, self.bibkey, bibtex_fields)
 
-    def to_citation(self, style: Optional[str] = None) -> str:
-        """Generate a citation (reference) for this paper.
-
-        Arguments:
-            style: A path to a CSL file.  If None (default), uses the built-in ACL citation style.
-
-        Returns:
-            The generated citation reference as a single string with HTML markup.  See [`citeproc_render_html()`][acl_anthology.utils.citation.citeproc_render_html] for the rationale behind returning a single string here.
-        """
-        if style is None:
-            return render_acl_citation(self)
-        return citeproc_render_html(self.citeproc_dict, style)
-
     def to_markdown_citation(self) -> str:
         """Generate a brief citation (reference) in Markdown for this paper.
 
         Returns:
             The generated citation reference as a single string with Markdown markup.
         """
-        namespecs = self.authors if not self.is_frontmatter else self.editors
-        if len(namespecs) == 0:
-            name = ""
-        elif len(namespecs) == 1:
-            name = namespecs[0].last
-        elif len(namespecs) == 2:
-            name = f"{namespecs[0].last} & {namespecs[1].last}"
-        else:
-            name = f"{namespecs[0].last} et al."
-
-        venue_year = (
-            f"{self.year}"
-            if self.parent.venue_acronym == "WS"
-            else f"{self.parent.venue_acronym} {self.year}"
+        return render_markdown_citation(
+            self.title.as_text(),
+            self.web_url,
+            self.authors if not self._propagates_volume_editors else self.parent.editors,
+            self.parent.venue_acronym,
+            self.year,
         )
-        if name:
-            return f"[{self.title.as_text()}]({self.web_url}) ({name}, {venue_year})"
-        else:
-            return f"[{self.title.as_text()}]({self.web_url}) ({venue_year})"
 
     @classmethod
+    @deprecated(
+        "Paper.from_frontmatter_xml() is deprecated because <frontmatter> blocks are deprecated"
+    )
     def from_frontmatter_xml(cls, parent: Volume, paper: etree._Element) -> Paper:
-        """Instantiates a new paper from a `<frontmatter>` block in the XML."""
+        """Instantiates a new paper from a legacy `<frontmatter>` block in the XML.
+
+        Frontmatter used to be represented by a `<frontmatter>` element, which is no longer valid according to the schema.  It is still read here so that old data can be loaded and migrated; it is always written back as `<paper type="frontmatter">`.
+        """
         kwargs: dict[str, Any] = {
-            "id": constants.FRONTMATTER_ID,
+            # <frontmatter> always had the (implicit) paper ID "0"
+            "id": "0",
             "type": PaperType.FRONTMATTER,
             "parent": parent,
-            # A frontmatter's title is the parent volume's title
+            # <frontmatter> had no title; it used the parent volume's title
             "title": parent.title,
             "attachments": [],
             "urls": [],
@@ -872,7 +814,7 @@ class Paper(CollectionItem["Volume"]):
     def from_xml(cls, parent: Volume, paper: etree._Element) -> Paper:
         """Instantiates a new paper from its `<paper>` block in the XML.
 
-        This function can also be called with a `<frontmatter>` block, in which case it will just defer to [self.from_frontmatter_xml][acl_anthology.collections.paper.Paper.from_frontmatter_xml].
+        This function can also be called with a legacy `<frontmatter>` block, in which case it will just defer to [self.from_frontmatter_xml][acl_anthology.collections.paper.Paper.from_frontmatter_xml].
         """
         if paper.tag == "frontmatter":
             return Paper.from_frontmatter_xml(parent, paper)
@@ -951,28 +893,24 @@ class Paper(CollectionItem["Volume"]):
     def to_xml(self) -> etree._Element:
         """
         Returns:
-            A serialization of this paper as a `<paper>` or `<frontmatter>` block in the Anthology XML format.
+            A serialization of this paper as a `<paper>` block in the Anthology XML format.
 
         Raises:
             ValueError: If 'bibkey' is set to [`constants.NO_BIBKEY`][acl_anthology.constants.NO_BIBKEY].
         """
         if self.bibkey == constants.NO_BIBKEY:  # pragma: no cover
             raise ValueError("Cannot serialize a Paper without bibkey")
-        if self.is_frontmatter:
-            paper = etree.Element("frontmatter")
-        else:
-            paper = etree.Element("paper", attrib={"id": self.id})
+        paper = etree.Element("paper", attrib={"id": self.id})
         if self._ingest_date is not None:
             paper.set("ingest-date", self._ingest_date)
-        if self.type == PaperType.BACKMATTER:
-            paper.set("type", "backmatter")
+        if self.type != PaperType.PAPER:
+            paper.set("type", self.type.value)
         paper.append(etree.Comment(self.web_url))
-        if not self.is_frontmatter:
-            paper.append(self.title.to_xml("title"))
-            for name_spec in self.authors:
-                paper.append(name_spec.to_xml("author"))
-            for name_spec in self._editors:
-                paper.append(name_spec.to_xml("editor"))
+        paper.append(self.title.to_xml("title"))
+        for name_spec in self.authors:
+            paper.append(name_spec.to_xml("author"))
+        for name_spec in self._editors:
+            paper.append(name_spec.to_xml("editor"))
         if self.pages is not None:
             paper.append(E.pages(self.pages))
         if self.abstract is not None:

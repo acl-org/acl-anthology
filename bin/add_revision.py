@@ -590,7 +590,11 @@ def main(args):
 
     _, volume_id, paper_id = parse_id(anthology_id)
     is_volume = paper_id is None and volume_id is not None
-    is_frontmatter = paper_id == "0"
+    is_frontmatter = (
+        paper_id is not None
+        and (paper := anthology.get_paper(anthology_id)) is not None
+        and paper.is_frontmatter
+    )
     replace_in_place = args.replace or is_volume or is_frontmatter
 
     if is_volume:

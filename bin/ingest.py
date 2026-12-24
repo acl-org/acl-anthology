@@ -56,6 +56,8 @@ from acl_anthology.utils import setup_rich_logging
 from fixedcase.protect import protect as protect_fixedcase
 
 ARCHIVAL_DEFAULT = True
+FRONTMATTER_TITLE = "Front Matter"
+"""Title given to the frontmatter of newly ingested volumes."""
 
 
 def read_meta(path: str) -> Dict[str, Any]:
@@ -813,12 +815,13 @@ def iter_aclpub_papers(metadata: Dict[str, Any]) -> Iterator[Dict[str, Any]]:
         pdf_src_path = pdf_path
         pdf_dest_path = pdfs_dest_dir / f"{anthology_id}.pdf"
         if paper_num == 0:
+            # Frontmatter inherits its editors from the volume
             yield {
                 "id": "0",
                 "type": PaperType.FRONTMATTER,
-                "title": parsed.get("title") or metadata["title"],
-                "authors": parsed["authors"],
-                "editors": parsed["editors"],
+                "title": FRONTMATTER_TITLE,
+                "authors": [],
+                "editors": [],
                 "pdf_src": pdf_src_path,
                 "pdf_dest": pdf_dest_path,
                 "anthology_id": anthology_id,
@@ -872,12 +875,13 @@ def iter_aclpub2_papers(metadata: Dict[str, Any]) -> Iterator[Dict[str, Any]]:
         if frontmatter_src is not None
         else None
     )
+    # Frontmatter inherits its editors from the volume
     yield {
         "id": "0",
         "type": PaperType.FRONTMATTER,
-        "title": metadata["title"],
+        "title": FRONTMATTER_TITLE,
         "authors": [],
-        "editors": metadata["editors"],
+        "editors": [],
         "pdf_src": frontmatter_src,
         "pdf_dest": frontmatter_dest,
         "anthology_id": f"{collection_id}-{volume_name}.0",

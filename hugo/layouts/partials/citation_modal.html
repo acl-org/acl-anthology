@@ -1,0 +1,102 @@
+{{/* "Export citation" dialog for a paper or volume page.
+     `.item` is the item's entry in hugo.Data.papers or hugo.Data.volumes,
+     `.anthology_id` its Anthology ID */}}
+{{ $item := .item }}
+{{ $anthology_id := .anthology_id }}
+<div class="modal fade" id="citeModal" tabindex="-1" role="dialog" aria-labelledby="citeModalLabel"
+  aria-hidden="true">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="citeModalLabel">Export citation</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <ul class="nav nav-tabs mb-2" id="citeFormats" role="tablist">
+          <li class="nav-item">
+            <a class="nav-link {{ if not $item.bibtex }}disabled{{ else }}active{{ end }}" data-bs-toggle="list"
+              href="#citeBibtex" role="tab" aria-controls="citeBibtex"
+              aria-selected="{{ if $item.bibtex }}true{{ else }}false{{ end }}">BibTeX</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {{ if not $item.mods }}disabled{{ end }}" data-bs-toggle="list" href="#citeMods"
+              role="tab" aria-controls="citeMods" aria-selected="false">MODS XML</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {{ if not $item.endf }}disabled{{ end }}" data-bs-toggle="list" href="#citeEndnote"
+              role="tab" aria-controls="citeEndnote" aria-selected="false">Endnote</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {{ if not $item.bibtex }}active{{ end }}" data-bs-toggle="list" href="#citeMarkdown"
+              role="tab" aria-controls="citeMarkdown"
+              aria-selected="{{ if $item.bibtex }}false{{ else }}true{{ end }}">Preformatted</a>
+          </li>
+        </ul>
+
+        <div class="tab-content" id="citeFormatsContent">
+          <div class="tab-pane active" id="citeBibtex" role="tabpanel">
+            {{- with $item.bibtex -}}
+            <pre id="citeBibtexContent" class="bg-light border p-2" style="max-height: 50vh;">{{ . }}</pre>
+            <div class="modal-footer pb-1">
+              <a class="btn btn-secondary btn-filesaver disabled" data-filesaver-target="#citeBibtexContent"
+                data-filesaver-name="{{ $anthology_id }}.bib"><i class="fas fa-download pe-2"></i>Download as
+                File</a>
+              <button class="btn btn-clipboard btn-primary d-none" data-clipboard-target="#citeBibtexContent" aria-label="Copy BibTeX to clipboard"><i
+                  class="far fa-clipboard pe-2"></i>Copy to Clipboard</button>
+            </div>
+            {{- end -}}
+          </div>
+          <div class="tab-pane" id="citeMods" role="tabpanel">
+            {{- with $item.mods -}}
+            <pre id="citeModsContent" class="bg-light border p-2" style="max-height: 50vh;">{{ . }}</pre>
+            <div class="modal-footer pb-1">
+              <a class="btn btn-secondary btn-filesaver disabled" data-filesaver-target="#citeModsContent"
+                data-filesaver-name="{{ $anthology_id }}.xml"><i class="fas fa-download pe-2"></i>Download as
+                File</a>
+              <button class="btn btn-clipboard btn-primary d-none" data-clipboard-target="#citeModsContent" aria-label="Copy MODS XML to clipboard"><i
+                  class="far fa-clipboard pe-2"></i>Copy to Clipboard</button>
+            </div>
+            {{- end -}}
+          </div>
+          <div class="tab-pane" id="citeEndnote" role="tabpanel">
+            {{- with $item.endf -}}
+            <pre id="citeEndnoteContent" class="bg-light border p-2" style="max-height: 50vh;">{{ . }}</pre>
+            <div class="modal-footer pb-1">
+              <a class="btn btn-secondary btn-filesaver disabled" data-filesaver-target="#citeEndnoteContent"
+                data-filesaver-name="{{ $anthology_id }}.endf"><i class="fas fa-download pe-2"></i>Download as
+                File</a>
+              <button class="btn btn-clipboard btn-primary d-none" data-clipboard-target="#citeEndnoteContent" aria-label="Copy Endnote to clipboard"><i
+                  class="far fa-clipboard pe-2"></i>Copy to Clipboard</button>
+            </div>
+            {{- end -}}
+          </div>
+          <div class="tab-pane" id="citeMarkdown" role="tabpanel">
+            <h5>Markdown (Informal)</h5>
+            <p id="citeMarkdownContent" class="font-monospace small bg-light border p-2">
+              {{- $item.citation -}}
+            </p>
+            <ul class="mt-2">
+              <li>{{- $item.citation | markdownify -}}</li>
+            </ul>
+            {{ with $item.citation_acl }}
+            <h5>ACL</h5>
+            <ul class="mt-2">
+              <li id="citeACLstyleContent">{{- $item.citation_acl | safeHTML -}}</li>
+            </ul>
+            {{ end }}
+            <div class="modal-footer pb-1">
+              <button type="button" class="btn btn-clipboard btn-primary d-none"
+                data-clipboard-target="#citeMarkdownContent" aria-label="Copy Markdown to clipboard"><i class="far fa-clipboard pe-2"></i>Copy Markdown to
+                Clipboard</button>
+              {{ with $item.citation_acl }}
+              <button type="button" class="btn btn-clipboard btn-primary d-none"
+                data-clipboard-target="#citeACLstyleContent" aria-label="Copy ACL citation to clipboard"><i class="far fa-clipboard pe-2"></i>Copy ACL to
+                Clipboard</button>
+              {{ end }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

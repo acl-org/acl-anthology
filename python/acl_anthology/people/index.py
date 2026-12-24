@@ -167,14 +167,14 @@ class PersonIndex(SlottedDict[Person]):
     def find_coauthors(
         self, person: str | Person, include_volumes: bool = True
     ) -> list[Person]:
-        """Find all persons who co-authored or co-edited items with the given person.
+        """Find all persons who co-authored papers or co-edited volumes with the given person.
 
         Parameters:
             person: A person ID _or_ Person instance.
-            include_volumes: If set to False, will not consider co-editorship on volumes, unless they have frontmatter.
+            include_volumes: If set to False, will only consider co-authorship on papers, not co-editorship on volumes.
 
         Returns:
-            A list of all persons who are co-authors; can be empty.
+            A list of all persons who are co-authors (or co-editors); can be empty.
         """
         coauthors = self.find_coauthors_counter(person, include_volumes=include_volumes)
         return [self.data[pid] for pid in coauthors]
@@ -182,30 +182,27 @@ class PersonIndex(SlottedDict[Person]):
     def find_coauthors_counter(
         self, person: str | Person, include_volumes: bool = True
     ) -> Counter[str]:
-        """Find the count of co-authored or co-edited items per person.
+        """Find the count of co-authored papers and co-edited volumes per person.
 
         Parameters:
             person: A person ID _or_ Person instance.
-            include_volumes: If set to False, will not consider co-editorship on volumes, unless they have frontmatter.
+            include_volumes: If set to False, will only consider co-authorship on papers, not co-editorship on volumes.
 
         Returns:
-            A Counter mapping **IDs** of other persons Y to the number of papers this person has co-authored with Y.
+            A Counter mapping **IDs** of other persons Y to the number of items this person has co-authored (or co-edited) with Y.
         """
         if not self.is_data_loaded:
             self.load()
-        from ..collections import Volume
-
         if isinstance(person, str):
             person = self.data[person]
         coauthors: Counter[str] = Counter()
-        for item in person.anthology_items():
-            if (
-                not include_volumes
-                and isinstance(item, Volume)
-                and not item.has_frontmatter
-            ):
-                continue
-            coauthors.update(self._resolve_namespec(ns).id for ns in item.namespecs)
+        for paper in person.papers():
+            author_ids = {self._resolve_namespec(ns).id for ns in paper.authors}
+            if person.id in author_ids:
+                coauthors.update(author_ids)
+        if include_volumes:
+            for volume in person.volumes():
+                coauthors.update({self._resolve_namespec(ns).id for ns in volume.editors})
         del coauthors[person.id]
         return coauthors
 
@@ -310,9 +307,9 @@ class PersonIndex(SlottedDict[Person]):
                     )
                     for item in items:
                         context = item
-                        namespecs = item.namespecs
-                        for item_id in item.namespec_item_ids:
-                            self._add_to_index(namespecs, item_id, during_build=True)
+                        self._add_to_index(
+                            item.namespecs, item.full_id_tuple, during_build=True
+                        )
                 except Exception as exc:  # pragma: no cover
                     exc.add_note(
                         f"Raised in {context.__class__.__name__} {context.full_id}"
