@@ -953,25 +953,19 @@ def similar_venues(
         for venue_id, authors in author_sets.items()
         if len(authors) >= min_authors
     }
-    venues_by_author: dict[str, list[str]] = {}
-    for venue_id, authors in eligible.items():
-        for person_id in authors:
-            venues_by_author.setdefault(person_id, []).append(venue_id)
-    shared: dict[str, Counter[str]] = {venue_id: Counter() for venue_id in eligible}
-    for venue_ids in venues_by_author.values():
-        for venue_id in venue_ids:
-            shared[venue_id].update(other for other in venue_ids if other != venue_id)
-
     result = {}
-    for venue_id, overlaps in shared.items():
-        size = len(eligible[venue_id])
-        scored = [
-            (n / (size + len(eligible[other]) - n), n, other)
-            for other, n in overlaps.items()
-        ]
+    for venue_id, authors in eligible.items():
+        scored = []
+        for other, other_authors in eligible.items():
+            n_shared = len(authors & other_authors)
+            if n_shared and other != venue_id:
+                # |A ∪ B| = |A| + |B| - |A ∩ B|, without building the union
+                jaccard = n_shared / (len(authors) + len(other_authors) - n_shared)
+                scored.append((jaccard, n_shared, other))
         scored.sort(key=lambda item: (-item[0], -item[1], item[2]))
         result[venue_id] = [
-            [other, round(jaccard, 4), n] for jaccard, n, other in scored[:limit]
+            [other, round(jaccard, 4), n_shared]
+            for jaccard, n_shared, other in scored[:limit]
         ]
     return result
 
