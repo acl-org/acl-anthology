@@ -944,6 +944,15 @@ def similar_venues(
     the venue being compared and as candidates; venues sharing no authors are
     never listed.
 
+    Args:
+        author_sets: A dict mapping each venue ID to the set of IDs of people
+            who authored at least one paper in that venue (as given by the keys
+            of `venue_author_counts()`).  Only the venues included here are
+            compared, so callers drop excluded venues beforehand.
+        limit: The maximum number of similar venues to return per venue.
+        min_authors: The minimum number of authors a venue needs to be
+            considered.
+
     Returns:
         A dict mapping venue IDs to lists of `[venue_id, jaccard, n_shared]`
         entries for at most `limit` venues, most similar first.
