@@ -1,0 +1,8 @@
+{{/* One entry of the "Top authors" card on venue pages.
+     Expects .ctx (page context) and .entry ([person_id, n_years, n_papers]). */}}
+{{ $years := index .entry 1 }}
+{{ $papers := index .entry 2 }}
+<li class="list-group-item">
+  {{ partial "author_link.html" (dict "ctx" .ctx "person" (dict "id" (index .entry 0)) "class" "align-middle") }}
+  <span class="badge text-bg-secondary align-middle ms-2" title="{{ $years }} years, {{ $papers }} {{ cond (eq $papers 1) "paper" "papers" }}">{{ $years }}</span>
+</li>

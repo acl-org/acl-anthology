@@ -14,6 +14,15 @@
   {{- with $sig.description }}
   {{ $.RenderString (dict "display" "block") . }}
   {{- end -}}
+  {{- with $sig.venues }}
+  <p class="fw-light text-muted">
+    {{ $len := (len .) }}
+    <span class="fst-italic">Associated venues:</span>
+    {{ range $index, $venue_id := . }}
+    {{ $venue := index hugo.Data.venues $venue_id }}<a href="{{ relref $ (printf "/venues/%s" $venue_id) }}" title="{{ $venue.name }}">{{- $venue.acronym -}}</a>{{ if ne (add $index 1) $len }}, {{ end }}
+    {{ end }}
+  </p>
+  {{- end -}}
   {{- with $sig.related }}
   <p class="fw-light text-muted">
     {{ $len := (len .) }}

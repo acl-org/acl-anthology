@@ -24,6 +24,7 @@ from bin.create_hugo_data import (
     export_author_index,
     export_author_metrics,
     export_homepage_stats,
+    export_sigs,
     export_venue_index,
     homepage_venue_group,
     homepage_venue_sort_key,
@@ -32,7 +33,9 @@ from bin.create_hugo_data import (
     newly_ingested_years,
     paper_to_dict,
     person_items,
+    similar_venues,
     venue_to_dict,
+    venue_top_authors,
     volume_to_dict,
 )
 
@@ -398,6 +401,99 @@ def test_venue_data_uses_latest_owned_volume_ingest_date(anthology):
         < max(volume.ingest_date for volume in venue.volumes()).isoformat()
     )
     assert data["newly_ingested_years"] == newly_ingested_years(venue.volumes())
+
+
+def test_venue_data_exports_summary_counts(anthology):
+    venue = anthology.venues["law"]
+    data = venue_to_dict("law", venue, explicitly_colocated_volume_ids(anthology))
+    volumes = list(venue.volumes())
+    papers = [p for volume in volumes for p in volume.papers() if not p.is_frontmatter]
+
+    assert data["volume_count"] == len(volumes)
+    assert data["paper_count"] == len(papers)
+    assert data["author_count"] == len(
+        {ns.resolve() for paper in papers for ns in paper.authors}
+    )
+    assert data["years"] == sorted({volume.year for volume in volumes})
+
+
+def test_venue_data_lists_associated_sigs(anthology):
+    explicitly_colocated_ids = explicitly_colocated_volume_ids(anthology)
+    siglex = anthology.sigs["siglex"]
+    sigsem = anthology.sigs["sigsem"]
+
+    gems = venue_to_dict("gems", anthology.venues["gems"], explicitly_colocated_ids)
+    assert gems["sigs"] == sorted([siglex.acronym, sigsem.acronym])
+
+    acl = venue_to_dict("acl", anthology.venues["acl"], explicitly_colocated_ids)
+    assert "sigs" not in acl
+
+
+def test_sig_data_lists_associated_venues(anthology, tmp_path):
+    (tmp_path / "data").mkdir()
+    export_sigs(anthology, tmp_path, dryrun=False)
+    with open(tmp_path / "data" / "sigs.json") as f:
+        sigs = json.load(f)
+
+    siggen = anthology.sigs["siggen"]
+    assert sigs[siggen.acronym]["venues"] == list(siggen.venue_ids)
+    assert "venues" not in sigs[anthology.sigs["semitic"].acronym]
+
+
+def test_venue_top_authors_rank_by_distinct_years(anthology):
+    venue = anthology.venues["acl"]
+    top = venue_top_authors(anthology, venue, limit=10, min_years=2)
+
+    assert 0 < len(top) <= 10
+    assert all(n_years >= 2 and n_papers >= n_years for _, n_years, n_papers in top)
+    assert [(-y, -p) for _, y, p in top] == sorted((-y, -p) for _, y, p in top)
+
+    person_id, n_years, n_papers = top[0]
+    papers = [
+        paper
+        for volume in venue.volumes()
+        for paper in volume.papers()
+        if not paper.is_frontmatter
+        and not paper.is_deleted
+        and any(
+            anthology.people.get_by_namespec(ns).id == person_id for ns in paper.authors
+        )
+    ]
+    assert n_papers == len(papers)
+    assert n_years == len({paper.year for paper in papers})
+
+
+def test_venue_top_authors_respects_min_years(anthology):
+    venue = anthology.venues["acl"]
+    assert venue_top_authors(anthology, venue, min_years=1000) == []
+
+
+def test_similar_venues_rank_by_jaccard_similarity():
+    author_sets = {
+        "a": {"p1", "p2", "p3", "p4"},
+        "b": {"p1", "p2", "p3", "p5"},  # J(a,b) = 3/5
+        "c": {"p1", "p6", "p7", "p8"},  # J(a,c) = 1/7
+        "d": {"p9", "p10", "p11", "p12"},  # shares no authors
+    }
+    result = similar_venues(author_sets, limit=5, min_authors=4)
+
+    assert result["a"] == [["b", 0.6, 3], ["c", round(1 / 7, 4), 1]]
+    assert result["d"] == []
+    assert [
+        v for v, _, _ in similar_venues(author_sets, limit=1, min_authors=4)["a"]
+    ] == ["b"]
+
+
+def test_similar_venues_ignore_small_venues():
+    author_sets = {
+        "big1": {"p1", "p2", "p3"},
+        "big2": {"p1", "p2", "p4"},
+        "small": {"p1", "p2"},
+    }
+    result = similar_venues(author_sets, min_authors=3)
+
+    assert set(result) == {"big1", "big2"}
+    assert result["big1"] == [["big2", 0.5, 2]]
 
 
 def test_venue_data_exports_workshop_type(anthology):
