@@ -28,6 +28,7 @@ from ..exceptions import AnthologyInvalidIDError
 from ..files import PDFReference, URLReference, validate_url_tuple
 from ..people import NameSpecification
 from ..text import MarkupText, to_markuptext
+from ..utils.citation import citeproc_render_html, render_acl_citation
 from ..utils.attrs import (
     auto_validate_types,
     date_to_str,
@@ -53,7 +54,7 @@ def _update_person_itemids(
 ) -> tuple[NameSpecification, ...]:
     """Update the `item_ids` of persons linked to or unlinked from a collection item.
 
-    Compares the persons that all name specifications on the item resolve to before and after the change, so that a person who is still linked via another name specification on the same item (e.g. as both author and editor) keeps their link.  Updates all items in [`item.namespec_item_ids`][acl_anthology.collections.collectionitem.CollectionItem.namespec_item_ids].
+    Compares the persons that all name specifications on the item resolve to before and after the change, so that a person who is still linked via another name specification on the same item (e.g. as both author and editor) keeps their link.
 
     Intended to be called from `on_setattr` of an [attrs.field][] that is listed in `_namespec_fields`.
     """
@@ -70,6 +71,18 @@ def _update_person_itemids(
     return value
 
 
+def _update_bibkey_index(
+    item: CollectionItem[Any], attr: attrs.Attribute[Any], value: str
+) -> str:
+    """Update the bibkey in [BibkeyIndex][acl_anthology.collections.bibkeys.BibkeyIndex].
+
+    Intended to be called from `on_setattr` of an [attrs.field][].
+    """
+    bibkey_index = item.root.collections.bibkeys
+    value = bibkey_index._index_item(value, item)
+    return value
+
+
 def _relink_persons(
     item: CollectionItem[Any], persons_before: set[Person], persons_after: set[Person]
 ) -> None:
@@ -80,11 +93,11 @@ def _relink_persons(
         persons_before: The persons that all name specifications on the item resolved to before the change.
         persons_after: The persons that all name specifications on the item resolve to after the change.
     """
-    item_ids = item.namespec_item_ids
+    item_id = item.full_id_tuple
     for person in persons_before - persons_after:
-        person.item_ids.difference_update(item_ids)
+        person.item_ids.discard(item_id)
     for person in persons_after - persons_before:
-        person.item_ids.update(item_ids)
+        person.item_ids.add(item_id)
 
 
 @define(
@@ -94,11 +107,12 @@ def _relink_persons(
 class CollectionItem(Generic[ParentT], ABC):
     """Abstract base class for all items in a collection that have an Anthology ID, such as volumes and papers.
 
-    This class cannot be instantiated directly.  Subclasses must implement the abstract properties [collection][acl_anthology.collections.collectionitem.CollectionItem.collection], [full_id_tuple][acl_anthology.collections.collectionitem.CollectionItem.full_id_tuple], and [web_url][acl_anthology.collections.collectionitem.CollectionItem.web_url].  Subclasses with name specifications (e.g. authors or editors) should list the attributes holding them in `_namespec_fields`.
+    This class cannot be instantiated directly.  Subclasses must implement the abstract properties [collection][acl_anthology.collections.collectionitem.CollectionItem.collection], [full_id_tuple][acl_anthology.collections.collectionitem.CollectionItem.full_id_tuple], and [web_url][acl_anthology.collections.collectionitem.CollectionItem.web_url], as well as the abstract citation methods ([bibtype][acl_anthology.collections.collectionitem.CollectionItem.bibtype], [csltype][acl_anthology.collections.collectionitem.CollectionItem.csltype], [citeproc_dict][acl_anthology.collections.collectionitem.CollectionItem.citeproc_dict], [to_bibtex()][acl_anthology.collections.collectionitem.CollectionItem.to_bibtex], and [to_markdown_citation()][acl_anthology.collections.collectionitem.CollectionItem.to_markdown_citation]).  Subclasses with name specifications (e.g. authors or editors) should list the attributes holding them in `_namespec_fields`.
 
     Attributes: Required Attributes:
         id: The ID of this item, local to its parent (e.g. "main" for a volume, or "42" for a paper).
         parent: The object this item belongs to.
+        bibkey: Bibliography key, e.g. for BibTeX.  Must be unique across all items in the Anthology.  (Keyword-only argument.)
         title: The title of this item.  (Keyword-only argument.)
 
     Attributes: Tuple Attributes:
@@ -117,6 +131,11 @@ class CollectionItem(Generic[ParentT], ABC):
 
     # All fields below are keyword-only, so that subclasses can still define
     # positional fields without default values
+    bibkey: str = field(
+        validator=validators.matches_re(constants.RE_BIBKEY),
+        on_setattr=[setters.validate, track_modifications, _update_bibkey_index],
+        kw_only=True,
+    )
     title: MarkupText = field(converter=to_markuptext, kw_only=True)
     urls: tuple[tuple[str, URLReference], ...] = field(
         default=(),
@@ -201,12 +220,66 @@ class CollectionItem(Generic[ParentT], ABC):
         )
 
     @property
-    def namespec_item_ids(self) -> tuple[AnthologyIDTuple, ...]:
-        """IDs of all items that the persons in [`namespecs`][acl_anthology.collections.collectionitem.CollectionItem.namespecs] should be linked to.
+    @abstractmethod
+    def bibtype(self) -> str:
+        """The BibTeX entry type for this item."""
 
-        By default, this is only this item's own ID, but subclasses can extend it; e.g., a volume's editors are also linked to the volume's frontmatter.
+    @property
+    @abstractmethod
+    def csltype(self) -> str:
+        """The [CSL type](https://docs.citationstyles.org/en/stable/specification.html#appendix-iii-types) for this item."""
+
+    @property
+    @abstractmethod
+    def citeproc_dict(self) -> dict[str, Any]:
+        """The citation object corresponding to this item for use with CiteProcJSON."""
+
+    @abstractmethod
+    def to_bibtex(self, with_abstract: bool = False) -> str:
+        """Generate a BibTeX entry for this item.
+
+        Arguments:
+            with_abstract: If True, includes the abstract in the BibTeX entry, if this item has one.
+
+        Returns:
+            The BibTeX entry for this item as a formatted string.
+
+        Raises:
+            ValueError: If 'bibkey' is set to [`constants.NO_BIBKEY`][acl_anthology.constants.NO_BIBKEY].
         """
-        return (self.full_id_tuple,)
+
+    @abstractmethod
+    def to_markdown_citation(self) -> str:
+        """Generate a brief citation (reference) in Markdown for this item.
+
+        Returns:
+            The generated citation reference as a single string with Markdown markup.
+        """
+
+    def to_citation(self, style: Optional[str] = None) -> str:
+        """Generate a citation (reference) for this item.
+
+        Arguments:
+            style: A path to a CSL file.  If None (default), uses the built-in ACL citation style.
+
+        Returns:
+            The generated citation reference as a single string with HTML markup.  See [`citeproc_render_html()`][acl_anthology.utils.citation.citeproc_render_html] for the rationale behind returning a single string here.
+        """
+        if style is None:
+            return render_acl_citation(self)
+        return citeproc_render_html(self.citeproc_dict, style)
+
+    def refresh_bibkey(self) -> str:
+        """Replace this item's bibkey with a unique, automatically-generated one.
+
+        Can be used to re-generate a bibkey after the title or author information has been modified.
+
+        Returns:
+            The new bibkey.  (May be identical to the current one.)
+        """
+        # Triggers the re-creation of the bibkey via on_setattr mechanism
+        self.bibkey = constants.NO_BIBKEY
+        return self.bibkey
 
     def get_namespec_for(self, person: Person) -> NameSpecification:
         """Find the NameSpecification on this item that refers to a given Person.
@@ -236,8 +309,7 @@ class CollectionItem(Generic[ParentT], ABC):
         for namespec in self.namespecs:
             namespec.normalize(skip_setter=True)
             person_index.ingest_namespec(namespec)
-        for item_id in self.namespec_item_ids:
-            person_index._add_to_index(self.namespecs, item_id)
+        person_index._add_to_index(self.namespecs, self.full_id_tuple)
 
     @property
     def ingest_date(self) -> datetime.date:

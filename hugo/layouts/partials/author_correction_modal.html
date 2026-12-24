@@ -4,13 +4,14 @@
 {{ $person_id := .ctx.Params.name }}
 {{ $is_verified := not (hasSuffix $person_id "/unverified") }}
 
-{{/* Papers as listed on the page, with the name this person appears under on each, and
+{{/* Papers and volumes as listed on the page, with the name this person appears under on each, and
      whether it links to them by ID ("linked") rather than by that name alone */}}
 {{ $canonical_name := trim (printf "%s %s" ($person.first | default "") $person.last) " " }}
 {{ $papers := slice }}
 {{ $has_unlinked := false }}
-{{ range $person.papers }}
-  {{ $paper := index (index hugo.Data.papers (index (split . "-") 0)) . }}
+{{ range $person.items }}
+  {{ $is_volume := isset hugo.Data.volumes . }}
+  {{ $paper := cond $is_volume (index hugo.Data.volumes .) (index (index hugo.Data.papers (index (split . "-") 0)) .) }}
   {{ if and (not $paper.retracted) (not $paper.removed) }}
     {{ $name := $canonical_name }}{{ $first := $person.first | default "" }}{{ $last := $person.last }}
     {{ $linked := false }}
@@ -25,13 +26,13 @@
     {{/* Citation: full author names, then venue and year from the short
          citation, e.g. "… (Su et al., EMNLP 2026)" -> "EMNLP 2026" */}}
     {{ $author_names := slice }}
-    {{ range $paper.author }}{{ $author_names = $author_names | append .full }}{{ end }}
+    {{ range ($paper.author | default $paper.editor) }}{{ $author_names = $author_names | append .full }}{{ end }}
     {{ $venue_year := replaceRE `^.*, ([^,]*)\)$` "$1" ($paper.citation | default "") }}
     {{ $citation := delimit $author_names ", " " and " }}
     {{ if ne $venue_year ($paper.citation | default "") }}{{ $citation = printf "%s (%s)" $citation $venue_year }}{{ end }}
     {{ $papers = $papers | append (dict
       "id" . "year" $paper.year "title" $paper.title "name" $name "first" $first "last" $last "linked" $linked "coauthors" $coauthors
-      "url" ($.ctx.Site.GetPage (printf "/papers/%s" .)).RelPermalink
+      "url" ($.ctx.Site.GetPage (printf "/%s/%s" (cond $is_volume "volumes" "papers") .)).RelPermalink
       "citation" $citation) }}
   {{ end }}
 {{ end }}

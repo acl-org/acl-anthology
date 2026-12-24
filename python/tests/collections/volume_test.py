@@ -17,6 +17,7 @@ from lxml import etree
 from pathlib import Path
 import pytest
 
+from acl_anthology import constants
 from acl_anthology.collections import Collection, Volume, VolumeType, Paper, PaperType
 from acl_anthology.files import PDFReference, URLReference
 from acl_anthology.people import (
@@ -49,12 +50,14 @@ test_cases_volume_xml = (
     <url type="website">https://2022.facl-conf.example.org</url>
     <url type="handbook">https://2022.facl-conf.example.org/handbook.pdf</url>
     <venue>facl</venue>
-  </meta>
-  <frontmatter>
-    <!-- https://aclanthology.org/2026.dummy-long.0/ -->
-    <pdf hash="56ea4e43"/>
     <bibkey>facl-2022-long</bibkey>
-  </frontmatter>
+  </meta>
+  <paper id="0" type="frontmatter">
+    <!-- https://aclanthology.org/2026.dummy-long.0/ -->
+    <title>Front Matter</title>
+    <pdf hash="56ea4e43"/>
+    <bibkey>pretto-etal-2022-front</bibkey>
+  </paper>
 </volume>
 """,
     """<volume id="demo" type="proceedings" ingest-date="2022-05-15">
@@ -71,12 +74,14 @@ test_cases_volume_xml = (
     <year>2022</year>
     <pdf hash="d92e3f4d"/>
     <venue>facl</venue>
-  </meta>
-  <frontmatter>
-    <!-- https://aclanthology.org/2026.dummy-demo.0/ -->
-    <pdf hash="ad64a7d9"/>
     <bibkey>facl-2022-demo</bibkey>
-  </frontmatter>
+  </meta>
+  <paper id="0" type="frontmatter">
+    <!-- https://aclanthology.org/2026.dummy-demo.0/ -->
+    <title>Front Matter</title>
+    <pdf hash="ad64a7d9"/>
+    <bibkey>ilyash-etal-2022-front</bibkey>
+  </paper>
 </volume>
 """,
     """<volume id="1" type="journal">
@@ -87,12 +92,14 @@ test_cases_volume_xml = (
     <venue>fcl</venue>
     <journal-volume>15</journal-volume>
     <journal-issue>1</journal-issue>
-  </meta>
-  <frontmatter>
-    <!-- https://aclanthology.org/2026.dummy-1.0/ -->
-    <pdf hash="363084f8"/>
     <bibkey>fcl-1989-linguistics</bibkey>
-  </frontmatter>
+  </meta>
+  <paper id="0" type="frontmatter">
+    <!-- https://aclanthology.org/2026.dummy-1.0/ -->
+    <title>Front Matter</title>
+    <pdf hash="363084f8"/>
+    <bibkey>nn-1989-front</bibkey>
+  </paper>
   <paper id="1">
     <!-- https://aclanthology.org/2026.dummy-1.1/ -->
     <title>Bracketing with Elastic Alignment, Adaptive Heuristics, and Analogy in Mind</title>
@@ -112,6 +119,7 @@ test_cases_volume_xml = (
     <year>1975</year>
     <venue>fcl</venue>
     <journal-title>American Journal of Fabricated Computational Linguistics</journal-title>
+    <bibkey>fcl-1975-4</bibkey>
   </meta>
 </volume>
 """,
@@ -127,6 +135,7 @@ test_cases_volume_xml = (
     <year>2019</year>
     <pdf hash="48102019"/>
     <venue>fcl</venue>
+    <bibkey>fcl-2019-75</bibkey>
   </meta>
 </volume>
 """,
@@ -138,6 +147,7 @@ def test_volume_minimum_attribs(anthology):
     volume = Volume(
         "6",
         parent,
+        bibkey="nn-volume",
         type=VolumeType.JOURNAL,
         booktitle="Lorem ipsum",
         venue_ids=["li"],
@@ -154,6 +164,7 @@ def test_volume_all_attribs(anthology):
     volume = Volume(
         id="long",
         parent=parent,
+        bibkey="nn-volume",
         type="proceedings",
         booktitle="Lorem ipsum",
         year="2023",
@@ -308,6 +319,7 @@ def test_volume_with_nonexistent_venue(anthology):
     volume = Volume(
         "42",
         parent,
+        bibkey="nn-volume",
         type=VolumeType.JOURNAL,
         booktitle="Lorem ipsum",
         venue_ids=["doesntexist"],
@@ -325,6 +337,7 @@ def test_volume_with_multiple_venues(anthology):
     volume = Volume(
         "1",
         parent,
+        bibkey="nn-volume",
         type=VolumeType.PROCEEDINGS,
         booktitle=volume_title,
         venue_ids=["facl", "flrec"],
@@ -749,12 +762,12 @@ def test_volume_create_paper_does_not_link_volume_editors(anthology):
     volume = anthology.get_volume("2022.facl-long")
     editor = volume.editors[0].resolve()
     paper = volume.create_paper(title="A paper without editors of its own")
-    # Volume editors are only linked to the volume and its frontmatter
+    # Volume editors are only linked to the volume
     assert paper.editors == volume.editors
     assert paper.full_id_tuple not in editor.item_ids
 
 
-def test_volume_create_frontmatter_links_volume_editors(anthology):
+def test_volume_create_frontmatter_does_not_link_volume_editors(anthology):
     collection = anthology.get_collection("2022.facl")
     volume = collection.create_volume(
         "newvol", title="New volume", editors=[NameSpec("Quist, Lena")]
@@ -764,12 +777,10 @@ def test_volume_create_frontmatter_links_volume_editors(anthology):
     frontmatter = volume.create_paper(
         title=volume.title, id="0", type=PaperType.FRONTMATTER
     )
-    assert editor.item_ids == {volume.full_id_tuple, frontmatter.full_id_tuple}
-    assert volume.namespec_item_ids == (
-        volume.full_id_tuple,
-        frontmatter.full_id_tuple,
-    )
-    assert frontmatter.get_namespec_for(editor) is volume.editors[0]
+    # Volume editors are only linked to the volume, not its frontmatter
+    assert editor.item_ids == {volume.full_id_tuple}
+    with pytest.raises(ValueError):
+        frontmatter.get_namespec_for(editor)
 
 
 def test_volume_create_paper_with_existing_explicit_author(anthology):
@@ -894,6 +905,7 @@ def test_volume_type_conversion(anthology):
     volume = Volume(
         6,
         parent,
+        bibkey="nn-volume",
         type="journal",
         booktitle="Lorem ipsum",
         journal_title="Foo bar",
@@ -912,6 +924,7 @@ def test_volume_type_validation(anthology):
     volume = Volume(
         "6",
         parent,
+        bibkey="nn-volume",
         type=VolumeType.JOURNAL,
         booktitle=volume_title,
         journal_title="Foo bar",
@@ -932,6 +945,7 @@ def test_volume_pdf_must_be_local(anthology):
         Volume(
             "6",
             parent,
+            bibkey="nn-volume",
             type=VolumeType.JOURNAL,
             booktitle=volume_title,
             journal_title="Foo bar",
@@ -941,6 +955,7 @@ def test_volume_pdf_must_be_local(anthology):
     volume = Volume(
         "6",
         parent,
+        bibkey="nn-volume",
         type=VolumeType.JOURNAL,
         booktitle=volume_title,
         journal_title="Foo bar",
@@ -957,6 +972,7 @@ def test_volume_pdf_name_must_match_full_id_if_given(anthology):
         Volume(
             "6",
             parent,
+            bibkey="nn-volume",
             type=VolumeType.JOURNAL,
             booktitle=volume_title,
             journal_title="Foo bar",
@@ -966,6 +982,7 @@ def test_volume_pdf_name_must_match_full_id_if_given(anthology):
     volume = Volume(
         "6",
         parent,
+        bibkey="nn-volume",
         type=VolumeType.JOURNAL,
         booktitle=volume_title,
         journal_title="Foo bar",
@@ -988,6 +1005,7 @@ def test_volume_urls_must_be_non_local(anthology):
         Volume(
             "6",
             parent,
+            bibkey="nn-volume",
             type=VolumeType.JOURNAL,
             booktitle=volume_title,
             journal_title="Foo bar",
@@ -997,6 +1015,7 @@ def test_volume_urls_must_be_non_local(anthology):
     volume = Volume(
         "6",
         parent,
+        bibkey="nn-volume",
         type=VolumeType.JOURNAL,
         booktitle=volume_title,
         journal_title="Foo bar",
@@ -1007,3 +1026,132 @@ def test_volume_urls_must_be_non_local(anthology):
     # Sanity check: non-local URLs are fine
     volume.urls = [("website", URLReference("https://example.com"))]
     assert volume.urls[0][1].name == "https://example.com"
+
+
+test_cases_volume_to_bibtex = (
+    # Proceedings with DOI
+    (
+        "2022.facl-demo",
+        """@proceedings{facl-2022-demo,
+    title = "Proceedings of the 60th Annual Fabricated Meeting on Computational Linguistics: System Demonstrations",
+    editor = "Ilyash, Petro  and
+      Haddad, Noor  and
+      Kildal, Farah",
+    month = may,
+    year = "2022",
+    address = "Porto, Portugal",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2022.facl-demo/",
+    doi = "10.18653/v1/2022.facl-demo"
+}""",
+    ),
+    # Journal issue without frontmatter
+    (
+        "Q89-3",
+        """@book{fcl-1989-3,
+    title = "Journal of Fabricated Computational Linguistics, Volume 15, Number 3, September 1989",
+    editor = "Doe, John",
+    month = sep,
+    year = "1989",
+    url = "https://aclanthology.org/Q89-3/"
+}""",
+    ),
+)
+
+
+@pytest.mark.parametrize("full_id, expected", test_cases_volume_to_bibtex)
+def test_volume_to_bibtex(anthology, full_id, expected):
+    volume = anthology.get_volume(full_id)
+    assert volume.to_bibtex() == expected
+
+
+test_cases_volume_citation = (
+    # Proceedings
+    (
+        "2022.facl-short",
+        'Selin Aksoy, Dario Pretto, and Nadia Ferris. 2022. <i><a href="https://aclanthology.org/2022.facl-short/">Proceedings of the 60th Annual Fabricated Meeting on Computational Linguistics (Volume 2: Short Papers)</a></i>. Association for Computational Linguistics, Porto, Portugal.',
+        "[Proceedings of the 60th Annual Fabricated Meeting on Computational Linguistics (Volume 2: Short Papers)](https://aclanthology.org/2022.facl-short/) (Aksoy et al., FACL 2022)",
+    ),
+    # Journal issue without editors
+    (
+        "Q89-4",
+        '<i><a href="https://aclanthology.org/Q89-4/">Journal of Fabricated Computational Linguistics, Volume 15, Number 4, December 1989</a></i>. 1989.',
+        "[Journal of Fabricated Computational Linguistics, Volume 15, Number 4, December 1989](https://aclanthology.org/Q89-4/) (FCL 1989)",
+    ),
+)
+
+
+@pytest.mark.parametrize("full_id, expected, _", test_cases_volume_citation)
+def test_volume_to_citation(anthology, full_id, expected, _):
+    volume = anthology.get_volume(full_id)
+    assert volume.to_citation() == expected
+
+
+@pytest.mark.parametrize("full_id, _, expected", test_cases_volume_citation)
+def test_volume_to_markdown_citation(anthology, full_id, _, expected):
+    volume = anthology.get_volume(full_id)
+    assert volume.to_markdown_citation() == expected
+
+
+def test_volume_citeproc_dict(anthology):
+    volume = anthology.get_volume("2022.facl-demo")
+    assert volume.citeproc_dict == {
+        "id": "facl-2022-demo",
+        "title": "Proceedings of the 60th Annual Fabricated Meeting on Computational Linguistics: System Demonstrations",
+        "type": "book",
+        "editor": [
+            {"family": "Ilyash", "given": "Petro"},
+            {"family": "Haddad", "given": "Noor"},
+            {"family": "Kildal", "given": "Farah"},
+        ],
+        "publisher": "Association for Computational Linguistics",
+        "publisher-place": "Porto, Portugal",
+        "issued": {"date-parts": [["2022"]]},
+        "URL": "https://aclanthology.org/2022.facl-demo/",
+        "DOI": "10.18653/v1/2022.facl-demo",
+    }
+
+
+def test_volume_without_bibkey_can_be_loaded_but_not_saved(anthology):
+    volume_element = etree.fromstring(test_cases_volume_xml[4])
+    meta = volume_element.find("meta")
+    meta.remove(meta.find("bibkey"))
+    parent = Collection("2026.dummy", CollectionIndexStub(anthology), Path("."))
+    volume = Volume.from_xml(parent, meta)
+    assert volume.bibkey == constants.NO_BIBKEY
+    with pytest.raises(ValueError):
+        volume.to_xml()
+
+
+def test_collection_create_volume_generates_bibkey(anthology):
+    collection = anthology.get_collection("2022.facl")
+    volume = collection.create_volume("newvol", title="New volume", venue_ids=["facl"])
+    assert volume.bibkey == "facl-2022-newvol"
+    assert anthology.get_by_bibkey("facl-2022-newvol") is volume
+    frontmatter = volume.create_paper(
+        title=volume.title, id="0", type=PaperType.FRONTMATTER
+    )
+    # Frontmatter gets a bibkey like any other paper
+    assert frontmatter.bibkey == "nn-2022-new"
+
+
+def test_collection_create_volume_with_duplicate_bibkey(anthology):
+    collection = anthology.get_collection("2022.facl")
+    with pytest.raises(ValueError):
+        collection.create_volume(
+            "newvol", title="New volume", venue_ids=["facl"], bibkey="facl-2022-long"
+        )
+    assert "newvol" not in collection
+
+
+def test_volume_frontmatter_is_identified_by_type(anthology):
+    volume = anthology.get_volume("K06-1")
+    assert volume.frontmatter is None
+    # Frontmatter does not need to have ID "0"
+    first = volume.create_paper(title="Front Matter", type=PaperType.FRONTMATTER)
+    assert first.id != "0"
+    assert volume.has_frontmatter
+    assert volume.frontmatter is first
+    # With several frontmatter, the first one is returned
+    volume.create_paper(title="Program Committee", type=PaperType.FRONTMATTER)
+    assert volume.frontmatter is first

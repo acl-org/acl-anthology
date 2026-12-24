@@ -129,12 +129,9 @@ def main(args):
         xml_file = get_xml_file(args.anthology_id)
         collection_id, volume_id, paper_id = deconstruct_anthology_id(args.anthology_id)
         tree = ET.parse(xml_file)
-        if paper_id == "0":
-            paper = tree.getroot().find(f"./volume[@id='{volume_id}']/frontmatter")
-        else:
-            paper = tree.getroot().find(
-                f"./volume[@id='{volume_id}']/paper[@id='{paper_id}']"
-            )
+        paper = tree.getroot().find(
+            f"./volume[@id='{volume_id}']/paper[@id='{paper_id}']"
+        )
 
         if paper is None:
             print(f"Couldn't find paper {args.anthology_id}!", file=sys.stderr)

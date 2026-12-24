@@ -187,7 +187,7 @@ event (`ws-2020`), as well as the EMNLP 2020 event.
 
 ### Working with BibTeX entries
 
-To generate the BibTeX entry for a paper, simply call [`Paper.to_bibtex()`][acl_anthology.collections.paper.Paper.to_bibtex]:
+To generate the BibTeX entry for a paper or volume, simply call [`to_bibtex()`][acl_anthology.collections.collectionitem.CollectionItem.to_bibtex]:
 
 ```pycon
 >>> paper = anthology.get("2022.acl-long.220")
@@ -217,10 +217,10 @@ To also include the abstract in the BibTeX entry:
 >>> print(paper.to_bibtex(with_abstract=True))
 ```
 
-You can also find a paper by its citation key:
+You can also find a paper or volume by its citation key:
 
 ```pycon
->>> paper = anthology.get_paper_by_bibkey("kitaev-etal-2022-learned")
+>>> paper = anthology.get_by_bibkey("kitaev-etal-2022-learned")
 >>> print(paper.full_id)
 2022.acl-long.220
 ```

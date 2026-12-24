@@ -43,7 +43,9 @@ from ..utils.attrs import (
     into_str_tuple,
     track_modifications,
 )
+from ..utils.citation import render_markdown_citation
 from ..utils.ids import AnthologyIDTuple
+from ..utils.latex import make_bibtex_entry
 from .collectionitem import ContainerItem, _update_person_itemids
 from .event import Event
 from .paper import Paper
@@ -51,6 +53,7 @@ from .types import EventLink, VolumeType
 
 if TYPE_CHECKING:
     from ..sigs import SIG
+    from ..utils.latex import SerializableAsBibTeX
     from . import Collection, Event
 
 
@@ -158,6 +161,7 @@ class Volume(ContainerItem["Collection", Paper]):
     Attributes: Required Attributes:
         id: The ID of this volume (e.g. "1" or "main").
         parent: The collection this volume belongs to.
+        bibkey: Bibliography key, e.g. for BibTeX.  Must be unique across all items in the Anthology.
         type: Value indicating the type of publication, e.g., journal or conference proceedings.
         title: The title of the volume. (Aliased to `booktitle` for initialization.)
         year: The year of publication.
@@ -257,8 +261,11 @@ class Volume(ContainerItem["Collection", Paper]):
 
     @property
     def frontmatter(self) -> Paper | None:
-        """Returns the volume's frontmatter, if any."""
-        return self.data.get(constants.FRONTMATTER_ID)
+        """Returns the volume's frontmatter, if any.
+
+        By convention, a volume has at most one frontmatter, which is listed first.  If there are several, this returns the first one.
+        """
+        return next((paper for paper in self.papers() if paper.is_frontmatter), None)
 
     @property
     def collection(self) -> Collection:
@@ -278,7 +285,7 @@ class Volume(ContainerItem["Collection", Paper]):
     @property
     def has_frontmatter(self) -> bool:
         """True if this volume has frontmatter."""
-        return constants.FRONTMATTER_ID in self.data
+        return self.frontmatter is not None
 
     @property
     def is_workshop(self) -> bool:
@@ -295,16 +302,6 @@ class Volume(ContainerItem["Collection", Paper]):
     def web_url(self) -> str:
         """The URL of this volume's landing page on the ACL Anthology website."""
         return cast(str, config["volume_page_template"]).format(self.full_id)
-
-    @property
-    def namespec_item_ids(self) -> tuple[AnthologyIDTuple, ...]:
-        """IDs of all items that the persons in [`namespecs`][acl_anthology.collections.collectionitem.CollectionItem.namespecs] should be linked to.
-
-        For volumes, this includes the volume's frontmatter, if it exists, as volume editors are considered the authors of the frontmatter.
-        """
-        if (frontmatter := self.frontmatter) is not None:
-            return (self.full_id_tuple, frontmatter.full_id_tuple)
-        return (self.full_id_tuple,)
 
     @property
     def journal_title(self) -> Optional[str]:
@@ -432,18 +429,82 @@ class Volume(ContainerItem["Collection", Paper]):
             )
             raise exc
 
-    def to_bibtex(self) -> str:
+    @property
+    def bibtype(self) -> str:
+        """The BibTeX entry type for this volume."""
+        match self.type:
+            case VolumeType.JOURNAL:
+                return "book"
+            case VolumeType.PROCEEDINGS:
+                return "proceedings"
+            case _:  # pragma: no cover
+                raise ValueError(f"Unknown volume type: {self.type}")
+
+    @property
+    def csltype(self) -> str:
+        """The [CSL type](https://docs.citationstyles.org/en/stable/specification.html#appendix-iii-types) for this volume."""
+        return "book"
+
+    @property
+    def citeproc_dict(self) -> dict[str, Any]:
+        """The citation object corresponding to this volume for use with CiteProcJSON."""
+        data: dict[str, Any] = {
+            "id": self.bibkey,
+            "title": self.title.as_text(),
+            "type": self.csltype,
+            "editor": [namespec.citeproc_dict for namespec in self.editors],
+            "publisher": self.publisher,
+            "publisher-place": self.address,
+            # TODO: month currently not included
+            "issued": {"date-parts": [[self.year]]},
+            "URL": self.web_url,
+            "DOI": self.doi,
+            "ISBN": self.isbn,
+        }
+        return {k: v for k, v in data.items() if v is not None}
+
+    def to_bibtex(self, with_abstract: bool = False) -> str:
         """Generate a BibTeX entry for this volume.
 
+        Arguments:
+            with_abstract: Has no effect, as volumes have no abstracts.
+
         Returns:
-            The BibTeX entry for this volume as a formatted string.  Currently, this is simply the frontmatter's BibTeX.
+            The BibTeX entry for this volume as a formatted string.
 
         Raises:
-            Exception: If this volume has no frontmatter.
+            ValueError: If 'bibkey' is set to [`constants.NO_BIBKEY`][acl_anthology.constants.NO_BIBKEY].
         """
-        if self.frontmatter is None:  # pragma: no cover
-            raise Exception("Cannot generate BibTeX for volume without frontmatter.")
-        return self.frontmatter.to_bibtex()
+        if self.bibkey == constants.NO_BIBKEY:  # pragma: no cover
+            raise ValueError("Cannot generate BibTeX entry without bibkey")
+        # Note: Fields are added in the order in which they will appear in the
+        # BibTeX entry, for reproducibility
+        bibtex_fields: list[tuple[str, SerializableAsBibTeX]] = [
+            ("title", self.title),
+            ("editor", self.editors),
+            ("month", self.month),
+            ("year", self.year),
+            ("address", self.address),
+            ("publisher", self.publisher),
+            ("url", self.web_url),
+            ("doi", self.doi),
+            ("ISBN", self.isbn),
+        ]
+        return make_bibtex_entry(self.bibtype, self.bibkey, bibtex_fields)
+
+    def to_markdown_citation(self) -> str:
+        """Generate a brief citation (reference) in Markdown for this volume.
+
+        Returns:
+            The generated citation reference as a single string with Markdown markup.
+        """
+        return render_markdown_citation(
+            self.title.as_text(),
+            self.web_url,
+            self.editors,
+            self.venue_acronym,
+            self.year,
+        )
 
     def generate_paper_id(self) -> str:
         """Generate a paper ID that is not yet taken in this volume.
@@ -499,9 +560,6 @@ class Volume(ContainerItem["Collection", Paper]):
         paper._register_namespecs()
 
         self.data[id] = paper
-        if paper.is_frontmatter:
-            # Volume editors are also linked to the frontmatter
-            self.root.people._add_to_index(self.namespecs, paper.full_id_tuple)
         self.parent.is_modified = True
         return paper
 
@@ -525,6 +583,9 @@ class Volume(ContainerItem["Collection", Paper]):
                 cast(str, volume.get("type"))
             ),  # 'type' required by schema
             "parent": parent,
+            # Volumes without <bibkey> are not valid according to the schema,
+            # but we still load them so a bibkey can be generated for them
+            "bibkey": constants.NO_BIBKEY,
             "editors": [],
             "sig_ids": [],
             "venue_ids": [],
@@ -536,6 +597,7 @@ class Volume(ContainerItem["Collection", Paper]):
             tag = str(element.tag)
             if tag in (
                 "address",
+                "bibkey",
                 "doi",
                 "isbn",
                 "month",
@@ -574,7 +636,12 @@ class Volume(ContainerItem["Collection", Paper]):
 
         Returns:
             A serialization of this volume as a `<volume>` block in the Anthology XML format.
+
+        Raises:
+            ValueError: If 'bibkey' is set to [`constants.NO_BIBKEY`][acl_anthology.constants.NO_BIBKEY].
         """
+        if self.bibkey == constants.NO_BIBKEY:  # pragma: no cover
+            raise ValueError("Cannot serialize a Volume without bibkey")
         volume = E.volume(id=self.id, type=self.type.value)
         if self._ingest_date is not None:
             volume.set("ingest-date", self._ingest_date)
@@ -614,6 +681,7 @@ class Volume(ContainerItem["Collection", Paper]):
                 meta.append(getattr(E, tag.replace("_", "-"))(value))
         if self._journal_title is not None:
             meta.append(getattr(E, "journal-title")(self._journal_title))
+        meta.append(E.bibkey(self.bibkey))
         volume.append(meta)
 
         if with_papers:
