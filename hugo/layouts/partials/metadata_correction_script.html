@@ -1,0 +1,322 @@
+{{/* Script for the "Fix data" metadata correction dialog (see
+     metadata_correction_modal.html), shared by paper and volume pages.
+     Parameters:
+       kind:         "paper" or "volume"
+       anthology_id: ID of the item being corrected
+       title_raw:    current title as XML
+       people:       current authors (papers) or editors (volumes), as Hugo person dicts
+       abstract_raw: current abstract as XML (papers only)
+       urls:         current URLs, from which "Resource" links are taken (papers only)
+       pdf:          PDF to verify the changes against
+       snapshot_id:  ID whose thumbnail to show for verification (optional)
+*/}}
+<script>
+  const paper_params = {
+    anthology_id: "{{ .anthology_id }}",
+    title: "{{ .title_raw }}",
+    authors: [
+      {{ range $index, $author := .people }}
+      {
+        first: "{{ .first }}",
+        last: "{{ .last }}",
+        id: "{{ .id }}"
+      }{{ if ne (add $index 1) (len $.people) }},{{ end }}
+      {{ end }}
+    ],
+    abstract: "{{ .abstract_raw }}",
+    resources: [
+      {{ range .urls }}{{ if eq .type "Resource" }}"{{ .url }}",{{ end }}{{ end }}
+    ]
+  };
+
+  // Volumes have no abstract or code/data links in this dialog
+  const HAS_PAPER_FIELDS = {{ eq .kind "paper" }};
+
+  // Must match the pattern for <url type="resource"> in data/xml/schema.rnc
+  const RESOURCE_URL_PREFIXES = ["https://github.com/", "https://zenodo.org/", "https://doi.org/10.5281/zenodo."];
+
+  const deleted_authors = [];
+
+  // Initial authors data
+  function showMetadataDialog() {
+    // Populate the modal with current values
+    document.getElementById("paperIdSpan").textContent = paper_params.anthology_id;
+    document.getElementById("paperTitle").value = paper_params.title;
+    if (HAS_PAPER_FIELDS) {
+      document.getElementById("paperAbstract").value = paper_params.abstract;
+      document.getElementById("paperResources").value = paper_params.resources.join("\n");
+    }
+    document.getElementById("paperPDF").href = "{{ .pdf }}";
+    {{ with .snapshot_id }}
+    document.getElementById("paperSnapshot").href = "https://aclanthology.org/thumb/{{ . }}-trimmed.jpg";
+    document.getElementById("paperSnapshotImg").src = "https://aclanthology.org/thumb/{{ . }}-trimmed.jpg";
+    {{ else }}
+    document.getElementById("paperSnapshot").parentElement.hidden = true;
+    {{ end }}
+
+    const container = document.getElementById("authorsContainer");
+    container.innerHTML = "";
+    paper_params.authors.forEach((author, idx) => {
+      container.appendChild(createAuthorRow(author.first, author.last, author.id));
+    });
+
+    refreshAuthorList();
+
+    const modal = new bootstrap.Modal(document.getElementById('metadataModal'));
+    modal.show();
+
+    // Just call Sortable on your container after you’ve populated it:
+    new Sortable(document.getElementById('authorsContainer'), {
+      animation: 150, // a nice animation
+      ghostClass: 'sortable-ghost'
+    });
+  }
+
+  // Dragstart: store the element being dragged
+  authorsContainer.addEventListener('dragstart', (e) => {
+    const row = e.target.closest('.author-row');
+    if (row) {
+      draggedElement = row;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', 'reordering'); // required to initiate drag
+    }
+  });
+
+  // Dragover: allow drop
+  authorsContainer.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+  });
+
+  // Drop: Insert the dragged element before the hovered row if found
+  authorsContainer.addEventListener('drop', (e) => {
+    e.preventDefault();
+    const targetRow = e.target.closest('.author-row');
+    if (targetRow && targetRow !== draggedElement) {
+      authorsContainer.insertBefore(draggedElement, targetRow);
+    } else if (!targetRow) {
+      // If dropped outside any specific row, append to the end
+      authorsContainer.appendChild(draggedElement);
+    }
+    draggedElement = null;
+    refreshAuthorList();
+  });
+
+  function createAuthorRow(first, last, id) {
+    // Create the container for the entire row
+    const row = document.createElement('div');
+    row.className = 'row g-0 g-lg-2 mb-2 author-row align-items-center';
+    row.draggable = true;
+    row.ondragstart = dragAuthor;
+
+    // Group drag handle and first name column
+    const grabberCol = document.createElement('div');
+    grabberCol.className = 'col-auto pe-1';
+
+    const handle = document.createElement('span');
+    handle.className = 'drag-handle';
+    handle.textContent = '⋮';
+    handle.style = "padding: 0 2px";
+    // Note: If you don't want to restrict dragging to the handle, remove handle.draggable
+    handle.draggable = true;
+
+    grabberCol.appendChild(handle);
+
+    // First name column
+    const firstNameCol = document.createElement('div');
+    firstNameCol.className = 'col-10 col-lg-4';
+
+    const firstName = document.createElement('input');
+    firstName.type = 'text';
+    firstName.placeholder = 'First name';
+    firstName.className = 'form-control';
+    firstName.value = first;
+    firstName.oninput = () => refreshAuthorList();
+
+    firstNameCol.appendChild(firstName);
+    grabberCol.appendChild(firstNameCol);
+
+    // Last name column
+    const lastNameCol = document.createElement('div');
+    lastNameCol.className = 'col-10 col-lg-4 mt-2 mt-lg-0';
+
+    const lastName = document.createElement('input');
+    lastName.type = 'text';
+    lastName.placeholder = 'Last name';
+    lastName.className = 'form-control';
+    lastName.value = last;
+    lastName.oninput = () => refreshAuthorList();
+
+    lastNameCol.appendChild(lastName);
+
+    // Add a hidden form control for author ID
+    const idInput = document.createElement('input');
+    idInput.type = 'hidden';
+    idInput.value = id;
+    lastNameCol.appendChild(idInput);
+
+    // Delete button column
+    const delCol = document.createElement('div');
+    delCol.className = 'col-auto ms-lg-auto text-end';
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'btn btn-sm btn-danger';
+    delBtn.textContent = 'X';
+    delBtn.onclick = () => { deleteAuthor(row, first, last, id); };
+
+    delCol.appendChild(delBtn);
+
+    // Append all columns to the row
+    row.appendChild(grabberCol);
+    row.appendChild(firstNameCol);
+    row.appendChild(lastNameCol);
+    row.appendChild(delCol);
+
+    return row;
+  }
+
+  function addAuthor() {
+    const container = document.getElementById('authorsContainer');
+    container.appendChild(createAuthorRow("", "", "##ADDED##", ""));
+  }
+
+  function deleteAuthor(row, first, last, id) {
+    row.remove();
+    const deletion_record = {
+      first: first,
+      last: last,
+      current_id: id
+    };
+    deleted_authors.push(deletion_record);
+    refreshAuthorList();
+  }
+
+  function refreshAuthorList() {
+    const container = document.getElementById('authorsContainer');
+    var authors = "";
+    for (authorRow of container.children) {
+      const first = authorRow.children[1].children[0].value.trim();
+      const last = authorRow.children[2].children[0].value.trim();
+      var firstHTML = document.createElement('span');
+      var lastHTML = document.createElement('b');
+      firstHTML.textContent = first;
+      lastHTML.textContent = last;
+      authors += firstHTML.innerHTML.trim() + "  " + lastHTML.outerHTML.trim() + "; "
+    }
+    document.getElementById("paperAuthorList").innerHTML = "<span>" + authors.slice(0, -2) + "</span>";
+  }
+
+  // Drag & Drop functions for authors
+  let draggedAuthor = null;
+  function dragAuthor(ev) {
+    ev.dataTransfer.setData('text/plain', '');
+    draggedAuthor = ev.currentTarget;
+  }
+  function allowDrop(ev) {
+    ev.preventDefault();
+  }
+  function dropAuthor(ev) {
+    ev.preventDefault();
+    if (ev.target.id === "authorsContainer" || ev.target.parentNode.id === "authorsContainer") {
+      const container = document.getElementById("authorsContainer");
+      // Insert before the target row if we dropped on a row, otherwise at the end
+      if (ev.target.classList && ev.target.classList.contains('author-row')) {
+        container.insertBefore(draggedAuthor, ev.target);
+      } else if (ev.target.parentNode.classList && ev.target.parentNode.classList.contains('author-row')) {
+        container.insertBefore(draggedAuthor, ev.target.parentNode);
+      } else {
+        container.appendChild(draggedAuthor);
+      }
+      refreshAuthorList();
+    }
+  }
+
+  // New function to handle submission
+  function submitMetadataCorrection() {
+    // make sure the pdfCorrectionCheck box is checked
+    if (!document.getElementById("pdfCorrectionCheck").checked) {
+      alert("Please check the box to confirm that these changes match the PDF.");
+      return;
+    }
+
+    const newTitle = document.getElementById("paperTitle").value.trim();
+    const newAbstract = HAS_PAPER_FIELDS ? document.getElementById("paperAbstract").value.trim() : paper_params.abstract;
+
+    // One resource URL per line; drop blank lines and duplicates
+    const newResources = HAS_PAPER_FIELDS ? [...new Set(
+      document.getElementById("paperResources").value.split("\n").map((x) => x.trim()).filter((x) => x)
+    )] : paper_params.resources;
+    const badResources = newResources.filter((x) => !RESOURCE_URL_PREFIXES.some((p) => x.startsWith(p)) || /\s/.test(x));
+    if (badResources.length > 0) {
+      alert("Code/data links must start with one of:\n  " + RESOURCE_URL_PREFIXES.join("\n  ") + "\n\nInvalid:\n  " + badResources.join("\n  "));
+      return;
+    }
+
+    const authorRows = document.querySelectorAll("#authorsContainer .author-row");
+    const newAuthors = [];
+    authorRows.forEach(row => {
+      const inputs = row.querySelectorAll("input");
+      newAuthors.push({
+        "first": inputs[0].value.trim(),
+        "last": inputs[1].value.trim(),
+        "current_id": inputs[2].value
+      });
+    });
+
+    // Compare original values to current values
+    const updatedParams = {
+      anthology_id: paper_params.anthology_id
+    }
+
+    if (newTitle !== paper_params.title) {
+      updatedParams.title = newTitle;
+    }
+
+    if (newAbstract !== paper_params.abstract) {
+      updatedParams.abstract = newAbstract;
+    }
+
+    if (JSON.stringify(newResources) !== JSON.stringify(paper_params.resources)) {
+      updatedParams.resources = newResources;
+    }
+
+    const oldAuthorString = JSON.stringify(paper_params.authors);
+    const newAuthorString = JSON.stringify(newAuthors);
+    if (newAuthorString != oldAuthorString) {
+      updatedParams.authors = newAuthors;
+      updatedParams.authors_old = paper_params.authors.map((x) => x.first + "  " + x.last).join(" | ");
+      updatedParams.authors_new = newAuthors.map((x) => x.first + "  " + x.last).join(" | ");
+    }
+
+    if (deleted_authors.length>0) {
+      updatedParams.deleted_authors = deleted_authors;
+    }
+
+    if (Object.keys(updatedParams).length === 1) {
+      // ensure it's not just the anthology_id in the dictionary
+      alert("No changes detected.");
+      return;
+    }
+
+    // Same assembly as original code
+    const baseurl = "https://github.com/acl-org/acl-anthology/issues/new?template=99-bulk-metadata-correction.yml";
+    const issue_title = "Metadata correction for {{ .anthology_id }}";
+    const labels = "metadata,correction";
+    const who = "anthology-assist";
+    const param_string = "```json\n" + JSON.stringify(updatedParams, null, 2) + "\n```";
+
+    const url = baseurl + `&title=${encodeURIComponent(issue_title)}&assignee=${encodeURIComponent(who)}&labels=${encodeURIComponent(labels)}&data=` + encodeURIComponent(param_string);
+
+    // Display an error if the URL length string is too long
+    /*
+    // TODO: find actual cutoff length
+    if (url.length > 2000) {
+      alert(`The correction string URL is too long to submit (${url.length} chars). Please open a manual correction request at https://github.com/acl-org/acl-anthology/issues/new`);
+      return;
+    }
+    */
+
+    window.open(url, "_blank");
+  }
+</script>

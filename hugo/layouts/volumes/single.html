@@ -3,6 +3,28 @@
 
 {{ define "javascript" }}
 {{ partial "citation_scripts.html" . }}
+{{ $volume := index hugo.Data.volumes .Params.anthology_id }}
+{{/* Verify against the frontmatter (title page, list of editors) if there is one */}}
+{{ $frontmatter_id := "" }}
+{{ $pdf := $volume.pdf }}
+{{ with $volume.papers }}
+  {{ $first_id := index . 0 }}
+  {{ $first := index (index hugo.Data.papers (index (split $first_id "-") 0)) $first_id }}
+  {{ if $first.is_frontmatter }}
+    {{ $frontmatter_id = $first_id }}
+    {{ with $first.pdf }}{{ $pdf = . }}{{ end }}
+  {{ end }}
+{{ end }}
+{{ partial "metadata_correction_script.html" (dict
+  "kind" "volume"
+  "anthology_id" .Params.anthology_id
+  "title_raw" $volume.title_raw
+  "people" (default slice $volume.editor)
+  "abstract_raw" ""
+  "urls" slice
+  "pdf" $pdf
+  "snapshot_id" $frontmatter_id
+) }}
 {{ end }}
 
 {{ define "main" }}
@@ -144,8 +166,14 @@
       <a class="btn btn-secondary" href="https://www.semanticscholar.org/search?{{ (querify "q" $paper.title) | safeURL }}" title="Search for '{{ $paper.title | htmlEscape }}' on Semantic Scholar">
         <i class="ai ai-semantic-scholar"></i><span class="ps-sm-2 d-none d-sm-inline">Search</span>
       </a>
+      <a class="btn btn-warning d-flex flex-wrap justify-content-center" href=#
+        title="Correct problems with the volume title and list of editors" onclick="showMetadataDialog()" aria-label="Suggest a correction for this volume's metadata">
+        <span class="d-none d-sm-inline"><i class="fas fa-edit"></i></span>
+        <span class="ps-md-2">Fix data</span>
+      </a>
     </div>
   </div>
+  {{ partial "metadata_correction_modal.html" (dict "kind" "volume") }}
   <hr />
 
   {{ if $paper.has_abstracts }}
