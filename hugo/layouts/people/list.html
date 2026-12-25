@@ -67,7 +67,6 @@
   </dl>
 
   {{ with hugo.Data.honors }}
-  {{ with .honorees }}
   <a class="acl-people-honors" href="{{ relref $ "/honors" }}">
     {{ partial "honors/laurel-icon.html" }}
     <span>
@@ -80,7 +79,6 @@
     </span>
     <i class="fas fa-arrow-right fa-sm" aria-hidden="true"></i>
   </a>
-  {{ end }}
   {{ end }}
 
   {{ with $stats.first_paper_year_hist }}

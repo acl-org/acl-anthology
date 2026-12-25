@@ -1,3 +1,4 @@
+{{ $honorees := hugo.Data.honors | default dict }}
 {{ range $person_id, $person := hugo.Data.people }}
    {{ $page := dict
       "kind" "page"
@@ -9,7 +10,7 @@
       "dates" (dict "date" (time.AsTime $person.latest_ingest_date))
    }}
    {{ $.AddPage $page }}
-   {{ if or (where hugo.Data.honors.honorees "id" $person_id) $person.award_papers }}
+   {{ if or $person.award_papers (isset $honorees $person_id) }}
       {{ $awards_page := dict
          "kind" "page"
          "layout" "awards"

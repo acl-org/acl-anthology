@@ -6,18 +6,7 @@
 {{ define "main" }}
 {{ $person := index hugo.Data.people .Params.name }}
 {{ $is_verified := not (hasSuffix $person.slug "/unverified") }}
-{{ $fellow_matches := slice }}
-{{ $lifetime_award_matches := slice }}
-{{ $service_award_matches := slice }}
-{{ $paper_award_count := 0 }}
-{{ with $person.award_papers }}
-  {{ $paper_award_count = len . }}
-{{ end }}
-{{ with hugo.Data.honors }}
-  {{ $fellow_matches = where .people "id" $person.slug }}
-  {{ $lifetime_award_matches = where .lifetime_achievement_awards "id" $person.slug }}
-  {{ $service_award_matches = where .distinguished_service_awards "id" $person.slug }}
-{{ end }}
+{{ $honoree := index (hugo.Data.honors | default dict) $person.slug | default dict }}
 <section id="main">
   <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
     <h2 id="title" class="flex-grow-1 mb-0">
@@ -36,22 +25,23 @@
           <i class="fas fa-question-circle fa-xs align-middle text-secondary ms-1"></i>
         </a>
       {{ end }}
-      {{ range first 1 $fellow_matches }}
-        <a class="acl-honoree-author-icon" href="{{ relref $ (printf "/people/%s/awards" $person.slug) }}" title="ACL Fellow, inducted {{ .year }}" aria-label="ACL Fellow, inducted {{ .year }}">
+      {{ with $honoree.fellow_year }}
+        <a class="acl-honoree-author-icon" href="{{ relref $ (printf "/people/%s/awards" $person.slug) }}" title="ACL Fellow, inducted {{ . }}" aria-label="ACL Fellow, inducted {{ . }}">
           {{ partial "honors/laurel-icon.html" "fa-xs align-middle ms-1" }}
         </a>
       {{ end }}
-      {{ range first 1 $lifetime_award_matches }}
-        <a class="acl-lifetime-award-author-icon" href="{{ relref $ (printf "/people/%s/awards" $person.slug) }}" title="ACL Lifetime Achievement Award, {{ .year }}" aria-label="ACL Lifetime Achievement Award, {{ .year }}">
+      {{ with $honoree.lifetime_achievement_award_year }}
+        <a class="acl-lifetime-award-author-icon" href="{{ relref $ (printf "/people/%s/awards" $person.slug) }}" title="ACL Lifetime Achievement Award, {{ . }}" aria-label="ACL Lifetime Achievement Award, {{ . }}">
           <i class="fas fa-trophy fa-xs align-middle ms-1" aria-hidden="true"></i>
         </a>
       {{ end }}
-      {{ range first 1 $service_award_matches }}
-        <a class="acl-service-award-author-icon" href="{{ relref $ (printf "/people/%s/awards" $person.slug) }}" title="{{ .award_name }}, {{ .year }}" aria-label="{{ .award_name }}, {{ .year }}">
+      {{ with $honoree.distinguished_service_award_year }}
+        <a class="acl-service-award-author-icon" href="{{ relref $ (printf "/people/%s/awards" $person.slug) }}" title="{{ $honoree.distinguished_service_award_name }}, {{ . }}" aria-label="{{ $honoree.distinguished_service_award_name }}, {{ . }}">
           <i class="fas fa-wrench fa-xs align-middle ms-1" aria-hidden="true"></i>
         </a>
       {{ end }}
-      {{ if $paper_award_count }}
+      {{ with $person.award_papers }}
+        {{ $paper_award_count := len . }}
         {{ $paper_award_title := printf "Author of %d award-winning paper%s" $paper_award_count (cond (eq $paper_award_count 1) "" "s") }}
         <a class="acl-paper-award-author-icon" href="{{ relref $ (printf "/people/%s/awards" $person.slug) }}" title="{{ $paper_award_title }}" aria-label="{{ $paper_award_title }}">
           <i class="fas fa-award fa-xs align-middle ms-1" aria-hidden="true"></i>

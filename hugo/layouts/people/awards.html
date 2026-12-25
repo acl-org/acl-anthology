@@ -1,10 +1,6 @@
 {{ define "main" }}
 {{ $person := index hugo.Data.people .Params.name }}
-{{ $honorees := where hugo.Data.honors.honorees "id" .Params.name }}
-{{ $honoree := dict }}
-{{ range first 1 $honorees }}
-  {{ $honoree = . }}
-{{ end }}
+{{ $honoree := index (hugo.Data.honors | default dict) .Params.name | default dict }}
 
 {{ $awards := slice }}
 {{ with $honoree.fellow_year }}

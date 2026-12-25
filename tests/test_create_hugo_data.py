@@ -38,7 +38,6 @@ from bin.create_hugo_data import (
     newly_ingested_years,
     paper_to_dict,
     person_items,
-    publication_decades,
     venue_to_dict,
     volume_to_dict,
 )
@@ -53,27 +52,6 @@ from acl_anthology.people import Name
 @pytest.fixture(scope="module")
 def anthology():
     return Anthology.from_within_repo()
-
-
-def test_publication_decades_group_years_and_scale_per_author():
-    decades = publication_decades(Counter({1998: 1, 2001: 2, 2004: 8}))
-
-    assert [decade["label"] for decade in decades] == ["1990s", "2000s"]
-    assert all(len(decade["years"]) == 10 for decade in decades)
-    assert [year["year"] for year in decades[0]["years"]] == list(range(1990, 2000))
-    assert {
-        year["year"]: year["level"] for decade in decades for year in decade["years"]
-    } == {
-        **dict.fromkeys(range(1990, 1998), 0),
-        1998: 1,
-        1999: 0,
-        2000: 0,
-        2001: 1,
-        2002: 0,
-        2003: 0,
-        2004: 4,
-        **dict.fromkeys(range(2005, 2010), 0),
-    }
 
 
 def test_awarded_paper_ids_filters_unawarded_papers():
@@ -105,14 +83,16 @@ def test_honoree_name_key_sorts_by_surname_then_given_name():
     ]
 
 
-def test_acl_fellows_are_complete_resolved_and_have_timelines(anthology):
+def test_acl_fellows_are_complete_and_resolved(anthology):
     static_path = Path(__file__).parent.parent / "hugo" / "static"
-
-    data = honors_to_dict(anthology)
-    fellows = data["people"]
+    fellows = [
+        honoree
+        for honoree in honors_to_dict(anthology).values()
+        if "fellow_year" in honoree
+    ]
 
     assert len(fellows) == 118
-    assert {fellow["year"] for fellow in fellows} == set(range(2011, 2027))
+    assert {fellow["fellow_year"] for fellow in fellows} == set(range(2011, 2027))
     assert len({fellow["id"] for fellow in fellows}) == len(fellows)
     assert all(anthology.get_person(fellow["id"]) is not None for fellow in fellows)
     assert all(fellow["reason"].startswith("For ") for fellow in fellows)
@@ -130,55 +110,19 @@ def test_acl_fellows_are_complete_resolved_and_have_timelines(anthology):
         with Image.open(photo_path) as photo:
             assert photo.format == "WEBP"
             assert photo.size == (400, 600)
-    assert all(
-        fellow["timeline_available"] == ("/unverified" not in fellow["id"])
-        for fellow in fellows
-    )
-    roster_order = [
-        (-fellow["year"], honoree_name_key(anthology.people[fellow["id"]]))
-        for fellow in fellows
-    ]
-    assert roster_order == sorted(roster_order)
-
-    timeline_fellows = [fellow for fellow in fellows if fellow["timeline_available"]]
-    assert all(
-        all(len(decade["years"]) == 10 for decade in fellow["publication_decades"])
-        for fellow in timeline_fellows
-    )
-    assert all(
-        all(
-            year["level"] == 0 if year["count"] == 0 else 1 <= year["level"] <= 4
-            for decade in fellow["publication_decades"]
-            for year in decade["years"]
-        )
-        for fellow in timeline_fellows
-    )
-    assert all(
-        max(
-            year["level"]
-            for decade in fellow["publication_decades"]
-            for year in decade["years"]
-        )
-        == 4
-        for fellow in timeline_fellows
-    )
-    assert all(
-        "publication_decades" not in fellow
-        for fellow in fellows
-        if not fellow["timeline_available"]
-    )
 
 
-def test_honors_awards_are_complete_and_interspersed(anthology):
+def test_honors_export_has_one_record_per_recipient(anthology):
     static_path = Path(__file__).parent.parent / "hugo" / "static"
-    data = honors_to_dict(anthology)
-    fellows = data["people"]
-    awards = data["lifetime_achievement_awards"]
-    service_awards = data["distinguished_service_awards"]
-    honorees = data["honorees"]
+    honorees = honors_to_dict(anthology)
+    lifetime_year = "lifetime_achievement_award_year"
+    service_year = "distinguished_service_award_year"
+    awards = [honoree for honoree in honorees.values() if lifetime_year in honoree]
+    service_awards = [honoree for honoree in honorees.values() if service_year in honoree]
 
     recipients = [person for person in anthology.people.values() if person.honors]
-    assert {person.id for person in recipients} == {honoree["id"] for honoree in honorees}
+    assert honorees.keys() == {person.id for person in recipients}
+    assert all(person_id == honoree["id"] for person_id, honoree in honorees.items())
     assert all(person.is_explicit for person in recipients)
     source_honors = [honor for person in recipients for honor in person.honors]
     assert Counter(honor.kind for honor in source_honors) == {
@@ -189,55 +133,33 @@ def test_honors_awards_are_complete_and_interspersed(anthology):
     assert all(
         honor.source and honor.source.startswith("https://") for honor in source_honors
     )
-    assert len(fellows) == 118
     assert len(awards) == 24
     assert len(service_awards) == 6
     assert len(honorees) == 130
-    assert len({honoree["id"] for honoree in honorees}) == len(honorees)
     alphabetical_honorees = sorted(
-        honorees, key=lambda honoree: honoree["alphabetical_rank"]
+        honorees.values(), key=lambda honoree: honoree["alphabetical_rank"]
     )
     assert [honoree["id"] for honoree in alphabetical_honorees] == [
         person.id for person in sorted(recipients, key=honoree_name_key)
     ]
-    assert {award["year"] for award in awards} == set(range(2002, 2026))
-    assert all(award["honor"] == "lifetime-achievement-award" for award in awards)
+    assert {award[lifetime_year] for award in awards} == set(range(2002, 2026))
     assert all(award["photo"].startswith("images/honors/") for award in awards)
     assert all(award["photo_source"].startswith("http") for award in awards)
     for award in awards:
         with Image.open(static_path / award["photo"]) as photo:
             assert photo.format == "WEBP"
             assert photo.size == (400, 600)
-    assert [honoree["year"] for honoree in honorees] == sorted(
-        (honoree["year"] for honoree in honorees), reverse=True
+    assert all(
+        honoree["year"]
+        == max(
+            honoree.get(key, 0) for key in ("fellow_year", lifetime_year, service_year)
+        )
+        for honoree in honorees.values()
     )
-    for year in range(2011, 2026):
-        year_honorees = [honoree for honoree in honorees if honoree["year"] == year]
-        if any(
-            honoree.get("lifetime_achievement_award_year") == year
-            for honoree in year_honorees
-        ):
-            assert year_honorees[0]["lifetime_achievement_award_year"] == year
-
-    dual_honorees = [honoree for honoree in honorees if honoree["honor"] == "both"]
-    assert len(dual_honorees) == 13
-    assert all("fellow_year" in honoree for honoree in dual_honorees)
-    assert all("lifetime_achievement_award_year" in honoree for honoree in dual_honorees)
-    assert (
-        next(honoree for honoree in dual_honorees if honoree["id"] == "eugene-charniak")[
-            "year"
-        ]
-        == 2011
-    )
-    assert (
-        next(honoree for honoree in dual_honorees if honoree["id"] == "barbara-j-grosz")[
-            "year"
-        ]
-        == 2019
-    )
-    assert {
-        fellow["year"] for fellow in fellows if fellow["id"] == "barbara-j-grosz"
-    } == {2019}
+    assert sum("fellow_year" in award for award in awards) == 13
+    assert honorees["eugene-charniak"]["year"] == 2011
+    assert honorees["barbara-j-grosz"]["fellow_year"] == 2019
+    assert honorees["barbara-j-grosz"][lifetime_year] == 2017
 
     article_awards = [
         award
@@ -252,7 +174,7 @@ def test_honors_awards_are_complete_and_interspersed(anthology):
         assert paper is not None
         assert award["talk_title"] in str(paper.title)
 
-    awards_by_year = {award["year"]: award for award in awards}
+    awards_by_year = {award[lifetime_year]: award for award in awards}
     assert awards_by_year[2014]["talk_url"] == (
         "https://aclanthology.org/2014.acl-laa.1.mp4"
     )
@@ -260,7 +182,7 @@ def test_honors_awards_are_complete_and_interspersed(anthology):
     assert all("talk_url" not in awards_by_year[year] for year in (2002, 2003))
     assert awards_by_year[2018]["photo"] == "images/honors/mark-steedman.webp"
 
-    assert {award["year"]: award["id"] for award in service_awards} == {
+    assert {award[service_year]: award["id"] for award in service_awards} == {
         2019: "min-yen-kan",
         2020: "graeme-hirst",
         2021: "lillian-lee",
@@ -269,28 +191,25 @@ def test_honors_awards_are_complete_and_interspersed(anthology):
         2025: "julia-hirschberg",
     }
     assert all(
-        award["award_name"] == "ACL Distinguished Service Award"
+        award["distinguished_service_award_name"] == "ACL Distinguished Service Award"
         for award in service_awards
-        if award["year"] <= 2022
+        if award[service_year] <= 2022
     )
     assert all(
-        award["award_name"] == "ACL Dragomir Radev Distinguished Service Award"
+        award["distinguished_service_award_name"]
+        == "ACL Dragomir Radev Distinguished Service Award"
         for award in service_awards
-        if award["year"] >= 2023
+        if award[service_year] >= 2023
     )
     assert all(
-        award["award_url"].startswith("https://www.aclweb.org/")
+        award["distinguished_service_award_url"].startswith("https://www.aclweb.org/")
         for award in service_awards
     )
-    assert all(award["reason"].startswith("For ") for award in service_awards)
     assert all(
-        next(honoree for honoree in honorees if honoree["id"] == award["id"])[
-            "distinguished_service_award_year"
-        ]
-        == award["year"]
+        award["distinguished_service_award_reason"].startswith("For ")
         for award in service_awards
     )
-    min_yen_kan = next(award for award in service_awards if award["id"] == "min-yen-kan")
+    min_yen_kan = honorees["min-yen-kan"]
     assert min_yen_kan["photo"] == "images/honors/min-yen-kan.webp"
     assert min_yen_kan["photo_source"] == "https://www.comp.nus.edu.sg/~kanmy/"
     with Image.open(static_path / min_yen_kan["photo"]) as photo:

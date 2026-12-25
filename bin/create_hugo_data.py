@@ -33,7 +33,7 @@ Options:
 """
 
 from docopt import docopt
-from collections import Counter, defaultdict
+from collections import Counter
 from datetime import date, timedelta
 from functools import cache
 from typing import Any, Iterable
@@ -57,7 +57,7 @@ from acl_anthology.collections import CollectionItem, Paper
 from acl_anthology.collections.types import EventLink, PaperDeletionType, VolumeType
 from acl_anthology.collections.volume import Volume
 from acl_anthology.constants import UNKNOWN_INGEST_DATE
-from acl_anthology.people import Person
+from acl_anthology.people import Person, PersonHonor
 from acl_anthology.utils.logging import setup_rich_logging
 from acl_anthology.utils.ids import is_verified_person_id
 from acl_anthology.utils.text import (
@@ -120,40 +120,6 @@ def make_progress():
     return Progress(*columns, console=primary_console)
 
 
-def author_publications_by_year(papers):
-    """Count an author's papers by publication year."""
-    return Counter(
-        int(paper.year) for paper in papers if paper.year and paper.year.isdigit()
-    )
-
-
-def publication_decades(counts):
-    """Group yearly publication counts into decade rows with relative intensities."""
-    if not counts:
-        return []
-
-    first_decade = min(counts) // 10 * 10
-    last_decade = max(counts) // 10 * 10
-    max_count = max(counts.values())
-    return [
-        {
-            "label": f"{decade}s",
-            "years": [
-                {
-                    "count": count,
-                    "level": min(4, (count * 4 + max_count - 1) // max_count)
-                    if count
-                    else 0,
-                    "year": year,
-                }
-                for year in range(decade, decade + 10)
-                for count in (counts.get(year, 0),)
-            ],
-        }
-        for decade in range(first_decade, last_decade + 1, 10)
-    ]
-
-
 def honoree_name_key(person):
     def fold_name(part):
         return "".join(
@@ -164,179 +130,6 @@ def honoree_name_key(person):
 
     name = person.canonical_name
     return fold_name(name.last), fold_name(name.first or ""), person.id
-
-
-def acl_honor_cohorts(anthology):
-    """Group the people index's honors by kind and year, then sort by name."""
-    cohorts = defaultdict(lambda: defaultdict(list))
-    for person in anthology.people.values():
-        for honor in person.honors:
-            cohorts[honor.kind][honor.year].append((person, honor))
-    for recipients_by_year in cohorts.values():
-        for recipients in recipients_by_year.values():
-            recipients.sort(key=lambda recipient: honoree_name_key(recipient[0]))
-    return cohorts
-
-
-def load_fellows(cohorts):
-    """Load ACL Fellows and enrich them with data from their author pages."""
-    fellows = []
-    seen_ids = set()
-    for year, entries in cohorts.items():
-        for person, honor in entries:
-            person_id = person.id
-            reason = honor.reason
-            if not isinstance(reason, str) or not reason.strip():
-                log.error(f"Missing citation for ACL Fellow: {person_id}")
-                continue
-
-            if person_id in seen_ids:
-                log.error(f"Duplicate ACL Fellow: {person_id}")
-                continue
-            seen_ids.add(person_id)
-
-            canonical_name = person.canonical_name
-            papers = list(person.papers())
-            publication_counts = author_publications_by_year(papers)
-            timeline_available = person.is_explicit and "/unverified" not in person_id
-            fellow = {
-                "_publication_counts": publication_counts,
-                "honor": "fellow",
-                "id": person_id,
-                "initials": "".join(
-                    part[0]
-                    for part in (canonical_name.first, canonical_name.last)
-                    if part
-                ),
-                "name": canonical_name.as_full(),
-                "reason": reason.strip(),
-                "timeline_available": timeline_available,
-                "year": year,
-            }
-            for key in HONOR_PHOTO_FIELDS:
-                if value := getattr(honor, key):
-                    fellow[key] = value
-            fellows.append(fellow)
-
-    return sorted(fellows, key=lambda fellow: -fellow["year"])
-
-
-def load_lifetime_achievement_awards(cohorts, fellows):
-    """Load ACL Lifetime Achievement Award recipients and acceptance speeches."""
-    fellow_photos = {
-        fellow["id"]: {key: fellow[key] for key in HONOR_PHOTO_FIELDS if key in fellow}
-        for fellow in fellows
-    }
-    awards = []
-    seen_ids = set()
-    for year, entries in cohorts.items():
-        for person, honor in entries:
-            person_id = person.id
-            if person_id in seen_ids:
-                log.error(
-                    f"Duplicate ACL Lifetime Achievement Award recipient: {person_id}"
-                )
-                continue
-            seen_ids.add(person_id)
-
-            if bool(honor.talk_title) != bool(honor.talk_url):
-                log.error(
-                    f"Incomplete ACL Lifetime Achievement Award talk for {person_id}"
-                )
-                continue
-
-            canonical_name = person.canonical_name
-            publication_counts = author_publications_by_year(person.papers())
-            award = {
-                "_publication_counts": publication_counts,
-                "honor": "lifetime-achievement-award",
-                "id": person_id,
-                "initials": "".join(
-                    part[0]
-                    for part in (canonical_name.first, canonical_name.last)
-                    if part
-                ),
-                "name": canonical_name.as_full(),
-                "timeline_available": person.is_explicit
-                and "/unverified" not in person_id,
-                "year": year,
-            }
-            award.update(fellow_photos.get(person_id, {}))
-            for key in (
-                *HONOR_PHOTO_FIELDS,
-                "talk_title",
-                "talk_url",
-                "video_url",
-            ):
-                if value := getattr(honor, key):
-                    award[key] = value
-            awards.append(award)
-
-    return sorted(awards, key=lambda award: -award["year"])
-
-
-def load_distinguished_service_awards(cohorts, fellows):
-    """Load ACL Distinguished Service Award recipients."""
-    fellow_photos = {
-        fellow["id"]: {key: fellow[key] for key in HONOR_PHOTO_FIELDS if key in fellow}
-        for fellow in fellows
-    }
-    awards = []
-    seen_ids = set()
-    for year, entries in cohorts.items():
-        for person, honor in entries:
-            person_id = person.id
-            if person_id in seen_ids:
-                log.error(
-                    f"Duplicate ACL Distinguished Service Award recipient: {person_id}"
-                )
-                continue
-            seen_ids.add(person_id)
-
-            award_url = honor.award_url
-            if not isinstance(award_url, str) or not award_url.startswith("https://"):
-                log.error(
-                    f"Missing ACL Distinguished Service Award announcement for {person_id}"
-                )
-                continue
-            reason = honor.reason
-            if not isinstance(reason, str) or not reason.strip():
-                log.error(
-                    f"Missing ACL Distinguished Service Award citation for {person_id}"
-                )
-                continue
-
-            canonical_name = person.canonical_name
-            publication_counts = author_publications_by_year(person.papers())
-            award_name = (
-                "ACL Dragomir Radev Distinguished Service Award"
-                if year >= 2023
-                else "ACL Distinguished Service Award"
-            )
-            award = {
-                "_publication_counts": publication_counts,
-                "award_name": award_name,
-                "award_url": award_url,
-                "honor": "distinguished-service-award",
-                "id": person_id,
-                "initials": "".join(
-                    part[0]
-                    for part in (canonical_name.first, canonical_name.last)
-                    if part
-                ),
-                "name": canonical_name.as_full(),
-                "reason": reason.strip(),
-                "timeline_available": person.is_explicit
-                and "/unverified" not in person_id,
-                "year": year,
-            }
-            award.update(fellow_photos.get(person_id, {}))
-            for key in HONOR_PHOTO_FIELDS:
-                if value := getattr(honor, key):
-                    award[key] = value
-            awards.append(award)
-
-    return sorted(awards, key=lambda award: -award["year"])
 
 
 @cache
@@ -1037,89 +830,91 @@ def export_people(anthology: Anthology, builddir, dryrun):
             progress.update(task, advance=100)
 
 
-def honors_to_dict(anthology):
-    """Build the ACL honors data structure consumed by Hugo."""
-    cohorts = acl_honor_cohorts(anthology)
-    fellows = load_fellows(cohorts["acl-fellow"])
-    lifetime_awards = load_lifetime_achievement_awards(
-        cohorts["acl-lifetime-achievement-award"], fellows
+def honoree_to_dict(person: Person) -> dict[str, Any]:
+    """Build the display record for a person's supported ACL honors."""
+    data: dict[str, Any] = {}
+    honors: dict[str, PersonHonor] = {}
+    for honor in person.honors:
+        if honor.kind in honors:
+            log.error(f"Duplicate {honor.kind} for {person.id}")
+            continue
+
+        match honor.kind:
+            case "acl-fellow":
+                if not (reason := (honor.reason or "").strip()):
+                    log.error(f"Missing citation for ACL Fellow: {person.id}")
+                    continue
+                data.update(fellow_year=honor.year, reason=reason)
+            case "acl-lifetime-achievement-award":
+                if bool(honor.talk_title) != bool(honor.talk_url):
+                    log.error(
+                        f"Incomplete Lifetime Achievement Award talk for {person.id}"
+                    )
+                    continue
+                data["lifetime_achievement_award_year"] = honor.year
+                for key in ("talk_title", "talk_url", "video_url"):
+                    if value := getattr(honor, key):
+                        data[key] = value
+            case "acl-distinguished-service-award":
+                if not (honor.award_url or "").startswith("https://"):
+                    log.error(
+                        f"Missing Distinguished Service Award announcement for {person.id}"
+                    )
+                    continue
+                if not (reason := (honor.reason or "").strip()):
+                    log.error(
+                        f"Missing Distinguished Service Award citation for {person.id}"
+                    )
+                    continue
+                data.update(
+                    distinguished_service_award_year=honor.year,
+                    distinguished_service_award_name=(
+                        "ACL Dragomir Radev Distinguished Service Award"
+                        if honor.year >= 2023
+                        else "ACL Distinguished Service Award"
+                    ),
+                    distinguished_service_award_reason=reason,
+                    distinguished_service_award_url=honor.award_url,
+                )
+            case _:
+                continue
+        honors[honor.kind] = honor
+
+    if not honors:
+        return {}
+
+    name = person.canonical_name
+    data.update(
+        id=person.id,
+        name=name.as_full(),
+        initials="".join(part[0] for part in (name.first, name.last) if part),
+        year=max(honor.year for honor in honors.values()),
     )
-    service_awards = load_distinguished_service_awards(
-        cohorts["acl-distinguished-service-award"], fellows
+    for kind in (
+        "acl-fellow",
+        "acl-lifetime-achievement-award",
+        "acl-distinguished-service-award",
+    ):
+        if portrait := honors.get(kind):
+            for key in HONOR_PHOTO_FIELDS:
+                if value := getattr(portrait, key):
+                    data[key] = value
+            break
+    return data
+
+
+def honors_to_dict(anthology: Anthology) -> dict[str, dict[str, Any]]:
+    """Index the Hugo honoree records by person ID."""
+    recipients = sorted(
+        (person for person in anthology.people.values() if person.honors),
+        key=honoree_name_key,
     )
-    for honoree in [*fellows, *lifetime_awards, *service_awards]:
-        counts = honoree.pop("_publication_counts")
-        if honoree["timeline_available"]:
-            honoree["publication_decades"] = publication_decades(counts)
-
-    honorees_by_id = {
-        fellow["id"]: {
-            **fellow,
-            "fellow_year": fellow["year"],
-            "_sort_as_lifetime_award": False,
-        }
-        for fellow in fellows
-    }
-    for award in lifetime_awards:
-        if honoree := honorees_by_id.get(award["id"]):
-            honoree["honor"] = "both"
-            honoree["lifetime_achievement_award_year"] = award["year"]
-            for key in ("talk_title", "talk_url", "video_url"):
-                if key in award:
-                    honoree[key] = award[key]
-            if award["year"] >= honoree["year"]:
-                honoree["year"] = award["year"]
-                honoree["_sort_as_lifetime_award"] = True
-        else:
-            honorees_by_id[award["id"]] = {
-                **award,
-                "lifetime_achievement_award_year": award["year"],
-                "_sort_as_lifetime_award": True,
-            }
-
-    for award in service_awards:
-        if honoree := honorees_by_id.get(award["id"]):
-            honoree["distinguished_service_award_name"] = award["award_name"]
-            honoree["distinguished_service_award_reason"] = award["reason"]
-            honoree["distinguished_service_award_year"] = award["year"]
-            honoree["distinguished_service_award_url"] = award["award_url"]
-            if award["year"] > honoree["year"]:
-                honoree["year"] = award["year"]
-        else:
-            honorees_by_id[award["id"]] = {
-                **award,
-                "distinguished_service_award_name": award["award_name"],
-                "distinguished_service_award_reason": award["reason"],
-                "distinguished_service_award_year": award["year"],
-                "distinguished_service_award_url": award["award_url"],
-                "_sort_as_lifetime_award": False,
-            }
-
-    alphabetical_ids = sorted(
-        honorees_by_id,
-        key=lambda person_id: honoree_name_key(anthology.people[person_id]),
-    )
-    for rank, person_id in enumerate(alphabetical_ids):
-        honorees_by_id[person_id]["alphabetical_rank"] = rank
-
-    honorees = sorted(
-        honorees_by_id.values(),
-        key=lambda honoree: (
-            -honoree["year"],
-            not honoree["_sort_as_lifetime_award"],
-            honoree["alphabetical_rank"],
-        ),
-    )
-    for honoree in honorees:
-        honoree.pop("_sort_as_lifetime_award")
-
-    return {
-        "cohorts": sorted({fellow["year"] for fellow in fellows}, reverse=True),
-        "honorees": honorees,
-        "lifetime_achievement_awards": lifetime_awards,
-        "distinguished_service_awards": service_awards,
-        "people": fellows,
-    }
+    honorees: dict[str, dict[str, Any]] = {}
+    for person in recipients:
+        if honoree := honoree_to_dict(person):
+            honoree["alphabetical_rank"] = len(honorees)
+            honorees[person.id] = honoree
+    return honorees
 
 
 def export_honors(anthology, builddir, dryrun):
