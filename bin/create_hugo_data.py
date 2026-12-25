@@ -154,8 +154,15 @@ def publication_decades(counts):
 
 
 def honoree_name_key(person):
+    def fold_name(part):
+        return "".join(
+            char
+            for char in unicodedata.normalize("NFD", part.casefold())
+            if not unicodedata.combining(char)
+        )
+
     name = person.canonical_name
-    return name.last.casefold(), (name.first or "").casefold(), person.id
+    return fold_name(name.last), fold_name(name.first or ""), person.id
 
 
 def acl_honor_cohorts(anthology):
@@ -1086,12 +1093,19 @@ def honors_to_dict(anthology):
                 "_sort_as_lifetime_award": False,
             }
 
+    alphabetical_ids = sorted(
+        honorees_by_id,
+        key=lambda person_id: honoree_name_key(anthology.people[person_id]),
+    )
+    for rank, person_id in enumerate(alphabetical_ids):
+        honorees_by_id[person_id]["alphabetical_rank"] = rank
+
     honorees = sorted(
         honorees_by_id.values(),
         key=lambda honoree: (
             -honoree["year"],
             not honoree["_sort_as_lifetime_award"],
-            honoree_name_key(anthology.people[honoree["id"]]),
+            honoree["alphabetical_rank"],
         ),
     )
     for honoree in honorees:

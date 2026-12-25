@@ -29,6 +29,7 @@ from bin.create_hugo_data import (
     export_author_metrics,
     export_homepage_stats,
     export_venue_index,
+    honoree_name_key,
     honors_to_dict,
     homepage_venue_group,
     homepage_venue_sort_key,
@@ -44,6 +45,7 @@ from acl_anthology import Anthology, config
 from acl_anthology.collections.types import EventLink
 from acl_anthology.constants import UNKNOWN_INGEST_DATE
 from acl_anthology.files import VideoReference
+from acl_anthology.people import Name
 
 
 @pytest.fixture(scope="module")
@@ -83,6 +85,24 @@ def test_awarded_paper_ids_filters_unawarded_papers():
     assert awarded_paper_ids(papers) == ["2025.test.2", "2025.test.4"]
 
 
+def test_honoree_name_key_sorts_by_surname_then_given_name():
+    people = [
+        SimpleNamespace(id="alex-sproat", canonical_name=Name("Alex", "Sproat")),
+        SimpleNamespace(
+            id="zoe-sparck-jones", canonical_name=Name("Zo\u00eb", "Sp\u00e4rck Jones")
+        ),
+        SimpleNamespace(
+            id="ana-sparck-jones", canonical_name=Name("Ana", "Sp\u00e4rck Jones")
+        ),
+    ]
+
+    assert [person.id for person in sorted(people, key=honoree_name_key)] == [
+        "ana-sparck-jones",
+        "zoe-sparck-jones",
+        "alex-sproat",
+    ]
+
+
 def test_acl_fellows_are_complete_resolved_and_have_timelines(anthology):
     static_path = Path(__file__).parent.parent / "hugo" / "static"
 
@@ -113,7 +133,7 @@ def test_acl_fellows_are_complete_resolved_and_have_timelines(anthology):
         for fellow in fellows
     )
     roster_order = [
-        (-fellow["year"], anthology.people[fellow["id"]].canonical_name.last.casefold())
+        (-fellow["year"], honoree_name_key(anthology.people[fellow["id"]]))
         for fellow in fellows
     ]
     assert roster_order == sorted(roster_order)
@@ -172,6 +192,12 @@ def test_honors_awards_are_complete_and_interspersed(anthology):
     assert len(service_awards) == 6
     assert len(honorees) == 130
     assert len({honoree["id"] for honoree in honorees}) == len(honorees)
+    alphabetical_honorees = sorted(
+        honorees, key=lambda honoree: honoree["alphabetical_rank"]
+    )
+    assert [honoree["id"] for honoree in alphabetical_honorees] == [
+        person.id for person in sorted(recipients, key=honoree_name_key)
+    ]
     assert {award["year"] for award in awards} == set(range(2002, 2026))
     assert all(award["honor"] == "lifetime-achievement-award" for award in awards)
     assert all(award["photo"].startswith("images/honors/") for award in awards)
