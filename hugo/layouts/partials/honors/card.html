@@ -1,8 +1,6 @@
 {{ $page := .page }}
 {{ $honoree := .honoree }}
-<article class="acl-honoree-card acl-honoree-card--{{ $honoree.honor }}
-  {{- if $honoree.lifetime_achievement_award_year }} acl-honoree-card--has-lifetime-award{{ end }}
-  {{- if $honoree.distinguished_service_award_year }} acl-honoree-card--has-service-award{{ end }}"
+<article class="acl-honoree-card acl-honoree-card--{{ $honoree.honor }}"
   data-honoree-name="{{ $honoree.name }}" data-honoree-year="{{ $honoree.year }}">
   <figure class="acl-honoree-photo">
     <div class="acl-honoree-portrait">
