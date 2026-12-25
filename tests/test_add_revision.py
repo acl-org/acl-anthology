@@ -106,6 +106,7 @@ def test_main_uses_erratum_type_from_issue(tmp_path: Path) -> None:
     paper = MagicMock()
     paper.revisions = ()
     paper.errata = ()
+    paper.is_frontmatter = False
     anthology.get_paper.return_value = paper
 
     with (

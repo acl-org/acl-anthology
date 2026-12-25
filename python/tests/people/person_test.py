@@ -145,9 +145,9 @@ def test_person_orcid(anthology_stub):
 def test_person_papers_unverified(anthology):
     person = anthology.get_person(UNVERIFIED_PID_FORMAT.format(pid="petra-lindholm"))
     assert person.canonical_name == Name("Petra", "Lindholm")
-    assert len(person.item_ids) == 3
-    assert len(list(person.anthology_items())) == 3
-    assert len(list(person.papers())) == 2
+    assert len(person.item_ids) == 2
+    assert len(list(person.anthology_items())) == 2
+    assert len(list(person.papers())) == 1
     assert len(list(person.volumes())) == 1
 
 
@@ -163,6 +163,18 @@ def test_person_namespecs(anthology):
         assert len(list(person.namespecs())) == len(person.item_ids)
         for namespec in person.namespecs():
             assert namespec.resolve() is person
+
+
+def test_person_volume_editor_not_linked_to_frontmatter(anthology):
+    # Regression test for #8283
+    volume = anthology.get_volume("2022.facl-long")
+    assert volume.frontmatter is not None
+    person = volume.editors[-1].resolve()
+    namespecs = [ns for ns in person.namespecs() if ns.parent is volume]
+    assert namespecs == [volume.editors[-1]]
+    assert not any(ns.parent is volume.frontmatter for ns in person.namespecs())
+    assert volume in person.volumes()
+    assert volume.frontmatter not in person.papers()
 
 
 def test_person_change_id(anthology):
@@ -257,9 +269,9 @@ def test_person_make_explicit_skip_setting_ids(anthology):
     assert not anthology.collections["Q89"].is_modified
     assert not anthology.collections["K06"].is_modified
     assert not anthology.collections["2022.facl"].is_modified
-    # Person still has three papers resolving to them
-    assert len(person.item_ids) == 3
-    assert len(list(person.namespecs())) == 3
+    # Person still has two items resolving to them
+    assert len(person.item_ids) == 2
+    assert len(list(person.namespecs())) == 2
 
 
 def test_person_make_explicit_skip_setting_ids_updates_item_ids(anthology):

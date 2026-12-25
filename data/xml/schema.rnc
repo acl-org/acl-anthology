@@ -68,9 +68,10 @@ Talk = element talk {
  }
 
 Paper = element paper {
-  attribute id { xsd:positiveInteger },
+  # ID 0 is conventionally used for a volume's frontmatter
+  attribute id { xsd:nonNegativeInteger },
   attribute ingest-date { xsd:date }?,
-  attribute type { xsd:string }?,
+  attribute type { "frontmatter" | "backmatter" }?,
   (element abstract { MarkupText }?
    & attachment*
    & element bibkey { bibtex-key }
@@ -136,16 +137,7 @@ Meta = element meta {
    & element journal-volume { xsd:string }?
    & element journal-issue { xsd:string }?
    & element journal-title { xsd:string }?
-  )
-}
-Frontmatter = element frontmatter {
-  (pdf?
-   & url*
-   & element pages { text }?
    & element bibkey { bibtex-key }
-   & Revision*
-   & attachment*
-   & element doi { xsd:anyURI }?
   )
 }
 Volume = element volume {
@@ -153,7 +145,6 @@ Volume = element volume {
   attribute type { "journal" | "proceedings" },
   attribute ingest-date { xsd:date }?,
   Meta,
-  Frontmatter?,
   Paper*
 }
 Event = element event {
