@@ -18,9 +18,6 @@ from datetime import date
 import re
 from typing import Final
 
-FRONTMATTER_ID: Final = "0"
-"""Paper ID that signals that a paper is frontmatter."""
-
 NO_BIBKEY: Final = "__NO_BIBKEY__"
 """Sentinel value to be set on a newly created paper, before its bibkey is generated."""
 

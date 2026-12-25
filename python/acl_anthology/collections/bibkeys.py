@@ -18,7 +18,7 @@ from attrs import define, field
 import re
 from rich.progress import track
 from slugify import slugify
-from typing import Iterable, TYPE_CHECKING
+from typing import Any, Iterable, TYPE_CHECKING
 
 from .. import constants
 from ..config import primary_console
@@ -27,7 +27,9 @@ from ..exceptions import AnthologyDuplicateIDError
 from ..text import StopWords
 from ..utils.attrs import attach_custom_repr
 from ..utils.logging import get_logger
+from .collectionitem import CollectionItem
 from .paper import Paper
+from .volume import Volume
 
 if TYPE_CHECKING:
     from .collection import Collection
@@ -43,10 +45,10 @@ BIBKEY_MAX_NAMES = 2
 
 @attach_custom_repr
 @define
-class BibkeyIndex(SlottedDict[Paper]):
-    """Index object which collects citation keys for all papers.
+class BibkeyIndex(SlottedDict[CollectionItem[Any]]):
+    """Index object which collects citation keys for all items in the Anthology.
 
-    Provides dictionary-like functionality mapping bibkeys to [Paper][acl_anthology.collections.collection.Paper] objects in the Anthology.
+    Provides dictionary-like functionality mapping bibkeys to [CollectionItem][acl_anthology.collections.collectionitem.CollectionItem] objects (e.g. papers and volumes) in the Anthology.
 
     Attributes:
         parent: The parent CollectionIndex instance to which this index belongs.
@@ -58,31 +60,31 @@ class BibkeyIndex(SlottedDict[Paper]):
         init=False, default=False, metadata={"repr_omit_if": True}
     )
 
-    def generate_bibkey(self, paper: Paper) -> str:
-        """Generate a unique bibkey for the given paper.
+    def generate_bibkey(self, item: CollectionItem[Any]) -> str:
+        """Generate a unique bibkey for the given item.
 
         Parameters:
-            paper: The paper for which a bibkey should be generated.
+            item: The item (e.g. paper or volume) for which a bibkey should be generated.
 
         Returns:
             The generated bibkey.
 
         Important:
-            Calling this function will _not change_ the paper's bibkey nor add the bibkey to the index.  Use [`Paper.refresh_bibkey()`][acl_anthology.collections.paper.Paper.refresh_bibkey] to automatically generate and set a bibkey for a paper.
+            Calling this function will _not change_ the item's bibkey nor add the bibkey to the index.  Use [`refresh_bibkey()`][acl_anthology.collections.collectionitem.CollectionItem.refresh_bibkey] to automatically generate and set a bibkey for an item.
         """
         if not self.is_data_loaded:
             self.load()
 
         title_words = None
 
-        if paper.is_frontmatter:
-            # Proceedings volumes/frontmatter use {venue}-{year}-{volume_id}
-            bibkey = (
-                f"{slugify(paper.parent.venue_acronym)}-{paper.year}-{paper.volume_id}"
-            )
-        else:
+        if isinstance(item, Volume):
+            # Volumes use {venue}-{year}-{volume_id}; the venue acronym excludes
+            # "ws", so can be empty if that is the only venue
+            venue = slugify(item.venue_acronym) or "ws"
+            bibkey = f"{venue}-{item.year}-{item.id}"
+        elif isinstance(item, Paper):
             # Generate slugified author string, using '-etal' if necessary
-            namespecs = paper.authors if paper.authors else paper.editors
+            namespecs = item.authors if item.authors else item.editors
             if not namespecs:
                 bibnames = "nn"
             elif len(namespecs) > BIBKEY_MAX_NAMES:
@@ -93,17 +95,19 @@ class BibkeyIndex(SlottedDict[Paper]):
             # Generate slugified and filtered list of title words
             title_words = [
                 word
-                for word in slugify(paper.title.as_text()).split("-")
+                for word in slugify(item.title.as_text()).split("-")
                 if not StopWords.contains(word)
             ]
             # Edge case: ensure title_words is never empty
             if not title_words:
                 title_words = [
-                    word for word in slugify(paper.title.as_text()).split("-")
+                    word for word in slugify(item.title.as_text()).split("-")
                 ] + ["0"]
 
             # Regular papers use {authors}-{year}-{first_title_words}
-            bibkey = f"{bibnames}-{paper.year}-{title_words.pop(0)}"
+            bibkey = f"{bibnames}-{item.year}-{title_words.pop(0)}"
+        else:  # pragma: no cover
+            raise TypeError(f"Cannot generate bibkey for {type(item).__name__}")
 
         # Guarantee uniqueness
         while bibkey in self.data:
@@ -120,35 +124,40 @@ class BibkeyIndex(SlottedDict[Paper]):
 
         return bibkey
 
-    def _index_paper(self, bibkey: str, paper: Paper) -> str:
-        """Add a paper to the index.
+    def _index_item(self, bibkey: str, item: CollectionItem[Any]) -> str:
+        """Add an item (e.g. paper or volume) to the index.
 
         If the supplied bibkey is [`constants.NO_BIBKEY`][acl_anthology.constants.NO_BIBKEY], this will trigger creation of a new bibkey.
 
         Warning:
-            This function should not be called manually. It is invoked automatically when a paper's bibkey is changed.
+            This function should not be called manually. It is invoked automatically when an item's bibkey is changed.
 
         Returns:
             The bibkey that was indexed.
 
         Raises:
-            AnthologyDuplicateIDError: If the bibkey is not [`constants.NO_BIBKEY`][acl_anthology.constants.NO_BIBKEY] and is already in the index pointing to another paper.
+            AnthologyDuplicateIDError: If the bibkey is not [`constants.NO_BIBKEY`][acl_anthology.constants.NO_BIBKEY] and is already in the index pointing to another item.
         """
         if not self.is_data_loaded:
             self.load()
 
-        if paper.bibkey in self.data:
-            del self.data[paper.bibkey]
+        if self.data.get(item.bibkey) is item:
+            del self.data[item.bibkey]
 
         if bibkey == constants.NO_BIBKEY:
-            bibkey = self.generate_bibkey(paper)
+            bibkey = self.generate_bibkey(item)
+            # Not covered by the attribute validator, which only sees NO_BIBKEY
+            if not constants.RE_BIBKEY.fullmatch(bibkey):  # pragma: no cover
+                raise ValueError(
+                    f"Generated invalid bibkey '{bibkey}' for {item.full_id}"
+                )
         elif bibkey in self.data:
             raise AnthologyDuplicateIDError(
                 bibkey,
-                f"Cannot index bibkey '{bibkey}' for paper {paper.full_id}; already assigned to {self.data[bibkey].full_id}",
+                f"Cannot index bibkey '{bibkey}' for {item.full_id}; already assigned to {self.data[bibkey].full_id}",
             )
 
-        self.data[bibkey] = paper
+        self.data[bibkey] = item
         return bibkey
 
     def load(self) -> None:
@@ -184,13 +193,19 @@ class BibkeyIndex(SlottedDict[Paper]):
             )
         errors = []
         for collection in iterator:
-            for paper in collection.papers():
-                if paper.bibkey in self.data:
-                    log.error(
-                        f"Paper {paper.full_id} has bibkey {paper.bibkey}, which is already assigned to paper {self.data[paper.bibkey].full_id}"
-                    )
-                    errors.append(paper.bibkey)
-                self.data[paper.bibkey] = paper
+            for volume in collection.volumes():
+                items: tuple[CollectionItem[Any], ...] = (volume, *volume.papers())
+                for item in items:
+                    if item.bibkey == constants.NO_BIBKEY:
+                        # Can only happen for volumes that were loaded without
+                        # a <bibkey>; these will need one generated before saving
+                        continue
+                    if item.bibkey in self.data:
+                        log.error(
+                            f"{item.full_id} has bibkey {item.bibkey}, which is already assigned to {self.data[item.bibkey].full_id}"
+                        )
+                        errors.append(item.bibkey)
+                    self.data[item.bibkey] = item
         if errors:
             raise AnthologyDuplicateIDError(
                 errors, "There were duplicate bibkeys while building the bibkey index."

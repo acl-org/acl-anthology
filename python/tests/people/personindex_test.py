@@ -204,12 +204,24 @@ def test_get_person_coauthors(index):
     assert len(coauthors) == 1
     assert coauthors[0].canonical_name == Name("Owen", "Castellane")
 
+    # Dario Pretto has only co-edited volumes, which only count with include_volumes
     person = index.get_by_name(Name("Dario", "Pretto"))[0]
     coauthors = index.find_coauthors(person)
     assert len(coauthors) == 2
-    # Both volumes where Dario Pretto is editor have frontmatter, so should still be counted
-    coauthors = index.find_coauthors(person, include_volumes=False)
-    assert len(coauthors) == 2
+    assert index.find_coauthors(person, include_volumes=False) == []
+
+
+def test_get_person_coauthors_ignores_paper_editors(anthology):
+    index = anthology.people
+    paper = anthology.get_paper("2022.facl-long.1")
+    author = paper.authors[0].resolve()
+    coauthors_before = index.find_coauthors_counter(author)
+
+    # A paper editor is not a co-author, and editing a paper is not authoring it
+    paper.editors = [NameSpecification(Name("Lena", "Quist"))]
+    editor = paper.editors[0].resolve()
+    assert index.find_coauthors_counter(author) == coauthors_before
+    assert index.find_coauthors(editor) == []
 
 
 def test_get_person_coauthors_counter(index):
@@ -224,6 +236,7 @@ def test_get_person_coauthors_counter(index):
     assert len(coauthors) == 2
     assert coauthors[UNVERIFIED_PID_FORMAT.format(pid="owen-castellane")] == 0
     assert coauthors[UNVERIFIED_PID_FORMAT.format(pid="selin-aksoy")] == 2
+    assert not index.find_coauthors_counter(person, include_volumes=False)
 
 
 def test_get_by_namespec(index):
@@ -812,7 +825,7 @@ def test_namespec_change_name_affects_name_resolution(anthology):
     assert item_id in person2.item_ids
 
 
-def test_namespec_change_name_affects_volume_and_frontmatter(anthology):
+def test_namespec_change_name_affects_volume(anthology):
     index = anthology.people
     # Precondition: Find a volume that resolves to a given (unverified) person
     item_id = ("2022.facl", "long", None)
@@ -821,17 +834,48 @@ def test_namespec_change_name_affects_volume_and_frontmatter(anthology):
     person1 = index.get(UNVERIFIED_PID_FORMAT.format(pid="nadia-ferris"))
     assert namespec.resolve() is person1
     assert item_id in person1.item_ids
-    assert frontmatter_id in person1.item_ids
+    assert frontmatter_id not in person1.item_ids
 
-    # Changing the name should move the volume AND its frontmatter
+    # Changing the name should move the volume, but not link its frontmatter
     namespec.name = Name("Nadia Middlename", "Ferris")
     person2 = namespec.resolve()
     assert person2 is not person1
     assert person2.id == UNVERIFIED_PID_FORMAT.format(pid="nadia-middlename-ferris")
     assert item_id not in person1.item_ids
-    assert frontmatter_id not in person1.item_ids
     assert item_id in person2.item_ids
-    assert frontmatter_id in person2.item_ids
+    assert frontmatter_id not in person2.item_ids
+
+
+def test_volume_set_editors_affects_volume(anthology):
+    index = anthology.people
+    volume = anthology.get_volume("2022.facl-long")
+    volume_id = volume.full_id_tuple
+    frontmatter_id = volume.frontmatter.full_id_tuple
+    removed = volume.editors[-1].resolve()
+    assert volume_id in removed.item_ids
+    assert frontmatter_id not in removed.item_ids
+
+    # Replacing an editor should update the volume, but not link its frontmatter
+    volume.editors = volume.editors[:-1] + (NameSpecification(Name("Lena", "Quist")),)
+    added = index.get(UNVERIFIED_PID_FORMAT.format(pid="lena-quist"))
+    assert volume_id in added.item_ids
+    assert frontmatter_id not in added.item_ids
+    assert volume_id not in removed.item_ids
+
+
+def test_paper_remove_editor_keeps_link_to_author(anthology):
+    index = anthology.people
+    paper = anthology.get_paper("2022.facl-long.1")
+    person = paper.authors[0].resolve()
+    assert paper.full_id_tuple in person.item_ids
+    assert index.is_data_loaded
+
+    # The same person is added as an editor, then removed again
+    paper.editors = [NameSpecification(paper.authors[0].name)]
+    assert paper.editors[0].resolve() is person
+    paper.editors = []
+    # They are still an author, so should still be linked to the paper
+    assert paper.full_id_tuple in person.item_ids
 
 
 def test_namespec_change_id_affects_name_resolution(anthology):
@@ -852,7 +896,7 @@ def test_namespec_change_id_affects_name_resolution(anthology):
     assert item_id in person2.item_ids
 
 
-def test_namespec_change_id_affects_volume_and_frontmatter(anthology):
+def test_namespec_change_id_affects_volume(anthology):
     index = anthology.people
     # Precondition: Find a volume that resolves to a given (unverified) person
     item_id = ("2022.facl", "long", None)
@@ -861,17 +905,16 @@ def test_namespec_change_id_affects_volume_and_frontmatter(anthology):
     person1 = index.get(UNVERIFIED_PID_FORMAT.format(pid="nadia-ferris"))
     assert namespec.resolve() is person1
     assert item_id in person1.item_ids
-    assert frontmatter_id in person1.item_ids
+    assert frontmatter_id not in person1.item_ids
 
-    # Changing the name should move the volume AND its frontmatter
+    # Changing the name should move the volume, but not link its frontmatter
     namespec.id = "nadia-ferris-test"
     person2 = namespec.resolve()
     assert person2 is not person1
     assert person2.id == "nadia-ferris-test"
     assert item_id not in person1.item_ids
-    assert frontmatter_id not in person1.item_ids
     assert item_id in person2.item_ids
-    assert frontmatter_id in person2.item_ids
+    assert frontmatter_id not in person2.item_ids
 
 
 def test_namespec_remove_id_affects_name_resolution(anthology):
@@ -1105,3 +1148,32 @@ def test_add_person_to_people_data_via_create_person(index, tmp_path):
   }"""
         in out
     )
+
+
+def test_namespec_change_name_keeps_link_to_other_role(anthology):
+    index = anthology.people
+    paper = anthology.get_paper("2022.facl-long.1")
+    person = paper.authors[0].resolve()
+    assert paper.full_id_tuple in person.item_ids
+    assert index.is_data_loaded
+
+    # The same person is added as an editor, then the editor's name is changed
+    paper.editors = [NameSpecification(paper.authors[0].name)]
+    assert paper.editors[0].resolve() is person
+    paper.editors[0].name = Name("Lena", "Quist")
+    added = index.get(UNVERIFIED_PID_FORMAT.format(pid="lena-quist"))
+    assert paper.full_id_tuple in added.item_ids
+    # They are still an author, so should still be linked to the paper
+    assert paper.full_id_tuple in person.item_ids
+
+
+def test_namespec_set_invalid_id_is_reverted(anthology):
+    paper = anthology.get_paper("2022.facl-long.1")
+    person = paper.authors[0].resolve()
+    with pytest.raises(PersonDefinitionError):
+        paper.authors[0].id = "does-not-exist"
+    # The invalid ID should not stay on the namespec ...
+    assert paper.authors[0].id is None
+    assert paper.authors[0].resolve() is person
+    # ... and should not prevent other changes to the item
+    paper.editors = [NameSpecification(Name("Lena", "Quist"))]

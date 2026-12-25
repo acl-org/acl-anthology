@@ -1,6 +1,10 @@
 {{ define "meta" }}
 {{ end }}
 
+{{ define "javascript" }}
+{{ partial "citation_scripts.html" . }}
+{{ end }}
+
 {{ define "main" }}
 {{ $anthology_id := .Params.anthology_id }}
 {{/* "$paper" here refers to a full proceedings volume */}}
@@ -89,13 +93,8 @@
       <dt>ISBN:</dt>
       <dd>{{ . }}</dd>
       {{ end }}
-      <!--
-      <dt>Bibtype:</dt>
-      <dd>{{ with $paper.bibtype }}{{ . }}{{ end }}</dd>
-      <dt>Bibkey:</dt>
-      <dd>{{ with $paper.bibkey }}{{ . }}{{ end }}</dd>
-      -->
-      <dt class="acl-button-row">Bib Export formats:</dt>
+      {{ partial "citation_fields.html" (dict "item" $paper) }}
+      <dt class="acl-button-row">Export all papers:</dt>
       <dd class="acl-button-row">
       {{ $bibfile := printf "volumes/%s.bib" $anthology_id }}
       {{ if (fileExists (printf "/data-export/%s" $bibfile)) }}
@@ -136,10 +135,10 @@
         <span class="px-1">{{ index $url_labels $i }}</span>
       </a>
       {{ end }}
-      {{ $bibfile := printf "/volumes/%s.bib" $anthology_id }}
-      {{ if (fileExists (printf "/data-export/%s" $bibfile)) }}
-      <a class="btn btn-secondary" href="{{ $bibfile | relURL }}" title="Export '{{ $paper.title | htmlEscape }}' to bib format">
-        <i class="fas fa-file-export"></i><span class="ps-2 transform-lower-sm">Bib</span><span class="d-none d-sm-inline">TeX</span>
+      {{ if $paper.bibtex }}
+      <a class="btn btn-secondary" title="Open dialog for exporting citations" data-bs-toggle="modal"
+        data-bs-target="#citeModal" href="#">
+        <i class="fas fa-quote-left"></i><span class="ps-2">Cite</span>
       </a>
       {{ end }}
       <a class="btn btn-secondary" href="https://www.semanticscholar.org/search?{{ (querify "q" $paper.title) | safeURL }}" title="Search for '{{ $paper.title | htmlEscape }}' on Semantic Scholar">
@@ -160,5 +159,7 @@
       {{ ($.Site.GetPage $page).Render "list-entry" }}
     {{ end }}
   </div>
+
+  {{ partial "citation_modal.html" (dict "item" $paper "anthology_id" $anthology_id) }}
 </section>
 {{ end }}

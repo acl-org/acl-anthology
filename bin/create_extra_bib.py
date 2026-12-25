@@ -43,7 +43,7 @@ import subprocess
 
 
 from acl_anthology import config, primary_console
-from acl_anthology.utils.ids import infer_year
+from acl_anthology.utils.ids import infer_year, parse_id
 from acl_anthology.utils.logging import setup_rich_logging
 from create_hugo_data import make_progress
 
@@ -116,6 +116,15 @@ def create_bibtex(builddir, clean=False) -> None:
             print(concise_contents, file=file_anthology_raw)
             print(bibtex, file=file_anthology_gzip)
 
+    # Volumes have their own entries, which are written before their collection's papers
+    with open(f"{builddir}/data/volumes.json", "rb") as f:
+        volume_data = msgspec.json.decode(f.read())
+    volume_bibtex_by_collection: dict[str, list[str]] = {}
+    for volume_id, entry in volume_data.items():
+        if bibtex := entry.get("bibtex"):
+            collection_id = parse_id(volume_id)[0]
+            volume_bibtex_by_collection.setdefault(collection_id, []).append(bibtex)
+
     with gzip.open(
         f"{builddir}/data-export/anthology+abstracts.bib.gz", "wt", encoding="utf-8"
     ) as file_anthology_with_abstracts:
@@ -134,6 +143,8 @@ def create_bibtex(builddir, clean=False) -> None:
                 # bibtex = "\n".join(entry["bibtex"] for entry in data.values() if "bibtex" in entry)
                 # print(bibtex, file=file_anthology_with_abstracts)
 
+                for bibtex in volume_bibtex_by_collection.get(collection_file.stem, []):
+                    print(bibtex, file=file_anthology_with_abstracts)
                 for entry in data.values():
                     if bibtex := entry.get("bibtex"):
                         print(bibtex, file=file_anthology_with_abstracts)
@@ -241,6 +252,7 @@ def convert_bibtex(builddir, max_workers=None):
     Requires data files from create_hugo_data.py.
     """
     data_files = list(Path(f"{builddir}/data/papers").glob("*.json"))
+    data_files.append(Path(f"{builddir}/data/volumes.json"))
     bib_files = list(Path(f"{builddir}/data-export/volumes").glob("*.bib"))
 
     with make_progress() as progress:

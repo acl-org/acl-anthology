@@ -76,7 +76,8 @@ The Anthology has implemented a new, semi-automated workflow to better handle me
 
 # specify the schema for the JSON provided in the issue. developed with https://www.jsonschemavalidator.net/
 AUTHORS = "authors"
-AUTHOR_ID, AUTHOR_LAST, AUTHOR_FIRST = "id", "last", "first"
+AUTHOR_ID, AUTHOR_LAST, AUTHOR_FIRST = "current_id", "last", "first"
+LEGACY_AUTHOR_ID = "id"  # key used for AUTHOR_ID in older issues
 ABSTRACT = "abstract"
 TITLE = "title"
 RESOURCES = "resources"  # complete new list of <url type="resource"> links
@@ -188,7 +189,7 @@ class AnthologyMetadataUpdater:
             {
               "first": "Carolyn Jane",
               "last": "Anderson",
-              "id": "carolyn-anderson"
+              "current_id": "carolyn-anderson"
             }
           ],
           "abstract": "..."
@@ -202,9 +203,24 @@ class AnthologyMetadataUpdater:
             if (
                 match := re.search(r"```json\n(.*?)\n```", issue_body, re.DOTALL)
             ) is not None:
-                return json.loads(match[1])
+                return self._normalize_legacy_keys(json.loads(match[1]))
 
         return None
+
+    @staticmethod
+    def _normalize_legacy_keys(json_block: dict) -> dict:
+        """Rename author keys used by older issues to their current names."""
+        if not isinstance(json_block, dict):
+            return json_block
+        for key in (AUTHORS, DELETED_AUTHORS):
+            for author in json_block.get(key) or []:
+                if (
+                    isinstance(author, dict)
+                    and LEGACY_AUTHOR_ID in author
+                    and AUTHOR_ID not in author
+                ):
+                    author[AUTHOR_ID] = author.pop(LEGACY_AUTHOR_ID)
+        return json_block
 
     def _has_expected_json_structure(self, json_block: dict) -> bool:
         """Checks presence of required keys/structure"""

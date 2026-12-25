@@ -1,4 +1,5 @@
 {{ range $anthology_id, $volume := hugo.Data.volumes }}
+   {{/* Paper pages (e.g. of removed frontmatter) that should redirect here */}}
    {{ $page := dict
       "kind" "page"
       "path" $anthology_id

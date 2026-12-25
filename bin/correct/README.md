@@ -20,6 +20,11 @@ a new PR (which requires elevated privileges).
 - `bulk_process_metadata.py`: For paper metadata issues updating the title, abstract,
 and/or author list. _Volume_ metadata issues are currently unsupported.
 
+- `diff_metadata_issue.py`: Shows a word-level diff between a paper's current metadata
+and the changes requested in metadata correction issue(s), for review
+(e.g. `uv run bin/correct/diff_metadata_issue.py 11375`). The
+`annotate-metadata-issue.yml` workflow also uses it to post the diff as an issue comment.
+
 - `bulk_process_simple_verifications.py`: For issues that merely request to verify
 an unverified author page with ORCID.
 

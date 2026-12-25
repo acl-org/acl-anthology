@@ -11,7 +11,8 @@ This script is a single entrypoint for both discovery and ingestion:
 4) Ingest new papers into data/xml/<year>.<venue>.xml using the Python library.
 5) Download PDFs via DOI URL and place them under anthology-files/pdf/<venue>/.
 6) Attach items whose titles contain "Erratum:" to their target papers when the
-   target does not already have an erratum.
+   target does not already have an erratum. Items titled "Correction to:" are
+   attached only when explicitly enabled with --attach-corrections.
 
 Author name splits follow the Anthology's canonical preference when unambiguous,
 rather than preserving an upstream split simply because it exists as an alias.
@@ -48,7 +49,7 @@ from urllib.parse import urlsplit
 import requests
 from pypdf import PdfReader, PdfWriter
 from pypdf.errors import PyPdfError
-from pypdf.generic import ArrayObject, DecodedStreamObject, NameObject
+from pypdf.generic import ArrayObject, DecodedStreamObject, IndirectObject, NameObject
 
 from acl_anthology import Anthology
 from acl_anthology.collections.paper import PaperErratum
@@ -584,6 +585,11 @@ def remove_margin_watermark_streams(
     marker_bytes = [m.encode("utf-8", errors="ignore") for m in markers]
 
     for page in reader.pages:
+        # pypdf rebuilds named destinations using the target page's MediaBox.
+        # An indirect MediaBox in publisher PDFs is not accepted there.
+        if isinstance(page.get("/MediaBox"), IndirectObject):
+            page[NameObject("/MediaBox")] = page.mediabox
+
         contents = page.get("/Contents")
         if contents is None:
             writer.add_page(page)
@@ -1000,7 +1006,10 @@ def discover_papers(args) -> list[dict[str, Any]]:
     for item in items:
         titles = item.get("title") or []
         title = parse_crossref_title(str(titles[0])) if titles else ""
-        is_erratum = "Erratum:" in title
+        is_erratum = "Erratum:" in title or (
+            getattr(args, "attach_corrections", False)
+            and title.casefold().startswith("correction to:")
+        )
         erratum_targets = []
         for update in item.get("update-to") or []:
             if not isinstance(update, dict):
@@ -1028,8 +1037,9 @@ def discover_papers(args) -> list[dict[str, Any]]:
                     else f"DOI {target_doi}"
                 )
                 action = (
-                    "Its title identifies it as an erratum; it will be attached "
-                    "unless the target already has an erratum."
+                    "Its title identifies it as an erratum or explicitly enabled "
+                    "correction; it will be attached unless the target already has "
+                    "an erratum."
                     if is_erratum
                     else "Review whether to ingest it standalone or attach it to "
                     "the target paper. Continuing discovery; ingestion is not "
@@ -1108,6 +1118,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="Year to ingest. Default: current year.",
     )
     parser.add_argument("--volume", type=str, default=None)
+    parser.add_argument(
+        "--attach-corrections",
+        action="store_true",
+        help=(
+            'Treat Crossref-linked items titled "Correction to:" as errata '
+            "instead of ingesting them as standalone papers."
+        ),
+    )
 
     parser.add_argument(
         "--dry-run",

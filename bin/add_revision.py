@@ -64,6 +64,7 @@ import tempfile
 import urllib.parse
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 import requests
 from git.repo.base import Repo
@@ -73,8 +74,8 @@ from pypdf.generic import RectangleObject
 from reportlab.pdfgen import canvas
 
 from acl_anthology import Anthology
-from acl_anthology.collections.paper import Paper, PaperErratum, PaperRevision
-from acl_anthology.collections.volume import Volume
+from acl_anthology.collections.paper import PaperErratum, PaperRevision
+from acl_anthology.collections import CollectionItem
 from acl_anthology.files import FileReference, PDFReference
 from acl_anthology.utils.ids import parse_id
 
@@ -454,7 +455,7 @@ def add_revision(
 
 
 def replace_pdf(
-    item: Paper | Volume,
+    item: CollectionItem[Any],
     pdf_path: Path,
     label: str = "PDF",
     explanation: str | None = None,
@@ -589,7 +590,11 @@ def main(args):
 
     _, volume_id, paper_id = parse_id(anthology_id)
     is_volume = paper_id is None and volume_id is not None
-    is_frontmatter = paper_id == "0"
+    is_frontmatter = (
+        paper_id is not None
+        and (paper := anthology.get_paper(anthology_id)) is not None
+        and paper.is_frontmatter
+    )
     replace_in_place = args.replace or is_volume or is_frontmatter
 
     if is_volume:

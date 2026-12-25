@@ -9,8 +9,9 @@ and optimization of indexing.
 
 An index is a mapping of some attribute to some object.  For example, the
 [BibkeyIndex][acl_anthology.collections.bibkeys.BibkeyIndex] maps strings
-(representing bibkeys) to [Paper][acl_anthology.collections.paper.Paper]
-objects.  Like all data-accessing objects, an index should be built lazily,
+(representing bibkeys) to
+[CollectionItem][acl_anthology.collections.collectionitem.CollectionItem]
+objects, such as papers and volumes.  Like all data-accessing objects, an index should be built lazily,
 i.e. only when it is actually accessed.
 
 When considering **read-only access** to the data, building the index is
