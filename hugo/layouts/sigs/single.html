@@ -34,7 +34,7 @@
       </div>
       <div class="col-sm">
         <ul>
-          {{ range sort $volumes }}
+          {{ range $volumes }}
             {{ $volume_id := . }}
             {{ if reflect.IsMap . }}
               <li>
