@@ -26,6 +26,7 @@ from acl_anthology.people import (
     NameLink,
     NameSpecification,
     Person,
+    PersonHonor,
     PersonIndex,
     UNVERIFIED_PID_FORMAT,
 )
@@ -68,6 +69,38 @@ def test_load_people_index_registers_names(index_stub):
     pid = index.by_name[n1]
     assert pid == index.by_name[n2]
     assert pid[0] in index
+
+
+def test_person_honors_roundtrip(index, tmp_path):
+    person = index["derek-holloway"]
+    assert person.honors == []
+    honors = [
+        PersonHonor(
+            "acl-fellow",
+            2025,
+            source="https://example.org/fellows",
+            reason="For contributions to the field.",
+            award_url="https://example.org/announcements/derek-holloway",
+            photo="images/honors/derek-holloway.webp",
+            photo_source="https://example.org/portrait",
+            photo_credit="Photo: Example Photographer",
+        ),
+        PersonHonor(
+            "acl-lifetime-achievement-award",
+            2026,
+            talk_title="An acceptance talk",
+            talk_url="https://example.org/talk",
+            video_url="https://example.org/video",
+        ),
+    ]
+    person.honors = honors
+
+    index.path = tmp_path / "people.json"
+    index.save(index.path)
+    index.reset()
+
+    assert index[person.id].honors == honors
+    assert index["maeve-oconnell"].honors == []
 
 
 def test_add_person(index_stub):

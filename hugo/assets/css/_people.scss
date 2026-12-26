@@ -100,6 +100,49 @@
   }
 }
 
+.acl-people-honors {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: .75rem;
+  margin-top: .75rem;
+  padding: .6rem .9rem;
+  border: 1px solid var(--acl-line);
+  border-top: 3px solid $yellow;
+  border-radius: .375rem;
+  background: $white;
+  color: var(--acl-ink);
+  line-height: 1.3;
+  text-decoration: none;
+
+  .acl-laurel-icon {
+    color: darken($yellow, 28%);
+    font-size: 1.4rem;
+  }
+
+  .acl-people-honors__title {
+    color: $link-color;
+  }
+
+  .acl-people-honors__count strong {
+    font-size: 1.2rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  small {
+    color: var(--acl-muted);
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--acl-ink);
+
+    .acl-people-honors__title {
+      text-decoration: underline;
+    }
+  }
+}
+
 .acl-author-search {
   min-width: 0;
   padding: 1.35rem 1.45rem 1.2rem;

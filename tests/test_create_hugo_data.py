@@ -2,11 +2,14 @@
 
 import json
 import sys
+from collections import Counter
 from datetime import date
 from pathlib import Path
 from types import SimpleNamespace
+from urllib.parse import urlparse
 
 import pytest
+from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -15,6 +18,7 @@ from bin.create_hugo_data import (
     AUTHOR_ID_FROM_NAME_UNVERIFIED,
     AUTHOR_INDEX_BUCKETS,
     author_stats,
+    awarded_paper_ids,
     build_author_search_index,
     build_orcid_index,
     build_venue_search_index,
@@ -25,6 +29,8 @@ from bin.create_hugo_data import (
     export_author_metrics,
     export_homepage_stats,
     export_venue_index,
+    honoree_name_key,
+    honors_to_dict,
     homepage_venue_group,
     homepage_venue_sort_key,
     homepage_stats,
@@ -40,11 +46,175 @@ from acl_anthology import Anthology, config
 from acl_anthology.collections.types import EventLink
 from acl_anthology.constants import UNKNOWN_INGEST_DATE
 from acl_anthology.files import VideoReference
+from acl_anthology.people import Name
 
 
 @pytest.fixture(scope="module")
 def anthology():
     return Anthology.from_within_repo()
+
+
+def test_awarded_paper_ids_filters_unawarded_papers():
+    papers = [
+        SimpleNamespace(full_id="2025.test.1", awards=()),
+        SimpleNamespace(full_id="2025.test.2", awards=(SimpleNamespace(),)),
+        SimpleNamespace(full_id="2025.test.3", awards=()),
+        SimpleNamespace(full_id="2025.test.4", awards=(SimpleNamespace(),)),
+    ]
+
+    assert awarded_paper_ids(papers) == ["2025.test.2", "2025.test.4"]
+
+
+def test_honoree_name_key_sorts_by_surname_then_given_name():
+    people = [
+        SimpleNamespace(id="alex-sproat", canonical_name=Name("Alex", "Sproat")),
+        SimpleNamespace(
+            id="zoe-sparck-jones", canonical_name=Name("Zo\u00eb", "Sp\u00e4rck Jones")
+        ),
+        SimpleNamespace(
+            id="ana-sparck-jones", canonical_name=Name("Ana", "Sp\u00e4rck Jones")
+        ),
+    ]
+
+    assert [person.id for person in sorted(people, key=honoree_name_key)] == [
+        "ana-sparck-jones",
+        "zoe-sparck-jones",
+        "alex-sproat",
+    ]
+
+
+def test_acl_fellows_are_complete_and_resolved(anthology):
+    static_path = Path(__file__).parent.parent / "hugo" / "static"
+    fellows = [
+        honoree
+        for honoree in honors_to_dict(anthology).values()
+        if "fellow_year" in honoree
+    ]
+
+    assert len(fellows) == 118
+    assert {fellow["fellow_year"] for fellow in fellows} == set(range(2011, 2027))
+    assert len({fellow["id"] for fellow in fellows}) == len(fellows)
+    assert all(anthology.get_person(fellow["id"]) is not None for fellow in fellows)
+    assert all(fellow["reason"].startswith("For ") for fellow in fellows)
+    photographed_fellows = [fellow for fellow in fellows if "photo" in fellow]
+    assert all(
+        fellow["photo"].startswith("images/honors/") for fellow in photographed_fellows
+    )
+    assert all(
+        fellow["photo_source"].startswith("http") for fellow in photographed_fellows
+    )
+    assert all(fellow["initials"] for fellow in fellows if "photo" not in fellow)
+    for fellow in photographed_fellows:
+        photo_path = static_path / fellow["photo"]
+        assert photo_path.is_file()
+        with Image.open(photo_path) as photo:
+            assert photo.format == "WEBP"
+            assert photo.size == (400, 600)
+
+
+def test_honors_export_has_one_record_per_recipient(anthology):
+    static_path = Path(__file__).parent.parent / "hugo" / "static"
+    honorees = honors_to_dict(anthology)
+    lifetime_year = "lifetime_achievement_award_year"
+    service_year = "distinguished_service_award_year"
+    awards = [honoree for honoree in honorees.values() if lifetime_year in honoree]
+    service_awards = [honoree for honoree in honorees.values() if service_year in honoree]
+
+    recipients = [person for person in anthology.people.values() if person.honors]
+    assert honorees.keys() == {person.id for person in recipients}
+    assert all(person_id == honoree["id"] for person_id, honoree in honorees.items())
+    assert all(person.is_explicit for person in recipients)
+    source_honors = [honor for person in recipients for honor in person.honors]
+    assert Counter(honor.kind for honor in source_honors) == {
+        "acl-fellow": 118,
+        "acl-lifetime-achievement-award": 24,
+        "acl-distinguished-service-award": 6,
+    }
+    assert all(
+        honor.source and honor.source.startswith("https://") for honor in source_honors
+    )
+    assert len(awards) == 24
+    assert len(service_awards) == 6
+    assert len(honorees) == 130
+    alphabetical_honorees = sorted(
+        honorees.values(), key=lambda honoree: honoree["alphabetical_rank"]
+    )
+    assert [honoree["id"] for honoree in alphabetical_honorees] == [
+        person.id for person in sorted(recipients, key=honoree_name_key)
+    ]
+    assert {award[lifetime_year] for award in awards} == set(range(2002, 2026))
+    assert all(award["photo"].startswith("images/honors/") for award in awards)
+    assert all(award["photo_source"].startswith("http") for award in awards)
+    for award in awards:
+        with Image.open(static_path / award["photo"]) as photo:
+            assert photo.format == "WEBP"
+            assert photo.size == (400, 600)
+    assert all(
+        honoree["year"]
+        == max(
+            honoree.get(key, 0) for key in ("fellow_year", lifetime_year, service_year)
+        )
+        for honoree in honorees.values()
+    )
+    assert sum("fellow_year" in award for award in awards) == 13
+    assert honorees["eugene-charniak"]["year"] == 2011
+    assert honorees["barbara-j-grosz"]["fellow_year"] == 2019
+    assert honorees["barbara-j-grosz"][lifetime_year] == 2017
+
+    article_awards = [
+        award
+        for award in awards
+        if award.get("talk_url", "").startswith("https://aclanthology.org/")
+        and not award["talk_url"].endswith(".mp4")
+    ]
+    assert len(article_awards) == 20
+    for award in article_awards:
+        paper_id = urlparse(award["talk_url"]).path.strip("/")
+        paper = anthology.get_paper(paper_id)
+        assert paper is not None
+        assert award["talk_title"] in str(paper.title)
+
+    awards_by_year = {award[lifetime_year]: award for award in awards}
+    assert awards_by_year[2014]["talk_url"] == (
+        "https://aclanthology.org/2014.acl-laa.1.mp4"
+    )
+    assert awards_by_year[2025]["talk_url"].startswith("https://direct.mit.edu/")
+    assert all("talk_url" not in awards_by_year[year] for year in (2002, 2003))
+    assert awards_by_year[2018]["photo"] == "images/honors/mark-steedman.webp"
+
+    assert {award[service_year]: award["id"] for award in service_awards} == {
+        2019: "min-yen-kan",
+        2020: "graeme-hirst",
+        2021: "lillian-lee",
+        2022: "dragomir-radev",
+        2023: "joakim-nivre",
+        2025: "julia-hirschberg",
+    }
+    assert all(
+        award["distinguished_service_award_name"] == "ACL Distinguished Service Award"
+        for award in service_awards
+        if award[service_year] <= 2022
+    )
+    assert all(
+        award["distinguished_service_award_name"]
+        == "ACL Dragomir Radev Distinguished Service Award"
+        for award in service_awards
+        if award[service_year] >= 2023
+    )
+    assert all(
+        award["distinguished_service_award_url"].startswith("https://www.aclweb.org/")
+        for award in service_awards
+    )
+    assert all(
+        award["distinguished_service_award_reason"].startswith("For ")
+        for award in service_awards
+    )
+    min_yen_kan = honorees["min-yen-kan"]
+    assert min_yen_kan["photo"] == "images/honors/min-yen-kan.webp"
+    assert min_yen_kan["photo_source"] == "https://www.comp.nus.edu.sg/~kanmy/"
+    with Image.open(static_path / min_yen_kan["photo"]) as photo:
+        assert photo.format == "WEBP"
+        assert photo.size == (400, 600)
 
 
 def test_homepage_stats_are_computed_from_anthology(anthology):

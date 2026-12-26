@@ -53,11 +53,11 @@ import shutil
 import unicodedata
 
 from acl_anthology import Anthology, config, primary_console
-from acl_anthology.collections import CollectionItem
+from acl_anthology.collections import CollectionItem, Paper
 from acl_anthology.collections.types import EventLink, PaperDeletionType, VolumeType
 from acl_anthology.collections.volume import Volume
 from acl_anthology.constants import UNKNOWN_INGEST_DATE
-from acl_anthology.people import Person
+from acl_anthology.people import Person, PersonHonor
 from acl_anthology.utils.logging import setup_rich_logging
 from acl_anthology.utils.ids import is_verified_person_id
 from acl_anthology.utils.text import (
@@ -73,7 +73,7 @@ else:
 
 BIBLIMIT = None
 ENCODER = msgspec.json.Encoder()
-SCRIPTDIR = os.path.dirname(os.path.realpath(__file__))
+HONOR_PHOTO_FIELDS = ("photo", "photo_credit", "photo_source")
 HOMEPAGE_FLAGSHIP_VENUES = (
     "acl",
     "aacl",
@@ -118,6 +118,18 @@ def make_progress():
         TimeRemainingColumn(elapsed_when_finished=True),
     ]
     return Progress(*columns, console=primary_console)
+
+
+def honoree_name_key(person):
+    def fold_name(part):
+        return "".join(
+            char
+            for char in unicodedata.normalize("NFD", part.casefold())
+            if not unicodedata.combining(char)
+        )
+
+    name = person.canonical_name
+    return fold_name(name.last), fold_name(name.first or ""), person.id
 
 
 @cache
@@ -678,6 +690,11 @@ def export_venue_index(venues, builddir):
         f.write(ENCODER.encode(build_venue_search_index(venues)))
 
 
+def awarded_paper_ids(papers):
+    """Return IDs for papers that have at least one award."""
+    return [paper.full_id for paper in papers if paper.awards]
+
+
 def export_author_metrics(anthology: Anthology, builddir, dryrun=False):
     """Export current authorship counts without accessing historical Git data."""
     stats = compute_authorship_stats(anthology)
@@ -734,6 +751,10 @@ def export_people(anthology: Anthology, builddir, dryrun):
                     key=lambda item: (-item[1], item[0]),
                 ),
             }
+            if award_papers := awarded_paper_ids(
+                item for item in items if isinstance(item, Paper)
+            ):
+                data["award_papers"] = award_papers
             latest_ingest_date = latest_owned_ingest_date(items, [])
             if latest_ingest_date == UNKNOWN_INGEST_DATE:
                 # Write 2018-01-01 by default (earliest recorded ingest date is in 2019)
@@ -807,6 +828,101 @@ def export_people(anthology: Anthology, builddir, dryrun):
                 f.write(ENCODER.encode(people))
             export_author_index(people, builddir)
             progress.update(task, advance=100)
+
+
+def honoree_to_dict(person: Person) -> dict[str, Any]:
+    """Build the display record for a person's supported ACL honors."""
+    data: dict[str, Any] = {}
+    honors: dict[str, PersonHonor] = {}
+    for honor in person.honors:
+        if honor.kind in honors:
+            log.error(f"Duplicate {honor.kind} for {person.id}")
+            continue
+
+        match honor.kind:
+            case "acl-fellow":
+                if not (reason := (honor.reason or "").strip()):
+                    log.error(f"Missing citation for ACL Fellow: {person.id}")
+                    continue
+                data.update(fellow_year=honor.year, reason=reason)
+            case "acl-lifetime-achievement-award":
+                if bool(honor.talk_title) != bool(honor.talk_url):
+                    log.error(
+                        f"Incomplete Lifetime Achievement Award talk for {person.id}"
+                    )
+                    continue
+                data["lifetime_achievement_award_year"] = honor.year
+                for key in ("talk_title", "talk_url", "video_url"):
+                    if value := getattr(honor, key):
+                        data[key] = value
+            case "acl-distinguished-service-award":
+                if not (honor.award_url or "").startswith("https://"):
+                    log.error(
+                        f"Missing Distinguished Service Award announcement for {person.id}"
+                    )
+                    continue
+                if not (reason := (honor.reason or "").strip()):
+                    log.error(
+                        f"Missing Distinguished Service Award citation for {person.id}"
+                    )
+                    continue
+                data.update(
+                    distinguished_service_award_year=honor.year,
+                    distinguished_service_award_name=(
+                        "ACL Dragomir Radev Distinguished Service Award"
+                        if honor.year >= 2023
+                        else "ACL Distinguished Service Award"
+                    ),
+                    distinguished_service_award_reason=reason,
+                    distinguished_service_award_url=honor.award_url,
+                )
+            case _:
+                continue
+        honors[honor.kind] = honor
+
+    if not honors:
+        return {}
+
+    name = person.canonical_name
+    data.update(
+        id=person.id,
+        name=name.as_full(),
+        initials="".join(part[0] for part in (name.first, name.last) if part),
+        year=max(honor.year for honor in honors.values()),
+    )
+    for kind in (
+        "acl-fellow",
+        "acl-lifetime-achievement-award",
+        "acl-distinguished-service-award",
+    ):
+        if portrait := honors.get(kind):
+            for key in HONOR_PHOTO_FIELDS:
+                if value := getattr(portrait, key):
+                    data[key] = value
+            break
+    return data
+
+
+def honors_to_dict(anthology: Anthology) -> dict[str, dict[str, Any]]:
+    """Index the Hugo honoree records by person ID."""
+    recipients = sorted(
+        (person for person in anthology.people.values() if person.honors),
+        key=honoree_name_key,
+    )
+    honorees: dict[str, dict[str, Any]] = {}
+    for person in recipients:
+        if honoree := honoree_to_dict(person):
+            honoree["alphabetical_rank"] = len(honorees)
+            honorees[person.id] = honoree
+    return honorees
+
+
+def export_honors(anthology, builddir, dryrun):
+    print("Exporting ACL honors...")
+    data = honors_to_dict(anthology)
+    if not dryrun:
+        with open(f"{builddir}/data/honors.json", "wb") as json_file:
+            json_file.write(ENCODER.encode(data))
 
 
 def venue_to_dict(venue_id, venue, explicitly_colocated_ids, current_date=None):
@@ -981,7 +1097,9 @@ def export_sigs(anthology: Anthology, builddir, dryrun):
             f.write(ENCODER.encode(all_sigs))
 
 
-def export_anthology(anthology: Anthology, builddir, clean=False, dryrun=False):
+def export_anthology(
+    anthology: Anthology, builddir, importdir=None, clean=False, dryrun=False
+):
     """
     Dumps files in build/data/*.json, which are used by Hugo templates
     to generate the website, as well as build/data-export/volumes/*.bib,
@@ -1003,6 +1121,7 @@ def export_anthology(anthology: Anthology, builddir, clean=False, dryrun=False):
         anthology, builddir, dryrun, paper_count=stats["paper_count"]
     )
     export_people(anthology, builddir, dryrun)
+    export_honors(anthology, builddir, dryrun)
     export_author_metrics(anthology, builddir, dryrun)
     export_venues(anthology, builddir, dryrun)
     export_events(anthology, builddir, dryrun)
@@ -1035,7 +1154,11 @@ if __name__ == "__main__":
         exit(1)
 
     export_anthology(
-        anthology, args["--exportdir"], clean=args["--clean"], dryrun=args["--dry-run"]
+        anthology,
+        args["--exportdir"],
+        importdir=args["--importdir"],
+        clean=args["--clean"],
+        dryrun=args["--dry-run"],
     )
     if tracker.highest >= log.ERROR:
         exit(1)

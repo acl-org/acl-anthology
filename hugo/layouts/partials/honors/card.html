@@ -1,0 +1,24 @@
+{{ $page := .page }}
+{{ $honoree := .honoree }}
+<article class="acl-honoree-card" data-honoree-year="{{ $honoree.year }}">
+  <figure class="acl-honoree-photo">
+    <div class="acl-honoree-portrait">
+      {{ with $honoree.photo }}
+        {{ $photo_url := cond (hasPrefix . "http") . (relURL .) }}
+        <img src="{{ $photo_url }}" alt="{{ default (printf "Portrait of %s" $honoree.name) $honoree.photo_alt }}" width="400" height="600" loading="lazy" decoding="async">
+      {{ else }}
+        <span aria-hidden="true">{{ $honoree.initials }}</span>
+      {{ end }}
+    </div>
+    {{ with $honoree.photo_source }}
+    <figcaption class="acl-honoree-credit">
+      <a href="{{ . }}" rel="external noopener">{{ default "Photo source" $honoree.photo_credit }}</a>
+    </figcaption>
+    {{ end }}
+  </figure>
+
+  <div class="acl-honoree-copy">
+    <h3><a href="{{ relref $page (printf "/people/%s" $honoree.id) }}">{{ $honoree.name }}</a></h3>
+    {{ partial "honors/honors.html" $honoree }}
+  </div>
+</article>

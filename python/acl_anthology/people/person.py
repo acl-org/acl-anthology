@@ -17,6 +17,7 @@ from __future__ import annotations
 import attrs
 from attrs import define, field, setters, validators as v
 from enum import StrEnum
+from msgspec import Struct
 from typing import Any, Iterator, Optional, Sequence, TYPE_CHECKING
 import sys
 
@@ -84,6 +85,36 @@ def _update_person_index(person: Person, attr: attrs.Attribute[Any], value: str)
     return value
 
 
+class PersonHonor(Struct, frozen=True, omit_defaults=True, forbid_unknown_fields=True):
+    """An honor conferred on a person, rather than on a paper.
+
+    Attributes:
+        kind: Stable identifier for the honor, e.g. `acl-fellow`.
+        year: Year the honor was conferred.
+        source: URL documenting the recipients of this honor.
+        reason: The official award citation, if available.
+        award_url: URL of the individual award announcement.
+        talk_title: Title of the acceptance talk or article.
+        talk_url: URL of the acceptance talk or article.
+        video_url: URL of the acceptance talk recording.
+        photo: Site-relative path to the recipient portrait.
+        photo_source: URL documenting the portrait's provenance.
+        photo_credit: Credit to display with the portrait.
+    """
+
+    kind: str
+    year: int
+    source: str | None = None
+    reason: str | None = None
+    award_url: str | None = None
+    talk_title: str | None = None
+    talk_url: str | None = None
+    video_url: str | None = None
+    photo: str | None = None
+    photo_source: str | None = None
+    photo_credit: str | None = None
+
+
 @attach_custom_repr
 @define(field_transformer=auto_validate_types)
 class Person:
@@ -103,6 +134,7 @@ class Person:
         degree: The person's institution of highest degree, for disambiguation purposes.
         similar_ids: A list of person IDs with names that should be considered similar to this one.  This attribute can be used to explicitly add more "similar IDs" that are not automatically derived via similar names.  To _find_ people with similar names, use [`Person.similar()`][acl_anthology.people.person.Person.similar].
         is_explicit: If True, this person's ID is explicitly defined in `people.json`.  You probably want to use [`make_explicit()`][acl_anthology.people.person.Person.make_explicit] rather than change this attribute.
+        honors: Personal honors saved with this person's explicit record in `people.json`.
     """
 
     id: str = field(
@@ -129,6 +161,7 @@ class Person:
     similar_ids: list[str] = field(factory=list)
     _disable_name_matching: Optional[bool] = field(default=False, converter=bool)
     is_explicit: Optional[bool] = field(default=False, converter=bool, repr=False)
+    honors: list[PersonHonor] = field(factory=list, repr=False)
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, Person):
@@ -351,6 +384,9 @@ class Person:
             ):
                 setattr(other, attr, value)
         other.similar_ids.extend(self.similar_ids)
+        for honor in self.honors:
+            if honor not in other.honors:
+                other.honors.append(honor)
         for name in self.names:
             other.add_name(name, inferred=False)
         for namespec in namespecs:

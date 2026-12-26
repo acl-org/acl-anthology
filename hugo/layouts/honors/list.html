@@ -1,0 +1,100 @@
+{{ define "main" }}
+{{ $honorees := sort (hugo.Data.honors | default dict) "alphabetical_rank" "asc" }}
+{{ $latest_year := 0 }}
+{{ range $honorees }}
+  {{ if gt .year $latest_year }}{{ $latest_year = .year }}{{ end }}
+{{ end }}
+
+<main class="acl-honors">
+  <article>
+    <header>
+      <h1>{{ .Title }}</h1>
+    </header>
+    {{ .Content }}
+  </article>
+
+  {{ if $latest_year }}
+  <section class="acl-honors-section" aria-labelledby="recent-honorees">
+    <h2 id="recent-honorees">{{ $latest_year }} Honorees</h2>
+    {{ with where $honorees "lifetime_achievement_award_year" $latest_year }}
+    <h3 class="acl-honors-group-label">{{ $latest_year }} ACL Lifetime Achievement Award</h3>
+    <div class="acl-honors-gallery acl-honors-gallery--recent">
+      {{ range . }}
+        {{ partial "honors/card.html" (dict "page" $ "honoree" .) }}
+      {{ end }}
+    </div>
+    {{ end }}
+
+    {{ with where $honorees "distinguished_service_award_year" $latest_year }}
+    <h3 class="acl-honors-group-label">{{ $latest_year }} ACL Dragomir Radev Distinguished Service Award</h3>
+    <div class="acl-honors-gallery acl-honors-gallery--recent">
+      {{ range . }}
+        {{ partial "honors/card.html" (dict "page" $ "honoree" .) }}
+      {{ end }}
+    </div>
+    {{ end }}
+
+    {{ with where $honorees "fellow_year" $latest_year }}
+    <h3 class="acl-honors-group-label">{{ $latest_year }} ACL Fellows</h3>
+    <div class="acl-honors-gallery acl-honors-gallery--recent">
+      {{ range . }}
+        {{ partial "honors/card.html" (dict "page" $ "honoree" .) }}
+      {{ end }}
+    </div>
+    {{ end }}
+  </section>
+  {{ end }}
+
+  <section class="acl-honors-section" aria-labelledby="all-honorees">
+    <div class="acl-honors-section-heading">
+      <h2 id="all-honorees">All honorees</h2>
+      <div class="btn-group btn-group-sm" role="group" aria-label="Sort all honorees">
+        <button class="btn btn-outline-primary" type="button" data-honoree-sort="chronological" aria-pressed="false">Chronological</button>
+        <button class="btn btn-outline-primary active" type="button" data-honoree-sort="alphabetical" aria-pressed="true">Alphabetical</button>
+      </div>
+    </div>
+    <div class="acl-honors-gallery" data-all-honorees>
+      {{ range $honorees }}
+        {{ partial "honors/card.html" (dict "page" $ "honoree" .) }}
+      {{ end }}
+    </div>
+  </section>
+</main>
+{{ end }}
+
+{{ define "javascript" }}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const gallery = document.querySelector("[data-all-honorees]");
+    const buttons = document.querySelectorAll("[data-honoree-sort]");
+
+    if (!gallery || !buttons.length) {
+      return;
+    }
+
+    const alphabeticalCards = Array.from(gallery.children);
+
+    buttons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        const mode = button.dataset.honoreeSort;
+        const cards = Array.from(alphabeticalCards);
+
+        if (mode === "chronological") {
+          cards.sort(function (left, right) {
+            return Number(right.dataset.honoreeYear) - Number(left.dataset.honoreeYear);
+          });
+        }
+        cards.forEach(function (card) {
+          gallery.appendChild(card);
+        });
+
+        buttons.forEach(function (sortButton) {
+          const isActive = sortButton === button;
+          sortButton.classList.toggle("active", isActive);
+          sortButton.setAttribute("aria-pressed", isActive.toString());
+        });
+      });
+    });
+  });
+</script>
+{{ end }}
