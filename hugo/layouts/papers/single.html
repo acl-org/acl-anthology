@@ -47,7 +47,7 @@
       {
         first: "{{ .first }}",
         last: "{{ .last }}",
-        id: "{{ .id }}"
+        current_id: "{{ .id }}"
       }{{ if ne (add $index 1) (len $paper.author) }},{{ end }}
       {{ end }}
     ],
@@ -76,7 +76,7 @@
     const container = document.getElementById("authorsContainer");
     container.innerHTML = "";
     paper_params.authors.forEach((author, idx) => {
-      container.appendChild(createAuthorRow(author.first, author.last, author.id));
+      container.appendChild(createAuthorRow(author.first, author.last, author.current_id));
     });
 
     refreshAuthorList();
