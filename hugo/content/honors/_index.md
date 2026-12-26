@@ -17,4 +17,4 @@ Induction years follow the [official ACL Fellows roster](https://www.aclweb.org/
 Lifetime Achievement Award years and acceptance speeches follow the
 [official recipients list](https://www.aclweb.org/adminwiki/index.php/ACL_Lifetime_Achievement_Award_Recipients).
 Distinguished Service Award years follow the
-[official winners list](https://www.aclweb.org/adminwiki/index.php?title=ACL_DSA_Winners).
+[official winners list](https://www.aclweb.org/adminwiki/index.php/ACL_Distinguished_Service_Award_Recipients).
