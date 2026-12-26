@@ -33,9 +33,8 @@ from bin.create_hugo_data import (
     newly_ingested_years,
     paper_to_dict,
     person_items,
-    similar_venues,
     venue_to_dict,
-    venue_top_authors,
+    VenueStats,
     volume_to_dict,
 )
 
@@ -442,7 +441,7 @@ def test_sig_data_lists_associated_venues(anthology, tmp_path):
 
 def test_venue_top_authors_rank_by_distinct_years(anthology):
     venue = anthology.venues["acl"]
-    top = venue_top_authors(anthology, venue, limit=10, min_years=2)
+    top = VenueStats.top_authors(anthology, venue, limit=10, min_years=2)
 
     assert 0 < len(top) <= 10
     assert all(n_years >= 2 and n_papers >= n_years for _, n_years, n_papers in top)
@@ -465,7 +464,7 @@ def test_venue_top_authors_rank_by_distinct_years(anthology):
 
 def test_venue_top_authors_respects_min_years(anthology):
     venue = anthology.venues["acl"]
-    assert venue_top_authors(anthology, venue, min_years=1000) == []
+    assert VenueStats.top_authors(anthology, venue, min_years=1000) == []
 
 
 def test_similar_venues_rank_by_jaccard_similarity():
@@ -475,12 +474,13 @@ def test_similar_venues_rank_by_jaccard_similarity():
         "c": {"p1", "p6", "p7", "p8"},  # J(a,c) = 1/7
         "d": {"p9", "p10", "p11", "p12"},  # shares no authors
     }
-    result = similar_venues(author_sets, limit=5, min_authors=4)
+    result = VenueStats.similar_venues(author_sets, limit=5, min_authors=4)
 
     assert result["a"] == [["b", 0.6, 3], ["c", round(1 / 7, 4), 1]]
     assert result["d"] == []
     assert [
-        v for v, _, _ in similar_venues(author_sets, limit=1, min_authors=4)["a"]
+        v
+        for v, _, _ in VenueStats.similar_venues(author_sets, limit=1, min_authors=4)["a"]
     ] == ["b"]
 
 
@@ -490,7 +490,7 @@ def test_similar_venues_ignore_small_venues():
         "big2": {"p1", "p2", "p4"},
         "small": {"p1", "p2"},
     }
-    result = similar_venues(author_sets, min_authors=3)
+    result = VenueStats.similar_venues(author_sets, min_authors=3)
 
     assert set(result) == {"big1", "big2"}
     assert result["big1"] == [["big2", 0.5, 2]]
