@@ -852,6 +852,8 @@ def honoree_to_dict(person: Person) -> dict[str, Any]:
                     )
                     continue
                 data["lifetime_achievement_award_year"] = honor.year
+                if reason := (honor.reason or "").strip():
+                    data["lifetime_achievement_award_reason"] = reason
                 for key in ("talk_title", "talk_url", "video_url"):
                     if value := getattr(honor, key):
                         data[key] = value

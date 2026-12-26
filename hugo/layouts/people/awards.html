@@ -43,6 +43,10 @@
           <p class="acl-person-award-year">Awarded {{ .year }}</p>
         </header>
         <div class="acl-person-award-details">
+          {{ with $honoree.lifetime_achievement_award_reason }}
+          <h4>Citation</h4>
+          {{ partial "honors/citation.html" (dict "reason" .) }}
+          {{ end }}
           {{ partial "honors/acceptance-speech.html" $honoree }}
         </div>
       </section>

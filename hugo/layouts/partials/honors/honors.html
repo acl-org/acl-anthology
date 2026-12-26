@@ -11,6 +11,9 @@
     {{ if $.talk_url }}
       {{ partial "honors/acceptance-speech.html" $ }}
     {{ end }}
+    {{ with $.lifetime_achievement_award_reason }}
+      {{ partial "honors/citation.html" (dict "reason" .) }}
+    {{ end }}
   </li>
   {{ end }}
   {{ with .distinguished_service_award_year }}
