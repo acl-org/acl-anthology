@@ -125,7 +125,7 @@ def describe_changes(anthology: Anthology, changes: dict, fmt: str) -> str:
     paper = anthology.get(anthology_id) if isinstance(anthology_id, str) else None
     if not isinstance(paper, (Paper, Volume)):
         return f"Paper or volume not found in the Anthology: {html.escape(str(anthology_id))}"
-    assert anthology_id is not None
+    assert isinstance(anthology_id, str)
     # Corrections to a volume, or (in older requests) to its frontmatter, change
     # the volume's title and editors
     volume = paper if isinstance(paper, Volume) else None
@@ -157,7 +157,12 @@ def describe_changes(anthology: Anthology, changes: dict, fmt: str) -> str:
         )
 
     if "authors" in changes:
-        people = volume.editors if volume is not None else paper.authors
+        if volume is not None:
+            people = volume.editors
+        else:
+            assert isinstance(paper, Paper)
+            people = paper.authors
+
         old_names = [f"{ns.name.first or ''} {ns.name.last}".strip() for ns in people]
         new_names = [
             f"{a.get('first', '')} {a.get('last', '')}".strip()

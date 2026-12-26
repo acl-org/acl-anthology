@@ -277,7 +277,11 @@ class AnthologyMetadataUpdater:
         # more semantic checks
         # - Paper or volume needs to be known to anthology
         anthology_id = json_block[ANTHOLOGY_ID]
-        item = self._get_item(anthology_id)
+        item = (
+            _item
+            if isinstance((_item := self.anthology.get(anthology_id)), (Paper, Volume))
+            else None
+        )
         if item is None:
             log.warning(f"-> Paper or volume not found: {anthology_id}")
             return False
@@ -323,11 +327,6 @@ class AnthologyMetadataUpdater:
                 return False
 
         return True
-
-    def _get_item(self, anthology_id: str) -> Paper | Volume | None:
-        """Look up the paper or volume a correction request refers to."""
-        item = self.anthology.get(anthology_id)
-        return item if isinstance(item, (Paper, Volume)) else None
 
     def evaluate_issue(
         self,
@@ -385,10 +384,14 @@ class AnthologyMetadataUpdater:
             return None
         anthology_id = json_block.get(ANTHOLOGY_ID)
         assert anthology_id is not None, "Input validation already performed"
-        paper = self._get_item(anthology_id)
-        assert paper is not None, "Input validation already performed"
+        item = (
+            _item
+            if isinstance((_item := self.anthology.get(anthology_id)), (Paper, Volume))
+            else None
+        )
+        assert item is not None, "Input validation already performed"
 
-        return paper, json_block
+        return item, json_block
 
     @staticmethod
     def _current_authors(paper: Paper | Volume):
