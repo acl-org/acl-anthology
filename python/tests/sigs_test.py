@@ -58,10 +58,10 @@ def test_sigindex_sigfake2(anthology):
         )
         in sig.external_meetings
     )
-    assert len(sig.item_ids) == 1
-    assert ("2022.natfake", "1", None) in sig.item_ids
-    volume = next(sig.volumes())
-    assert volume.full_id == "2022.natfake-1"
+    assert len(sig.item_ids) == 2
+    assert {("2022.natfake", "1", None), ("Q07", "42", None)} == sig.item_ids
+    volume_full_ids = {volume.full_id for volume in sig.volumes()}
+    assert volume_full_ids == {"2022.natfake-1", "Q07-42"}
     assert sig.venue_ids == ("natfake",)
     venues = sig.venues()
     assert len(venues) == 1
@@ -85,7 +85,8 @@ def test_sig_get_meetings_by_year_sigfake2(anthology):
     index = SIGIndex(anthology)
     sig = index.get("sigfake2")
 
-    assert sig.get_meetings_by_year() == {
+    output = sig.get_meetings_by_year()
+    correct = {
         "1899": [
             SIGMeeting(
                 "1899",
@@ -98,14 +99,18 @@ def test_sig_get_meetings_by_year_sigfake2(anthology):
             ),
         ],
         "1907": [
+            "Q07-42",
             SIGMeeting(
                 "1907",
                 "Proceedings of the Seventh International Fabricated Workshop on Computational Semantics (IFWCS-7)",
                 "https://example.org/ifwcs-7",
-            )
+            ),
         ],
         "2022": ["2022.natfake-1"],
     }
+    assert output == correct
+    # Verify keys are consistently sorted
+    assert list(output) == list(correct)
 
 
 def test_sig_with_nonexistent_venue(anthology):
