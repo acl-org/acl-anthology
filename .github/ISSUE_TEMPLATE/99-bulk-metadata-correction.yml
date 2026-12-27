@@ -1,5 +1,5 @@
 name: Bulk Correction to Paper Metadata
-description: Fix typos or errors in a paper's title, abstract, author names, or code/data links.
+description: Fix typos or errors in a paper's title, abstract, author names, or code/data links, or in a volume's title or editor names.
 labels: ["correction", "metadata"]
 assignees:
   - anthology-assist
@@ -7,7 +7,7 @@ body:
   - type: markdown
     attributes:
       value: >
-        **Please do not edit the JSON below.** This form is not meant to be used manually; instead, it is activated by clicking the yellow "Fix data" button found on each paper page in the Anthology (e.g., https://aclanthology.org/K17-1003/). Doing so displays a UI tool for modifying the title, abstract, author list, and code/data links. Submission of that form will automatically populate the title above and data block below.
+        **Please do not edit the JSON below.** This form is not meant to be used manually; instead, it is activated by clicking the yellow "Fix data" button found on each paper page in the Anthology (e.g., https://aclanthology.org/K17-1003/), or on each volume page. Doing so displays a UI tool for modifying the title, abstract, author list, and code/data links (for volumes: the title and editor list). Submission of that form will automatically populate the title above and data block below.
   - type: markdown
     attributes:
       value: >
@@ -16,7 +16,7 @@ body:
     id: data
     attributes:
       label: JSON data block
-      description: The JSON data below reflects the changes that were submitted via the paper page dialog.
+      description: The JSON data below reflects the changes that were submitted via the paper or volume page dialog.
     validations:
       required: true
   - type: markdown

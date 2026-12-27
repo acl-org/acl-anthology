@@ -1,0 +1,83 @@
+{{/* Markup of the "Fix data" metadata correction dialog, shared by paper and
+     volume pages; its behavior is in metadata_correction_script.html.
+     Parameters:
+       kind: "paper" (title, authors, abstract, code/data links) or
+             "volume" (title and editors only)
+*/}}
+{{ $is_volume := eq .kind "volume" }}
+{{ $person := cond $is_volume "editor" "author" }}
+{{ $People := cond $is_volume "Editors" "Authors" }}
+  <div class="modal fade" id="metadataModal" tabindex="-1" aria-labelledby="metadataModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Correct Metadata for <span id="paperIdSpan"></span></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form id="metadataForm">
+            <div class="mb-3">
+              Use this form to create a GitHub issue with structured data describing the correction. You will need a GitHub account.
+              Once you create that issue, the correction will be reviewed by a staff member.
+            </div>
+            <div class="alert alert-danger d-lg-none">
+              ⚠️ Mobile Users: Submitting this form to create a new issue will only work with github.com, not the GitHub Mobile app.
+            </div>
+            <div class="alert alert-warning" role="alert">
+              <b>Important</b>: The Anthology treat PDFs as authoritative. Please use this form only to correct data
+              that is out of line with the PDF. See <a href="https://aclanthology.org/info/corrections/">our corrections
+                guidelines</a> if you need to change the PDF.
+            </div>
+            <div class="mb-3">
+              <label for="paperTitle" class="form-label d-block">Title</label>
+              <small id="paperTitleHelp" class="form-text text-muted d-block mb-2">Adjust the {{ if $is_volume }}volume {{ end }}title. Retain tags such as
+                &lt;fixed-case&gt;.</small>
+              <input type="text" class="form-control" id="paperTitle">
+            </div>
+            <label class="form-label d-block">{{ $People }}</label>
+            <small id="authorTitleHelp" class="form-text text-muted d-block mb-2">Adjust {{ $person }} names and order to match the
+              PDF.</small>
+            <div id="authorsContainer" class="px-3" ondrop="dropAuthor(event)" ondragover="allowDrop(event)"></div>
+            <button type="button" class="btn btn-secondary btn-sm mb-3" onclick="addAuthor()">Add {{ title $person }}</button>
+
+            {{ if not $is_volume }}
+            <div class="mb-3">
+              <label for="paperAbstract" class="form-label d-block">Abstract</label>
+              <small id="abstractTitleHelp" class="form-text text-muted d-block mb-2">Correct abstract if needed. Retain XML formatting tags such as &lt;tex-math&gt;. You may use &lt;b&gt;...&lt;/b&gt; for <b>bold</b>, &lt;i&gt;...&lt;/i&gt; for <i>italic</i>, &lt;u&gt;...&lt;/u&gt; for <u>underline</u>, &lt;sc&gt;...&lt;/sc&gt; for <span style="font-variant: small-caps">small-caps</span>, &lt;tt&gt;...&lt;tt&gt; for <tt>typewriter text</tt>, &lt;url&gt;...&lt;/url&gt; for URLs, &lt;a href=...&gt; for hyperlinks, and &lt;par/&gt; for paragraph breaks.</small>
+              <textarea class="form-control" id="paperAbstract" rows="6"></textarea>
+            </div>
+
+            <div class="mb-3">
+              <label for="paperResources" class="form-label d-block">Code and data</label>
+              <small id="resourcesHelp" class="form-text text-muted d-block mb-2">Links to code or data released with this
+                paper, one per line. Each must be a GitHub repository (https://github.com/…), a Zenodo record
+                (https://zenodo.org/…), or a Zenodo DOI (https://doi.org/10.5281/zenodo.…).</small>
+              <textarea class="form-control font-monospace" id="paperResources" rows="2"
+                aria-describedby="resourcesHelp"></textarea>
+            </div>
+            {{ end }}
+
+            <div class="mb-3">
+              <label class="form-label d-block">Verification against PDF</label>
+              <small class="form-text text-muted d-block mb-2">Ensure that the new title/{{ $person }}s match the snapshot below. (If there
+                is no snapshot or it is too small, consult <a href="#" id="paperPDF">the PDF</a>.)</small>
+              <div style="max-height:150px;" class="overflow-hidden w-100" style="text-align: center;">
+                <a id="paperSnapshot" href="#"><img id="paperSnapshotImg" src=""
+                    style="min-width: 80%; max-width: 100%"></a>
+              </div>
+              <small class="form-text text-muted">{{ $People }} concatenated from the text boxes above:</small>
+              <div class="card card-body bg-light" id="paperAuthorList"></div>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer justify-content-between flex-nowrap">
+          <div class="form-check mb-0">
+            <input type="checkbox" class="form-check-input" id="pdfCorrectionCheck">
+            <label class="form-check-label" for="pdfCorrectionCheck">ALL {{ $person }} names match the snapshot above—including
+              middle initials, hyphens, and accents.</label>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="submitMetadataCorrection()">Create GitHub issue for&nbsp;staff review</button>
+        </div>
+      </div>
+    </div>
+  </div>
