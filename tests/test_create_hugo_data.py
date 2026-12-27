@@ -127,13 +127,13 @@ def test_honors_export_has_one_record_per_recipient(anthology):
     source_honors = [honor for person in recipients for honor in person.honors]
     assert Counter(honor.kind for honor in source_honors) == {
         "acl-fellow": 118,
-        "acl-lifetime-achievement-award": 24,
+        "acl-lifetime-achievement-award": 25,
         "acl-distinguished-service-award": 6,
     }
     assert all(
         honor.source and honor.source.startswith("https://") for honor in source_honors
     )
-    assert len(awards) == 24
+    assert len(awards) == 25
     assert len(service_awards) == 6
     assert len(honorees) == 130
     alphabetical_honorees = sorted(
@@ -142,7 +142,14 @@ def test_honors_export_has_one_record_per_recipient(anthology):
     assert [honoree["id"] for honoree in alphabetical_honorees] == [
         person.id for person in sorted(recipients, key=honoree_name_key)
     ]
-    assert {award[lifetime_year] for award in awards} == set(range(2002, 2026))
+    assert {award[lifetime_year] for award in awards} == set(range(2002, 2027))
+    fernando = honorees["fernando-pereira"]
+    assert fernando["lifetime_achievement_award_reason"] == (
+        "In recognition of multiple fundamental research accomplishments which span "
+        "both a time range of roughly 40 years and an intellectual range from "
+        "unification grammars to today’s LLMs."
+    )
+    assert fernando["reason"].startswith("For wide-ranging contributions")
     assert all(award["photo"].startswith("images/honors/") for award in awards)
     assert all(award["photo_source"].startswith("http") for award in awards)
     for award in awards:
@@ -156,7 +163,7 @@ def test_honors_export_has_one_record_per_recipient(anthology):
         )
         for honoree in honorees.values()
     )
-    assert sum("fellow_year" in award for award in awards) == 13
+    assert sum("fellow_year" in award for award in awards) == 14
     assert honorees["eugene-charniak"]["year"] == 2011
     assert honorees["barbara-j-grosz"]["fellow_year"] == 2019
     assert honorees["barbara-j-grosz"][lifetime_year] == 2017
