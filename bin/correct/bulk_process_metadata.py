@@ -296,6 +296,7 @@ class AnthologyMetadataUpdater:
                 <meta>
                         <booktitle>Dummy Vol Title</booktitle>
                         <venue>acl</venue><year>2000</year>
+                        <bibkey>dummyvol</bibkey>
                 </meta>
                 <paper id="1">
                     <title>Dummy Paper Title</title>
