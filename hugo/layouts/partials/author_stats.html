@@ -1,7 +1,15 @@
-{{/* Summary line of paper/DOI/author/ORCID counts for a volume or event; `.ctx` is the page, `.data` its Hugo data */}}
+{{/* Summary line of paper/DOI/author/ORCID counts for a volume, event or venue;
+     `.ctx` is the page, `.data` its Hugo data, the optional `.years` a sorted
+     list of publication years to summarize, and the optional `.prefix` text to
+     lead the line with */}}
 {{ $data := .data }}
 {{ if gt $data.paper_count 0 }}
 <p class="text-muted mb-0">
+  {{ with .prefix }}{{ . }}{{ end }}
+  {{ with .years }}
+  {{ $n := len . }}
+  {{ $n }} publication {{ cond (eq $n 1) "year" "years" }}{{ if gt $n 1 }} ({{ index . 0 }}&ndash;{{ index . (sub $n 1) }}){{ end }} &middot;
+  {{ end }}
   {{ with $data.volume_count }}
   {{ lang.FormatNumberCustom 0 . }} {{ cond (eq . 1) "volume" "volumes" }} &middot;
   {{ end }}
