@@ -1226,7 +1226,7 @@
     <paper id="50">
       <!-- https://aclanthology.org/2026.arabicnlp-sharedtasks.50/ -->
       <title>Axiom at <fixed-case>A</fixed-case>r<fixed-case>G</fixed-case>uard Shared Tasks: Unimodal Text Dominance for <fixed-case>A</fixed-case>rabic Hate Meme Detection</title>
-      <author openreview="~Md._Ajwad_Hossain1"><first>Md. Ajwad</first><last>Hossain</last></author>
+      <author id="md-ajwad-hossain" orcid="0009-0002-2738-5468" openreview="~Md._Ajwad_Hossain1"><first>Md. Ajwad</first><last>Hossain</last></author>
       <pages>400-406</pages>
       <abstract>Detecting hate speech in social media memes requires disentangling complex cross-modal interactions, a challenge magnified in low-resource and morphologically rich languages like Arabic. We present Team Axiom’s submission to the ArGuard 2026 Shared Task (Task A1) on binary hate meme classification. While conventional multimodal wisdom posits that text and visual features must be jointly fused, empirical evidence across non-English domains reveals that noisy visual backbones and cross-modal space misalignment frequently degrade language signals. We validate this hypothesis by fine-tuning a unimodal MARBERTv2 sequence classifier without external multimodal fusion. Our simple, well-regularized approach achieved a Macro-F1 of 0.770 and an accuracy of 0.818 on the official gold test set, securing 6th place on the global leaderboard and outperforming both the official AraBERTv2 baseline and our own complex multimodal fusion architectures.</abstract>
       <pdf hash="5c6137c5"/>
@@ -1449,7 +1449,7 @@
     <paper id="68">
       <!-- https://aclanthology.org/2026.arabicnlp-sharedtasks.68/ -->
       <title>Axiom at <fixed-case>S</fixed-case>tance<fixed-case>E</fixed-case>val-2026: A Two-Stage Hybrid Cascade for <fixed-case>A</fixed-case>rabic Stance Detection</title>
-      <author openreview="~Md._Ajwad_Hossain1"><first>Md. Ajwad</first><last>Hossain</last></author>
+      <author id="md-ajwad-hossain" orcid="0009-0002-2738-5468" openreview="~Md._Ajwad_Hossain1"><first>Md. Ajwad</first><last>Hossain</last></author>
       <pages>524-528</pages>
       <abstract>Cross-target Arabic stance detection presents a unique challenge due to the rich morphological complexity, regional dialects, and heavy reliance on sarcasm within social media discourse. In this paper, we describe the system submitted by Team Axiom for Track 1 (Seen Targets) of the StanceEval-2026 shared task. Our primary contribution is a resource-efficient, Two-Stage Hybrid Cascade architecture. This system utilizes a fine-tuned MARBERTv2 encoder as a high-confidence gatekeeper, dynamically routing uncertain and complex tweets to a locally hosted, 4-bit quantized Large Language Model (Llama-3.1-8B-Instruct). To prevent label bias and ground the LLM’s reasoning, the fallback stage incorporates a dynamically balanced, class-specific TF-IDF sub-word retriever. Our official submission achieved an <tex-math>F_{avg2}</tex-math> score of 0.6910 (Rank 18), demonstrating a measurable improvement over our standalone encoder baseline (0.6722).</abstract>
       <pdf hash="1a2759ca"/>
@@ -1693,8 +1693,8 @@
     <paper id="88">
       <!-- https://aclanthology.org/2026.arabicnlp-sharedtasks.88/ -->
       <title>Team Falcons at <fixed-case>I</fixed-case>mage<fixed-case>E</fixed-case>val 2026 Shared Tasks:Structure-Constrained <fixed-case>QL</fixed-case>o<fixed-case>RA</fixed-case> Fine-Tuning and Dual-Model Consensus Verification</title>
-      <author openreview="~Pan_Ma1"><first>Pan</first><last>Ma</last></author>
-      <author openreview="~liujun2"><first/><last>Liujun</last></author>
+      <author id="pan-ma" orcid="0009-0008-8829-4141" openreview="~Pan_Ma1"><first>Pan</first><last>Ma</last></author>
+      <author id="liujun" orcid="0009-0006-4130-1223" openreview="~liujun2"><first/><last>Liujun</last></author>
       <author openreview="~Junlin_liu12"><first>Junlin</first><last>Liu</last></author>
       <pages>703-710</pages>
       <abstract>We present the Team Falcons system for the ImageEval 2026 Task 1b English track. The task provides culturally grounded images from the OASIS/EverydayMMQA resource family and three English statements per image, exactly one of which is visually supported(CITATION). Rather than treating the statements as independent binary decisions, we exploit this structural constraint and formulate each item as image-conditioned three-way classification. In Stage 1, we fine-tune Qwen3-VL-8B(CITATION) with 4-bit QLoRA(CITATION) and estimate uncertainty from the first-token probabilities assigned to A, B, and C. Stage 2 we send only examples whose top-two probability margin is below 0.90 to Gemini 3.6 Flash and GPT-5.4-mini. Their answer replaces the Stage 1 prediction only when both verifiers return the same valid option. On the official test set, Stage 1 obtains a Contrastive Instability (CI) of 0.0360 and Combined Accuracy of 0.9640. Consensus verification improves these scores to 0.0290 and 0.9710, respectively, placing our submission first on the Task 1b English leaderboard. After test labels were released, we found that the verifiers agreed on 91 of 138 routed items and changed 17 predictions: 12 corrections and 5 harmful revisions. These results show that structure-aware fine-tuning and conservative uncertainty routing can effectively combine a local open-weight VLM with proprietary multimodal verifiers.</abstract>
@@ -1843,7 +1843,7 @@
     <paper id="100">
       <!-- https://aclanthology.org/2026.arabicnlp-sharedtasks.100/ -->
       <title>Axiom at <fixed-case>A</fixed-case>lexandria<fixed-case>X</fixed-case>-2026: Confidence-Thresholded Dialectal Encoder Fine-Tuning for <fixed-case>MT</fixed-case> Error Span Detection and Classification</title>
-      <author openreview="~Md._Ajwad_Hossain1"><first>Md. Ajwad</first><last>Hossain</last></author>
+      <author id="md-ajwad-hossain" orcid="0009-0002-2738-5468" openreview="~Md._Ajwad_Hossain1"><first>Md. Ajwad</first><last>Hossain</last></author>
       <pages>800-805</pages>
       <abstract>This paper describes the “Axiom” team’s submission to the AlexandriaX-2026 Shared Task, focusing on Subtask 3: MT Error Detection and Classification. We frame the task of predicting fine-grained error spans and their corresponding LQM categories as a joint token classification problem using a BIO tagging scheme. Evaluating multiple Arabic encoders, we find that dialect-specific pretraining significantly outperforms generative extraction baselines. To address severe label imbalance across error categories, we apply a square-root scaled inverse-frequency class-weighted loss. Furthermore, we introduce a confidence-thresholded decoding strategy at inference to reduce false-positive span over-prediction. Our final system achieved highly competitive performance, ranking 5th on the official leaderboard. We highlight that while overlap-based detection is robust, exact span matching remains a persistent challenge due to the non-standardized nature of dialectal Arabic orthography.</abstract>
       <pdf hash="d86d19c7"/>
@@ -2003,7 +2003,7 @@
     <paper id="113">
       <!-- https://aclanthology.org/2026.arabicnlp-sharedtasks.113/ -->
       <title>Axiom at <fixed-case>A</fixed-case>ra<fixed-case>S</fixed-case>eg Shared Task 2026: A Regularized Dual-Model Ensemble with Domain-Adaptive Pretraining for <fixed-case>A</fixed-case>rabic Sentence Segmentation</title>
-      <author openreview="~Md._Ajwad_Hossain1"><first>Md. Ajwad</first><last>Hossain</last></author>
+      <author id="md-ajwad-hossain" orcid="0009-0002-2738-5468" openreview="~Md._Ajwad_Hossain1"><first>Md. Ajwad</first><last>Hossain</last></author>
       <pages>922-926</pages>
       <abstract>Identifying sentence boundaries in Arabic text is a challenging token classification task due to extreme dialectal variations, the absence of rigid punctuation rules, and document lengths that frequently exceed the capacity of standard transformer models. In this paper, we describe Team Axiom’s submission to the Paragraph-Aware Open track of the AraSeg Shared Task 2026. We propose a highly regularized, dual-model ensemble combining MARBERTv2 and CAMeLBERT-MSA. To address the challenge of excessively long documents, we employ a sliding-window tokenization strategy. Furthermore, we adapt our base models to the task corpus using Domain-Adaptive Pretraining (DAPT). Our final system achieved a Macro-F1 score of 90.2% (Precision: 91.9%, Recall: 89.5%), securing 7th place in the shared task.</abstract>
       <pdf hash="f559b16e"/>
@@ -2827,7 +2827,7 @@
     <paper id="179">
       <!-- https://aclanthology.org/2026.arabicnlp-sharedtasks.179/ -->
       <title>Axiom at <fixed-case>D</fixed-case>ialect<fixed-case>S</fixed-case>ent<fixed-case>E</fixed-case>val 2026: Dialect-Aware Ensembling of <fixed-case>MARBERT</fixed-case>v2 and <fixed-case>A</fixed-case>ra<fixed-case>BERT</fixed-case>v2 for <fixed-case>A</fixed-case>rabic Sentiment Analysis</title>
-      <author openreview="~Md._Ajwad_Hossain1"><first>Md. Ajwad</first><last>Hossain</last></author>
+      <author id="md-ajwad-hossain" orcid="0009-0002-2738-5468" openreview="~Md._Ajwad_Hossain1"><first>Md. Ajwad</first><last>Hossain</last></author>
       <pages>1419-1425</pages>
       <abstract>Sentiment analysis of regional Arabic dialects presents a formidable challenge due to severe orthographic variation, morphological complexity, and a scarcity of annotated resources. To tackle these linguistic hurdles within Subtask-1 of the DialectSentEval 2026 Shared Task, team Axiom proposes a heavily regularized, dialect-aware ensemble framework combining two domain-complementary language models: MARBERTv2 and AraBERTv2. Our pipeline incorporates preprocessed dialect tags appended directly to input sequences, Stochastic Weight Averaging (SWA) for flat-minima convergence, and simple probability averaging across model outputs. Empirical results on the hidden test set demonstrate the robustness of this approach, with our system securing 2nd place overall and achieving an official Macro F1-Score of 0.8211.</abstract>
       <pdf hash="66912b91"/>
