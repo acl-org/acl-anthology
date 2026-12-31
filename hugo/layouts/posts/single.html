@@ -15,3 +15,35 @@
   {{ .Content }}
 </main>
 {{ end }}
+
+{{ define "javascript" }}
+<div class="modal fade" id="imageLightbox" tabindex="-1" aria-label="Expanded image" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header border-0 pb-0">
+        <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body pt-0 text-center">
+        <img id="imageLightboxImg" class="img-fluid" src="" alt="" data-bs-dismiss="modal" />
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const modalEl = document.getElementById("imageLightbox");
+    const modalImg = document.getElementById("imageLightboxImg");
+    const modal = new bootstrap.Modal(modalEl);
+    // Expand post images on click, except those already wrapped in a link
+    document.querySelectorAll("main img").forEach(function (img) {
+      if (img.closest("a")) return;
+      img.style.cursor = "zoom-in";
+      img.addEventListener("click", function () {
+        modalImg.src = img.currentSrc || img.src;
+        modalImg.alt = img.alt;
+        modal.show();
+      });
+    });
+  });
+</script>
+{{ end }}

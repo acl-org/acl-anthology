@@ -47,3 +47,7 @@ Anthology.
 ```bash
 ./bin/analysis/name_histogram.py
 ```
+
+### `plot_venue_sizes.py`
+
+Print counts of publications and unique authors in a given year, broken down by venue, as well as prior year benchmarks. Used for <https://aclanthology.org/posts/2026-12-31-year-retrospective/>.
