@@ -5,11 +5,9 @@ Description: >
     A look at the year's publications and site development
 ---
 
-# The ACL Anthology in 2026
-
 2026 was an important year for the ACL Anthology. The volume of publishing in the NLP community continues to grow rapidly, and the all-volunteer team maintaining the Anthology has been hard at work to ensure our treasure trove of open access research is current, correct, and accessible. Development-wise, we have taken significant steps to enhance the site and the infrastructure that supports it.
 
-# Publications by the numbers
+## Publications by the numbers
 
 2026 saw the publication of **18,808 papers** under **181 venues** (204 volumes), including 46 new venues. Here is a summary of paper counts (top) and unique author counts (bottom), with ticks showing 2025 and 2024 benchmarks:
 
@@ -33,7 +31,7 @@ In terms of topical trends, the most frequent content words in titles this year 
 
 To dig into these trends, you can browse venues on the site or crunch numbers yourself in our easy-to-use Python API ([https\://acl-anthology.readthedocs.io/](https://acl-anthology.readthedocs.io/) – see “Getting Started”).
 
-# Site improvements
+## Site improvements
 
 Altogether in 2026, 278 volumes were ingested into our database: 204 of them listing 2026 as the publication date, 47 listing 2025, and the rest listing earlier years. These fall under **34 conference collections** (roughly, conference events). This gives an idea of the number of times we went through the process of ingesting a package of main+workshop proceedings provided by a conference. In addition, we ingested journal volumes from CL, DND, JCLIB, JLCL, NEJLT, TACL, and TAL.
 
@@ -63,7 +61,7 @@ In terms of personnel, this year we successfully lobbied for a new ACL officer p
 
 We appreciate all the efforts of publication chairs who submitted proceedings; A. Seza Doğruöz for her service as Indexing Lead; the ARR/OpenReview teams for implementing some infrastructure and process improvements; as well as volunteers who have contributed PRs or helped review corrections this year, including David Chiang, Aaron Gluck, Arne Koehn, and Alex Hedges, David Stap, and Pia Weißenhorn.
 
-# Looking forward
+## Looking forward
 
 We are currently a small operation. While we now use generative AI tools to accelerate implementation of new code, we are careful to guard the integrity of our database—including citation metadata—as a source of truth in a fast-moving research environment.
 
