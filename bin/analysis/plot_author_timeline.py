@@ -181,13 +181,28 @@ def main() -> None:
     print(f"authors in any of {', '.join(years)}: {total:,}")
     print(f"volumes without a parseable month (counted as December): {no_month}")
     for i, y in enumerate(years):
-        print(y + ": " + ", ".join(f"{group_label(g, y)} {node[i][g]:,}" for g in (PUB, LAPSED, NOPUB) if node[i][g]))
-        print("  first month: " + ", ".join(
-            f"{MONTHS[m]} {100 * first_month[i][m] / node[i][PUB]:.1f}%" for m in range(12) if first_month[i][m]
-        ))
+        print(
+            y
+            + ": "
+            + ", ".join(
+                f"{group_label(g, y)} {node[i][g]:,}"
+                for g in (PUB, LAPSED, NOPUB)
+                if node[i][g]
+            )
+        )
+        print(
+            "  first month: "
+            + ", ".join(
+                f"{MONTHS[m]} {100 * first_month[i][m] / node[i][PUB]:.1f}%"
+                for m in range(12)
+                if first_month[i][m]
+            )
+        )
     for i in range(len(years) - 1):
         for (ga, gb), n in sorted(flow[i].items()):
-            print(f"  {group_label(ga, years[i])} -> {group_label(gb, years[i + 1])}: {n:,}")
+            print(
+                f"  {group_label(ga, years[i])} -> {group_label(gb, years[i + 1])}: {n:,}"
+            )
 
     import matplotlib.pyplot as plt
     from matplotlib.patches import PathPatch, Rectangle
@@ -222,7 +237,14 @@ def main() -> None:
         for g, y0 in seg_y[i].items():
             n = node[i][g]
             ax.add_patch(
-                Rectangle((x_start[i], y0), span, n, facecolor=COLORS[g], alpha=band_alpha, edgecolor="none")
+                Rectangle(
+                    (x_start[i], y0),
+                    span,
+                    n,
+                    facecolor=COLORS[g],
+                    alpha=band_alpha,
+                    edgecolor="none",
+                )
             )
             top_left = g == PUB
             ax.text(
@@ -246,7 +268,15 @@ def main() -> None:
             x = x_start[i] + m + 0.5
             ax.vlines(x, cum, cum + n, color="black", linewidth=1.5)
             if n >= total * 0.01:
-                ax.text(x + 0.12, cum + n / 2, f"{n:,}", ha="left", va="center", fontsize=8, color=text_ink)
+                ax.text(
+                    x + 0.12,
+                    cum + n / 2,
+                    f"{n:,}",
+                    ha="left",
+                    va="center",
+                    fontsize=8,
+                    color=text_ink,
+                )
             cum += n
 
     # flows between consecutive years among the drawn groups, colored by the group
@@ -266,11 +296,37 @@ def main() -> None:
                 d0 = in_bot[gb]
                 in_bot[gb] = d1 = d0 + n
                 path = Path(
-                    [(x0, s1), (xm, s1), (xm, d1), (x1, d1), (x1, d0), (xm, d0), (xm, s0), (x0, s0), (x0, s1)],
-                    [Path.MOVETO] + [Path.CURVE4] * 3 + [Path.LINETO] + [Path.CURVE4] * 3 + [Path.CLOSEPOLY],
+                    [
+                        (x0, s1),
+                        (xm, s1),
+                        (xm, d1),
+                        (x1, d1),
+                        (x1, d0),
+                        (xm, d0),
+                        (xm, s0),
+                        (x0, s0),
+                        (x0, s1),
+                    ],
+                    [Path.MOVETO]
+                    + [Path.CURVE4] * 3
+                    + [Path.LINETO]
+                    + [Path.CURVE4] * 3
+                    + [Path.CLOSEPOLY],
                 )
-                ax.add_patch(PathPatch(path, facecolor=COLORS[gb], alpha=band_alpha, edgecolor="none"))
-                ax.text(xm, (s0 + s1 + d0 + d1) / 4, f"{n:,}", ha="center", va="center", fontsize=8, color=text_ink)
+                ax.add_patch(
+                    PathPatch(
+                        path, facecolor=COLORS[gb], alpha=band_alpha, edgecolor="none"
+                    )
+                )
+                ax.text(
+                    xm,
+                    (s0 + s1 + d0 + d1) / 4,
+                    f"{n:,}",
+                    ha="center",
+                    va="center",
+                    fontsize=8,
+                    color=text_ink,
+                )
 
     # dotted gray lines at the months of major conferences, up to the top of the
     # published band, labeled just above it
@@ -279,7 +335,15 @@ def main() -> None:
         confs = conference_months(anthology, y)
         for m, labels in sorted(confs.items()):
             x = x_start[i] + m + 0.5
-            ax.vlines(x, 0, pub_top, color="#9aa0a6", linestyle=(0, (1, 2)), linewidth=1, zorder=0.5)
+            ax.vlines(
+                x,
+                0,
+                pub_top,
+                color="#9aa0a6",
+                linestyle=(0, (1, 2)),
+                linewidth=1,
+                zorder=0.5,
+            )
             # labels of conferences in adjacent months are nudged apart to sit side by side
             nudge = 0.0
             if m - 1 in confs:
@@ -298,10 +362,20 @@ def main() -> None:
 
     ticks = [x_start[i] + m + 0.5 for i in range(len(years)) for m in range(12)]
     ax.set_xticks(ticks)
-    ax.set_xticklabels([MONTHS[m][0] for _ in years for m in range(12)], fontsize=9, color=muted)
+    ax.set_xticklabels(
+        [MONTHS[m][0] for _ in years for m in range(12)], fontsize=9, color=muted
+    )
     ax.tick_params(axis="x", length=0)
     for i, y in enumerate(years):
-        ax.text(x_start[i] + span / 2, -height * 0.07, y, ha="center", va="top", fontsize=13, color=text_ink)
+        ax.text(
+            x_start[i] + span / 2,
+            -height * 0.07,
+            y,
+            ha="center",
+            va="top",
+            fontsize=13,
+            color=text_ink,
+        )
     ax.set_yticks([])
     for spine in ax.spines.values():
         spine.set_visible(False)
@@ -326,6 +400,7 @@ def main() -> None:
     fig.tight_layout(rect=(0, 0.03, 1, 1))
     fig.savefig(args.output, dpi=200)
     print(f"wrote {args.output}")
+
 
 if __name__ == "__main__":
     main()
