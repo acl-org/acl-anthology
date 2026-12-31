@@ -15,7 +15,7 @@ Description: >
 
 <figure>
     <img src="../../images/2026-12-31/2026-pubs-by-venue.png" alt="Plot of 2026 publications by venue" class="img-fluid border" />
-    <figcaption class="small text-muted mt-2">Click to expand: Counts of publications and authors by venue. Generated with Claude Opus 5.5 <a href="https://github.com/acl-org/acl-anthology/blob/master/bin/analysis/plot_venue_sizes.py">(code)</a> on Dec 26, 2026.</figcaption>
+    <figcaption class="small text-muted mt-2">Click to expand: Counts of publications and authors by venue. Generated with Claude Opus 5.5 (code link) on Dec 26, 2026.</figcaption>
 </figure>
 
 Note the log scale. **All the largest venues grew relative to prior year benchmarks**, except for [LREC](https://aclanthology.org/venues/lrec/), for which the 2024 benchmark is misleading (it records the count of the joint LREC-COLING conference, which was much larger than standalone LRECs).
