@@ -39,20 +39,20 @@ Altogether in 2026, 278 volumes were ingested into our database: 204 of them lis
 
 Adding new publications is only part of the story. On the infrastructure side, there were some major changes:
 
-* The first half of 2026 saw an overhaul of [how authors are represented in the database](https://aclanthology.org/posts/2026-01-26-new-author-system/) (now relying on ORCID iDs), and accompanying improvements to author data.  
+* The first half of 2026 saw an overhaul of [how authors are represented in the database](https://aclanthology.org/posts/2026-01-26-new-author-system/) (now relying on ORCID iDs), and accompanying improvements to author data.
 * In August we rolled out a [new landing page](https://aclanthology.org/posts/2026-08-07-new-landing-page/) \+ site navigation.
 
 Other projects we tackled this year:
 
-* **July:** Overhaul informational pages on the site  
-* **July:** Start recording OpenReview IDs for proceedings from OpenReview so that we can retrieve authors’ ORCIDs linked post hoc  
-* **July–August:** Display rich text in abstracts (support new markup, convert from Markdown)  
-* **August:** A [watermarking tool](https://aclanthology.org/watermark.html) for PDF revisions  
-* **August–October:** Better representation & more complete data for [venues](https://aclanthology.org/venues/) (possibly recurring conferences/workshops) and [SIGs](https://aclanthology.org/sigs/)  
-* **October:** A dashboard showing the growth of our [author database](https://aclanthology.org/people/)  
-* **November:** Interactive dialog for author page corrections  
-* **December:** [ACL Honors page](https://aclanthology.org/honors/) with personal award recipients  
-* Better coverage of paper awards, videos  
+* **July:** Overhaul informational pages on the site
+* **July:** Start recording OpenReview IDs for proceedings from OpenReview so that we can retrieve authors’ ORCIDs linked post hoc
+* **July–August:** Display rich text in abstracts (support new markup, convert from Markdown)
+* **August:** A [watermarking tool](https://aclanthology.org/watermark.html) for PDF revisions
+* **August–October:** Better representation & more complete data for [venues](https://aclanthology.org/venues/) (possibly recurring conferences/workshops) and [SIGs](https://aclanthology.org/sigs/)
+* **October:** A dashboard showing the growth of our [author database](https://aclanthology.org/people/)
+* **November:** Interactive dialog for author page corrections
+* **December:** [ACL Honors page](https://aclanthology.org/honors/) with personal award recipients
+* Better coverage of paper awards, videos
 * Continued improvements to the Python library that interfaces with the database
 
 In total, our issue tracker records [**3721**](https://github.com/acl-org/acl-anthology/issues?q=is%3Aissue+state%3Aclosed+status%3ADone+closed%3A%3E%3D2026-01-01+closed%3A%3C%3D2026-12-31) **issues closed as completed** in 2026\. 47 of these were ingestion requests opened by venue chairs. 38 were marked as bug fixes (mostly to code). [134](https://github.com/acl-org/acl-anthology/issues?q=is%3Aissue+state%3Aclosed+status%3ADone+closed%3A%3E%3D2026-01-01+closed%3A%3C%3D2026-12-31+-label%3Acorrection+NOT+%22ingestion+request%22+-label%3Abug) were issues for new features, codebase/workflow improvements, and miscellaneous data improvements (such as adding DOIs, videos, and awards).
@@ -75,6 +75,6 @@ If you would like to get involved to help the ACL Anthology to be the most curre
 
 Onward to 2027!
 
-Nathan Schneider, program manager  
-Matt Post, director  
+Nathan Schneider, program manager<br/>
+Matt Post, director<br/>
 Marcel Bollmann, lead developer
