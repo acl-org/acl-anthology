@@ -18,7 +18,12 @@ Description: >
 
 Note the log scale. **All the largest venues grew relative to prior year benchmarks**, except for [LREC](https://aclanthology.org/venues/lrec/), for which the 2024 benchmark is misleading (it records the count of the joint LREC-COLING conference, which was much larger than standalone LRECs).
 
-Across all venues, the number of papers in 2025 was 14,697, so 2026 saw a **28% increase**. Our [author directory page](https://aclanthology.org/people/) shows that 31,486 authors published in the Anthology for the first time in 2026; this is a **41% increase** over 22,367 first-time authors in 2025\.
+Across all venues, the number of papers in 2025 was 14,697, so 2026 saw a **28% increase**. Our [author directory page](https://aclanthology.org/people/) shows that 31,486 authors published in the Anthology for the first time in 2026; this is a **41% increase** over 22,367 first-time authors in 2025. Meanwhile, of authors who published in the Anthology in 2024, **44% have not done so since**. The high turnover in unique authors per year can be seen in the following flow diagram:
+
+<figure>
+    <img src="../../images/2026-12-31/2024-2026-author-flows.png" alt="Flow diagram of unique authors publishing in 2024, 2025, and 2026, with first-publication months and flagship conference dates" class="img-fluid border" />
+    <figcaption class="small text-muted mt-2">Click to expand: Year-to-year flows of unique authors, 2024–2026. Generated with Claude Opus 5.5 <a href="https://github.com/acl-org/acl-anthology/blob/master/bin/analysis/plot_author_timeline.py">(code)</a> on Dec 31, 2026.</figcaption>
+</figure>
 
 In 2026, the average number of authors per paper was **5.15**. Of the 18,808 papers, 5.6% had a single author, 58% had 2–5 authors, 28% had 6–9 authors, 8% had 10–19 authors, 0.5% had 20–99 authors, and just 2 papers had 100+ authors ([these](https://aclanthology.org/2026.acl-long.2172/) [two](https://aclanthology.org/2026.lrec-1.534/)). The venues with the largest number of authors per paper were ACL and EMNLP (6.47 and 6.09, respectively). The venues with the fewest authors per paper were [TAITT](https://aclanthology.org/volumes/2026.taitt-1/), [SIGTYP](https://aclanthology.org/volumes/2026.sigtyp-main/), [NeoLLM](https://aclanthology.org/volumes/2026.neollm-1/), [AAP](https://aclanthology.org/volumes/2026.aap-1/), and [BigPicture](https://aclanthology.org/volumes/2026.bigpicture-main/).
 
@@ -37,8 +42,8 @@ Altogether in 2026, 278 volumes were ingested into our database: 204 of them lis
 
 Adding new publications is only part of the story. On the infrastructure side, there were some major changes:
 
-* The first half of 2026 saw an overhaul of [how authors are represented in the database](https://aclanthology.org/posts/2026-01-26-new-author-system/) (now relying on ORCID iDs), and accompanying improvements to author data.
-* In August we rolled out a [new landing page](https://aclanthology.org/posts/2026-08-07-new-landing-page/) \+ site navigation.
+* 🌟 The first half of 2026 saw an overhaul of [how authors are represented in the database](https://aclanthology.org/posts/2026-01-26-new-author-system/) (now relying on ORCID iDs), and accompanying improvements to author data.
+* 🌟 In August we rolled out a [new landing page](https://aclanthology.org/posts/2026-08-07-new-landing-page/) \+ site navigation.
 
 Other projects we tackled this year:
 
@@ -59,7 +64,7 @@ The rest ([**3502**](https://github.com/acl-org/acl-anthology/issues?q=is%3Aissu
 
 In terms of personnel, this year we successfully lobbied for a new ACL officer position, the [Proceedings Preparation Officer](https://www.aclweb.org/adminwiki/index.php?title=Proceedings_Preparation_Officer), who will coordinate proceedings generation infrastructure and training of publication chairs across conferences. Danilo Croce, a veteran publication chair and maintainer of [aclpub2](https://github.com/acl-org/aclpub2), will assume this role in January.
 
-We appreciate all the efforts of publication chairs who submitted proceedings; A. Seza Doğruöz for her service as Indexing Lead; the ARR/OpenReview teams for implementing some infrastructure and process improvements; as well as volunteers who have contributed PRs or helped review corrections this year, including David Chiang, Aaron Gluck, Arne Koehn, and Alex Hedges, David Stap, and Pia Weißenhorn.
+We appreciate all the efforts of publication chairs who submitted proceedings; A. Seza Doğruöz for her service as Indexing Lead; the ARR/OpenReview/Softconf teams for implementing some infrastructure and process improvements; as well as volunteers who have contributed PRs or helped review corrections this year, including David Chiang, Aaron Gluck, Arne Koehn, and Alex Hedges, David Stap, and Pia Weißenhorn.
 
 ## Looking forward
 
