@@ -12,7 +12,7 @@
     </div>
     {{ with $honoree.photo_source }}
     <figcaption class="acl-honoree-credit">
-      <a href="{{ . }}" rel="external noopener">{{ default "Photo source" $honoree.photo_credit }}</a>
+      <a href="{{ . }}" rel="external noopener"{{ with $honoree.photo_credit }} title="{{ . }}"{{ end }}>Photo source</a>
     </figcaption>
     {{ end }}
   </figure>
