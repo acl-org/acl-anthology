@@ -18,7 +18,7 @@ Description: >
 
 Note the log scale. **All the largest venues grew relative to prior year benchmarks**, except for [LREC](https://aclanthology.org/venues/lrec/), for which the 2024 benchmark is misleading (it records the count of the joint LREC-COLING conference, which was much larger than standalone LRECs).
 
-Across all venues, the number of papers in 2025 was 14,697, so 2026 saw a **28% increase**. Our [author directory page](https://aclanthology.org/people/) shows that 31,486 authors published in the Anthology for the first time in 2026; this is a **41% increase** over 22,367 first-time authors in 2025. Meanwhile, of authors who published in the Anthology in 2024, **44% have not done so since**. The high turnover in unique authors per year can be seen in the following flow diagram:
+Across all venues, the number of papers in 2025 was 14,697, so 2026 saw a **28% increase**. Our [author directory page](https://aclanthology.org/people/) shows that 31,486 authors published in the Anthology for the first time in 2026; these first-timers account for **56% of all 2026 authors**. The number of first-time authors saw a **41% increase** over 22,367 first-time authors in 2025. Meanwhile, of authors who published in the Anthology in 2024, **44% have not done so since**. The high turnover in unique authors per year can be seen in the following flow diagram:
 
 <figure>
     <img src="../../images/2026-12-31/2024-2026-author-flows.png" alt="Flow diagram of unique authors publishing in 2024, 2025, and 2026, with first-publication months and flagship conference dates" class="img-fluid border" />
