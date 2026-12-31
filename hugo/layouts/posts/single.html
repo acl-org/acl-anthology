@@ -23,8 +23,10 @@
       <div class="modal-header border-0 pb-0">
         <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <div class="modal-body pt-0 text-center">
-        <img id="imageLightboxImg" class="img-fluid" src="" alt="" data-bs-dismiss="modal" />
+      <div id="imageLightboxBody" class="modal-body pt-0" style="overflow-x: auto;">
+        <!-- Shown at 50% of actual size (set in script); wide images scroll horizontally -->
+        <img id="imageLightboxImg" class="d-block mx-auto" src="" alt="" data-bs-dismiss="modal"
+          style="max-width: none;" />
       </div>
     </div>
   </div>
@@ -34,6 +36,11 @@
     const modalEl = document.getElementById("imageLightbox");
     const modalImg = document.getElementById("imageLightboxImg");
     const modal = new bootstrap.Modal(modalEl);
+    // Display at 50% of the image's actual size
+    function setHalfSize() {
+      modalImg.style.width = (modalImg.naturalWidth / 2) + "px";
+    }
+    modalImg.addEventListener("load", setHalfSize);
     // Expand post images on click, except those already wrapped in a link
     document.querySelectorAll("main img").forEach(function (img) {
       if (img.closest("a")) return;
@@ -41,6 +48,8 @@
       img.addEventListener("click", function () {
         modalImg.src = img.currentSrc || img.src;
         modalImg.alt = img.alt;
+        if (modalImg.complete) setHalfSize();
+        document.getElementById("imageLightboxBody").scrollLeft = 0;
         modal.show();
       });
     });
