@@ -85,7 +85,7 @@ jobs:
 
       - name: Install uv
         if: steps.parse-json.outputs.valid_json == 'true'
-        uses: astral-sh/setup-uv@v10.4.0
+        uses: astral-sh/setup-uv@v10.4.2
 
       - name: Compute diff against current metadata
         if: steps.parse-json.outputs.valid_json == 'true'
