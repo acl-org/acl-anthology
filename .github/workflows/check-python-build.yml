@@ -36,7 +36,7 @@ jobs:
       # Setup all dependencies
       - uses: actions/checkout@v7
       - name: Install uv and set python version
-        uses: astral-sh/setup-uv@v10.4.0
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: ${{ matrix.python-version }}
           working-directory: python
@@ -99,7 +99,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Install uv and set python version
-        uses: astral-sh/setup-uv@v10.4.0
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: "3.15"
           working-directory: python
