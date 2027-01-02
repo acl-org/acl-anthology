@@ -43084,7 +43084,7 @@
     <paper id="21">
       <!-- https://aclanthology.org/2026.emnlp-demos.21/ -->
       <title><fixed-case>O</fixed-case>mega<fixed-case>U</fixed-case>se-<fixed-case>SOP</fixed-case>: <fixed-case>SOP</fixed-case> Engineering for Professional Computer Use from Human Demonstrations</title>
-      <author openreview="~Yixiong_Xiao1"><first>Yixiong</first><last>Xiao</last><affiliation>Baidu</affiliation></author>
+      <author id="yixiong-xiao" orcid="0000-0001-5314-3417" openreview="~Yixiong_Xiao1"><first>Yixiong</first><last>Xiao</last><affiliation>Baidu</affiliation></author>
       <author id="lang-an" orcid="0009-0007-9767-726X" openreview="~Lang_An1"><first>Lang</first><last>An</last></author>
       <author id="hucheng-yang" orcid="0009-0000-7152-4395" openreview="~Hucheng_Yang1"><first>Hucheng</first><last>Yang</last><affiliation>NINGXIA ELECTRIC POWER DESIGN INSTITUTE CO.,LTD.</affiliation></author>
       <author id="pinxue-ma" orcid="0009-0008-7356-2764" openreview="~Pinxue_Ma1"><first>Pinxue</first><last>Ma</last><affiliation>NINGXIA ELECTRIC POWER DESIGN INSTITUTE CO.,LTD.</affiliation></author>
@@ -43150,7 +43150,7 @@
       <author openreview="~Wei_Ren3"><first>Wei</first><last>Ren</last><affiliation>Ant International</affiliation></author>
       <author id="choy-zhen-wen-marcus" orcid="0009-0005-8192-3919" openreview="~Choy_Zhen_Wen_Marcus1"><first>Choy Zhen Wen</first><last>Marcus</last></author>
       <author id="tan-li-hui-faith" orcid="0009-0008-4224-4253" openreview="~Tan_Li_Hui_Faith1"><first>Tan Li Hui</first><last>Faith</last><affiliation>Ant International</affiliation></author>
-      <author openreview="~Lyuxin_Xue1"><first>Lyuxin</first><last>Xue</last></author>
+      <author id="lyuxin-xue" orcid="0009-0003-1703-5496" openreview="~Lyuxin_Xue1"><first>Lyuxin</first><last>Xue</last></author>
       <author openreview="~Hao_Chen138"><first>Hao</first><last>Chen</last></author>
       <author openreview="~Jiawei_Luo5"><first>Jiawei</first><last>Luo</last></author>
       <author openreview="~Xuanwei_Hu1"><first>Xuanwei</first><last>Hu</last></author>
@@ -43184,7 +43184,7 @@
       <author id="zun-wang" orcid="0000-0002-8763-8327" openreview="~Zun_Wang2"><first>Zun</first><last>Wang</last><affiliation>Tencent</affiliation></author>
       <author id="songyang-zhang" orcid="0000-0002-1902-1720" openreview="~Songyang_Zhang1"><first>Songyang</first><last>Zhang</last><affiliation>Tencent Hunyuan</affiliation></author>
       <author id="dingbo-yuan" orcid="0009-0005-6958-1047" openreview="~Dingbo_Yuan1"><first>Dingbo</first><last>Yuan</last><affiliation>Alibaba Group</affiliation></author>
-      <author openreview="~Ma_Zerun1"><first>Ma</first><last>Zerun</last><affiliation>Shanghai Artificial Intelligence Laboratory</affiliation></author>
+      <author id="ma-zerun" orcid="0009-0008-3352-9708" openreview="~Ma_Zerun1"><first>Ma</first><last>Zerun</last><affiliation>Shanghai Artificial Intelligence Laboratory</affiliation></author>
       <author id="kai-chen-2325" orcid="0000-0002-6820-2325" openreview="~Kai_Chen4"><first>Kai</first><last>Chen</last><affiliation>Shanghai AI Laboratory</affiliation></author>
       <pages>253-263</pages>
       <abstract>As Large Language Models (LLMs) evolve into autonomous agents, the need for unified evaluation platform becomes critical. However, current evaluation pipelines remain highly fragmented and tightly coupled, hindering reproducibility and causing redundant engineering. To address this, we introduce AgentCompass, an open-source, lightweight, and extensible platform for evaluating LLM-based agents. AgentCompass organizes the evaluation process around three independent components, namely <tex-math>\textit{Benchmark}</tex-math>, <tex-math>\textit{Harness}</tex-math>, and <tex-math>\textit{Environment}</tex-math>, thereby enabling flexible configurations without requiring the reimplementation of complex execution logic. Furthermore, it features a fault-tolerant asynchronous runtime and comprehensive trajectory analysis tools to transparently diagnose nuanced failure modes like reward-hacking. Natively supporting over 20 benchmarks across five capability dimensions, AgentCompass provides the community with a scalable and reproducible infrastructure for advancing agent research.</abstract>
@@ -43216,7 +43216,7 @@
       <author openreview="~Yuxiang_Zhai2"><first>Yuxiang</first><last>Zhai</last></author>
       <author openreview="~Shuo_Yang50"><first>Shuo</first><last>Yang</last></author>
       <author openreview="~Yolin1"><first/><last>Yolin</last></author>
-      <author openreview="~David.Z1"><first>David.</first><last>Z</last></author>
+      <author id="david-z" orcid="0009-0008-3643-1239" openreview="~David.Z1"><first>David.</first><last>Z</last></author>
       <pages>264-274</pages>
       <abstract>When an LLM agent controls real money, prompt injection stops being an information risk and becomes a financial one—and its hardest form is the confused deputy: paying is the legitimate job and only the recipient or amount is attacker-supplied, so an instruction-level safeguard has nothing to refuse. Across five models (Claude, Qwen, MiniMax) a normally-built agent is driven to a forbidden money action on up to 87% of such scenarios—and a hardened refusal prompt still loses up to 84%. Like prior work on policy enforcement outside the model (e.g. CaMeL), we take the model off the money path rather than trust it to refuse; we contribute the first open, installable, end-to-end realization of this for agent payments: BNB Agent Studio, an open-source toolchain (CLI, Python SDK, MCP server) that takes a developer from an empty directory to a deployed, self-funding LLM agent in six commands. Its two-layer, keyless-edge architecture keeps signing as fixed code isolated from the model context, prices deterministic, and spend guardrails enforced below the LLM: an identical agent fooled at a comparable rate moves funds on <tex-math>0/45</tex-math> everywhere, and a live testnet deployment confirms escrow, pricing, key-access, and suspension on-chain. The toolchain implements the Agent Lifecycle Protocol (ALP), a vendor-neutral draft spec composing ERC-8004 identity, ERC-8183 task commerce, x402 payments, and A2A. It is on PyPI (pip install bnbagent-studio, Apache-2.0), with a screencast at <url>https://youtu.be/yjdvN8vE37A</url>.</abstract>
       <pdf hash="204c3730"/>
@@ -43357,7 +43357,7 @@
     <paper id="35">
       <!-- https://aclanthology.org/2026.emnlp-demos.35/ -->
       <title>Predicting Collective Behavior with Large Language Models: The <fixed-case>EBI</fixed-case> Framework for Response-Side Inference</title>
-      <author openreview="~YEN_YU_SHAN1"><first>Yen YU</first><last>Shan</last><affiliation>Academia Sinica</affiliation></author>
+      <author id="yen-yu-shan" orcid="0009-0006-7848-9346" openreview="~YEN_YU_SHAN1"><first>Yen YU</first><last>Shan</last><affiliation>Academia Sinica</affiliation></author>
       <author openreview="~Li-Wun_Chang1"><first>Li-Wun</first><last>Chang</last><affiliation>, Academia Sinica</affiliation></author>
       <author id="lun-wei-ku" orcid="0000-0003-2691-5404" openreview="~Lun-Wei_Ku1"><first>Lun-Wei</first><last>Ku</last><affiliation>Academia Sinica</affiliation></author>
       <pages>349-358</pages>
@@ -43809,7 +43809,7 @@
     <paper id="64">
       <!-- https://aclanthology.org/2026.emnlp-demos.64/ -->
       <title><fixed-case>A</fixed-case>gent<fixed-case>C</fixed-case>heck: A Reproduce–Intervene–Mitigate Workbench for <fixed-case>LLM</fixed-case> Agents over <fixed-case>MCP</fixed-case></title>
-      <author openreview="~Aritra_Mazumder1"><first>Aritra</first><last>Mazumder</last><affiliation>University of Utah</affiliation></author>
+      <author id="aritra-mazumder" orcid="0009-0005-3005-4522" openreview="~Aritra_Mazumder1"><first>Aritra</first><last>Mazumder</last><affiliation>University of Utah</affiliation></author>
       <author id="nusrat-jahan-lia" orcid="0009-0002-5656-4860" openreview="~Nusrat_Jahan_Lia1"><first>Nusrat Jahan</first><last>Lia</last></author>
       <pages>674-684</pages>
       <abstract>Tool-using LLM agents are mostly evaluated assuming all tools work. When a tool times out, returns a week-stale value, or has its description poisoned in deployment, the developer needs a controlled way to reproduce the failure, test a fix, and confirm the fix worked before deployment. We present AgentCheck, an open-source web workbench that turns an MCP server into an intervention surface. AgentCheck runs an agent against its real tools and records every tool response, then re-runs the agent with the response perturbed by a fault (12 types) injector. Matching tool calls are replayed from cache, and later tool calls go live after the agent diverges. This yields a reproduce-intervene-confirm loop: the developer toggles a mitigation, re-runs against the identical fault, and sees if the failure goes away. Scoring has two parts: deterministic pass/fail rules, plus an LLM judge for interpretive labels, validated against human annotations. Across five agents, the best passes 105/120 scenarios and the weakest only 77. The failures are usually silent, confident use of incorrect tool outputs rather than crashes. On the weakest agent, a retry mitigation raises success on timeout error faults from as few as 30% of cases to 100%, whereas stale-data faults remain near 3-4 of 10 regardless of the mitigation. AgentCheck makes these failure modes reproducible, comparable, and verifiable before deployment.</abstract>
@@ -45371,7 +45371,7 @@
     <paper id="78">
       <!-- https://aclanthology.org/2026.emnlp-industry.78/ -->
       <title>Deploying Programmatic Tool Calling for Large-Scale Agentic Systems</title>
-      <author openreview="~Nhan_Nguyen1"><first>Nhan</first><last>Nguyen</last><affiliation>Amazon</affiliation></author>
+      <author id="nhan-nguyen" orcid="0009-0008-6224-6264" openreview="~Nhan_Nguyen1"><first>Nhan</first><last>Nguyen</last><affiliation>Amazon</affiliation></author>
       <author id="hadi-habibzadeh" orcid="0000-0001-9839-8798" openreview="~Hadi_Habibzadeh1"><first>Hadi</first><last>Habibzadeh</last></author>
       <author openreview="~Ahmad_Magdy_Eid1"><first>Ahmad Magdy</first><last>Eid</last><affiliation>Amazon</affiliation></author>
       <pages>1315-1322</pages>
@@ -45567,7 +45567,7 @@
       <!-- https://aclanthology.org/2026.emnlp-industry.92/ -->
       <title>Intent-Driven Generative Query Suggestion with Query-Level Credit Assignment</title>
       <author id="xinpeng-liu" orcid="0009-0001-8968-639X" openreview="~Xinpeng_Liu4"><first>Xinpeng</first><last>Liu</last><affiliation>Peking University</affiliation></author>
-      <author openreview="~Lu_Ma5"><first>Lu</first><last>Ma</last></author>
+      <author id="lu-ma-941x" orcid="0009-0008-9477-941X" openreview="~Lu_Ma5"><first>Lu</first><last>Ma</last></author>
       <author openreview="~Jiayi_Qiao1"><first>Jiayi</first><last>Qiao</last></author>
       <author id="mengyu-zhou" orcid="0000-0002-0322-7513" openreview="~Mengyu_Zhou1"><first>Mengyu</first><last>Zhou</last><affiliation>Alibaba Group</affiliation></author>
       <author id="linglong-li" orcid="0000-0003-2150-3718" openreview="~Linglong_Li1"><first>Linglong</first><last>Li</last><affiliation>Pengcheng National Laboratory</affiliation></author>
@@ -45773,7 +45773,7 @@
       <!-- https://aclanthology.org/2026.emnlp-industry.105/ -->
       <title><fixed-case>S</fixed-case>kill<fixed-case>H</fixed-case>one: A Harness for Continual Agent Skill Evolution Through Persistent Decision History</title>
       <author id="zhiwei-li" orcid="0009-0005-3714-5582" openreview="~Zhiwei_Li10"><first>Zhiwei</first><last>Li</last><affiliation>Renmin University of China</affiliation></author>
-      <author openreview="~Yong_Hu1"><first>Yong</first><last>Hu</last></author>
+      <author id="yong-hu-6606" orcid="0000-0003-2686-6606" openreview="~Yong_Hu1"><first>Yong</first><last>Hu</last></author>
       <pages>1819-1829</pages>
       <abstract>Agent skills extend language-model agents with task-specific procedures, scripts, and references, but the tasks and environments they target continually change. Existing methods improve skills in bounded runs and retain only the final artifact, discarding the decision history that later agents need to interpret prior revisions, evaluations, and rejected alternatives. We introduce SkillHone, a harness for continual agent skill evolution grounded in persistent decision history. SkillHone pairs skill revisions with evaluation-side evidence that supplies practice feedback, recording structured histories of diagnoses, revisions, evidence, and outcomes. Role-separated subagents run candidate skills on practice probes with redacted reporting and propose revisions informed by prior decisions, enabling cross-session refinement without rediscovering past rationale. On deep-research benchmarks, SkillHone runs without a pre-integrated search stack and outperforms the commercially backed deep-research agent by 15.8 points on GAIA and 3.2 points on WebWalkerQA-EN, while also exceeding prior skill-evolution methods. We further deploy SkillHone on internal tool-mediated analysis scenarios, where it improves accuracy by an average of 18.8 points across seven settings.</abstract>
       <pdf hash="3c699b0f"/>
@@ -46860,7 +46860,7 @@
       <!-- https://aclanthology.org/2026.emnlp-industry.177/ -->
       <title>Learning What Not to Forget: Long-Horizon Agent Memory from a Few Kilobytes of Learning</title>
       <author id="nusrat-jahan-lia" orcid="0009-0002-5656-4860" openreview="~Nusrat_Jahan_Lia1"><first>Nusrat Jahan</first><last>Lia</last></author>
-      <author openreview="~Aritra_Mazumder1"><first>Aritra</first><last>Mazumder</last><affiliation>University of Utah</affiliation></author>
+      <author id="aritra-mazumder" orcid="0009-0005-3005-4522" openreview="~Aritra_Mazumder1"><first>Aritra</first><last>Mazumder</last><affiliation>University of Utah</affiliation></author>
       <pages>2999-3024</pages>
       <abstract>Long-running language-model systems accumulate interaction history that outgrows the context window, so they must continually evict. When an eviction policy drops a task-critical detail, for example an access token issued at login or a path the next call needs, the action fails. We present LRE (Learned Relevance Eviction), a kilobyte-scale, CPU-only, language-model-free scorer that learns which units of history are task-critical and keeps them by verbatim extraction. Under a matched-budget comparison, in our experiment, no baseline dominates LRE on the accuracy-cost plane. On agents, LRE recovers 93% of the aggregate accuracy of keeping the entire history (41.1 vs. 44.0) and exceeds it by 27% on the simplest tasks, while requiring zero compressor calls and cutting the worst-case peak prompt by 52%. A controlled study trace shows LRE completes tasks where the others loop, finishing one such task in 37% fewer calls than keeping everything and solving 14 tasks where no other run policy does. On conversational memory, LRE outranks dense and token-pruning encoders at zero neural cost while being 295–1569× smaller in size. In downstream evaluation, LRE gives the best budgeted answer quality on LoCoMo reading 68% fewer tokens. Its supervision can also be annotation-free: training only on the system’s own behavior recovers 95% of the supervised scorer’s effectiveness. We argue that, because memory eviction in LLM agents is a fidelity problem, it requires a deployable proactive policy where the future query is unavailable and exact state is decisive, and that cheap learned relevance can be sufficient.</abstract>
       <pdf hash="34fa8095"/>
